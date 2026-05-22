@@ -127,7 +127,7 @@ export function HeroSectionV2() {
   return (
     <>
       {/* ── VIDEO SECTION — DESKTOP (1280px+) ── */}
-      <section data-theme="dark" className="hidden xl:block relative min-h-[100svh] w-full overflow-hidden -mt-16">
+      <section data-theme="dark" className="hidden relative min-h-[100svh] w-full overflow-hidden -mt-16">
         <video
           autoPlay
           muted
@@ -150,7 +150,7 @@ export function HeroSectionV2() {
       </section>
 
       {/* ── VIDEO SECTION — MOBILE + TABLET (up to 1279px) ── */}
-      <section data-theme="dark" className="xl:hidden relative min-h-[100svh] w-full overflow-hidden -mt-16">
+      <section data-theme="dark" className="relative min-h-[100svh] w-full overflow-hidden -mt-16">
         <video
           autoPlay
           muted
