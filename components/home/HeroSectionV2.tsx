@@ -15,9 +15,9 @@ const BTN_SECONDARY =
 
 const slides = [
   { image: "/img/bloom.png" },
-  { image: "/img/SilentBloom.png" },
-  { image: "/img/R6.png" },
-  { image: "/img/Sword.png" },
+  { image: "/img/silentbloom.png" },
+  { image: "/img/r6.png" },
+  { image: "/img/sword.png" },
 ]
 
 function SlideNumbers({
