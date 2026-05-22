@@ -38,5 +38,3 @@ next-env.d.ts
 # prisma
 /prisma/migrations
 
-public/img/zarge-logo.png
-public/img/Zarge-removebg-preview.png
