@@ -134,8 +134,9 @@ export function HeroSectionV2() {
           loop
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
+          preload="auto"
         >
-          <source src="/video/zarge.MP4" type="video/mp4" />
+          <source src="/video/zarge.mp4" type="video/mp4" />
         </video>
 
         {/* Dark overlay */}
@@ -157,7 +158,7 @@ export function HeroSectionV2() {
           playsInline
           className="absolute inset-0 w-full h-full object-contain object-center"
         >
-          <source src="/video/zarge.MP4" type="video/mp4" />
+          <source src="/video/zarge.mp4" type="video/mp4" />
         </video>
 
         {/* Dark overlay */}
