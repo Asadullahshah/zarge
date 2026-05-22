@@ -30,6 +30,14 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'nicepng.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'raw.githubusercontent.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'user-images.githubusercontent.com',
+      },
     ],
     unoptimized: false,
   },
