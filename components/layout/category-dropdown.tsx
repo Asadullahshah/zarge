@@ -8,9 +8,16 @@ interface CategoryDropdownProps {
   label: string
   slug: string
   mobile?: boolean
+<<<<<<< HEAD
 }
 
 export function CategoryDropdown({ label, slug, mobile }: CategoryDropdownProps) {
+=======
+  isDark?: boolean
+}
+
+export function CategoryDropdown({ label, slug, mobile, isDark = false }: CategoryDropdownProps) {
+>>>>>>> upstream/dev
   const [subcategories, setSubcategories] = useState<any[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const timeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -82,10 +89,21 @@ export function CategoryDropdown({ label, slug, mobile }: CategoryDropdownProps)
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
+<<<<<<< HEAD
       {/* Trigger */}
       <Link
         href={`/category/${slug}`}
         className="flex items-center gap-1 text-[#F5F5F0] transition-colors hover:text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
+=======
+      {/* Trigger — color based on isDark */}
+      <Link
+        href={`/category/${slug}`}
+        className={`flex items-center gap-1 transition-colors duration-300 ${
+          isDark
+            ? "text-[#F5F5F0] hover:text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]"
+            : "text-black hover:text-black/60"
+        }`}
+>>>>>>> upstream/dev
       >
         {label}
         {subcategories.length > 0 && (
@@ -95,15 +113,25 @@ export function CategoryDropdown({ label, slug, mobile }: CategoryDropdownProps)
         )}
       </Link>
 
+<<<<<<< HEAD
       {/* Dropdown */}
       {isOpen && subcategories.length > 0 && (
         <div
           style={{ backgroundColor: '#ffffff' }}
+=======
+      {/* Dropdown panel — always light */}
+      {isOpen && subcategories.length > 0 && (
+        <div
+          style={{ backgroundColor: "#ffffff" }}
+>>>>>>> upstream/dev
           className="absolute top-full left-0 w-52 rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50 mt-2"
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
+<<<<<<< HEAD
           {/* All Collections — bold header */}
+=======
+>>>>>>> upstream/dev
           <Link
             href={`/category/${slug}`}
             className="block px-5 py-3 text-sm font-bold text-black hover:bg-gray-50 transition-colors border-b border-gray-100"
@@ -111,7 +139,10 @@ export function CategoryDropdown({ label, slug, mobile }: CategoryDropdownProps)
             All {label}
           </Link>
 
+<<<<<<< HEAD
           {/* Subcategory items with dividers */}
+=======
+>>>>>>> upstream/dev
           <div className="max-h-48 overflow-y-auto">
             {subcategories.map((subcat, index) => (
               <Link
