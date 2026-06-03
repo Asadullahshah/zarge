@@ -131,23 +131,10 @@ export function HeroSectionV2() {
     <>
       {/* ── VIDEO SECTION — DESKTOP (1280px+) ── */}
       <section data-theme="dark" className="hidden xl:block relative min-h-[100svh] w-full overflow-hidden -mt-16">
-<<<<<<< HEAD
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-          preload="auto"
-        >
-          <source src="/video/zarge.mp4" type="video/mp4" />
-        </video>
-=======
         <HeroBackgroundVideo
           src="/video/zarge.mp4"
           poster="/video/zarge-poster.jpg"
         />
->>>>>>> upstream/dev
 
         {/* Dark overlay */}
         <div className="absolute inset-0 bg-black/30" />
@@ -161,22 +148,10 @@ export function HeroSectionV2() {
 
       {/* ── VIDEO SECTION — MOBILE + TABLET (up to 1279px) ── */}
       <section data-theme="dark" className="xl:hidden relative min-h-[100svh] w-full overflow-hidden -mt-16">
-<<<<<<< HEAD
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-        >
-          <source src="/video/zarge-mobile.mp4" type="video/mp4" />
-        </video>
-=======
         <HeroBackgroundVideo
           src="/video/zarge-mobile.mp4"
           poster="/video/zarge-poster.jpg"
         />
->>>>>>> upstream/dev
 
         {/* Dark overlay */}
         <div className="absolute inset-0 bg-black/30" />
