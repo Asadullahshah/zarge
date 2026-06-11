@@ -115,14 +115,14 @@ export default async function RootLayout({
   const headersList = await headers()
   const pathname = headersList.get("x-pathname") || ""
   const isAdmin = pathname.startsWith("/admin")
-  const isCartPage = pathname.startsWith("/cart")
+  const isPlainBgPage = pathname.startsWith("/cart") || pathname.startsWith("/checkout")
 
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${montserrat.variable}`}>
       <body className={`${inter.className} bg-white`}>
 
-        {/* Global background — hidden on admin and cart pages */}
-        {!isAdmin && !isCartPage && (
+        {/* Global background — hidden on admin, cart, and checkout pages */}
+        {!isAdmin && !isPlainBgPage && (
           <div className="fixed inset-0 z-0">
             <Image
               src="/img/Background.jpeg"
@@ -143,7 +143,7 @@ export default async function RootLayout({
               <NetworkStatus />
               {!isAdmin && <Header />}
               <ScrollToHash />
-              <main className={`flex flex-1 flex-col ${isCartPage ? "bg-white" : ""}`}>{children}</main>
+              <main className={`flex flex-1 flex-col ${isPlainBgPage ? "bg-white" : ""}`}>{children}</main>
               {!isAdmin && <Footer />}
             </AuthProvider>
           </ErrorBoundaryWrapper>

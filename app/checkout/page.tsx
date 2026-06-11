@@ -332,17 +332,17 @@ function CheckoutForm() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-serif font-bold mb-8">Checkout</h1>
+      <h1 className="text-4xl font-serif font-bold mb-8 text-black">Checkout</h1>
 
       {error && (
-        <div className="bg-destructive/10 text-destructive p-4 rounded-md mb-6">
+        <div className="bg-destructive/10 text-destructive p-4 rounded-md mb-6 border border-destructive/20">
           {error}
         </div>
       )}
 
       {/* Display form validation errors */}
       {Object.keys(errors).length > 0 && (
-        <div className="bg-yellow-500/10 text-yellow-400 p-4 rounded-md mb-6">
+        <div className="bg-yellow-50 text-yellow-800 p-4 rounded-md mb-6 border border-yellow-200">
           <p className="font-semibold mb-2">Please fix the following errors:</p>
           <ul className="list-disc list-inside space-y-1 text-sm">
             {errors.email && <li>Email: {errors.email.message}</li>}
@@ -368,13 +368,13 @@ function CheckoutForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="max-w-4xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Shipping Information */}
-          <div className="space-y-6">
-            <h2 className="text-2xl font-semibold">Shipping Information</h2>
+          <div className="lg:col-span-2 space-y-6">
+            <h2 className="text-2xl font-serif font-bold text-black">Shipping Information</h2>
 
-            <div className="bg-[#121213] p-6 rounded-lg space-y-4">
+            <div className="bg-white rounded-lg p-6 border border-gray-200 shadow-sm space-y-4 [&_label]:text-black">
               <div>
                 <Label htmlFor="email">Email *</Label>
                 <Input id="email" type="email" {...register("email")} />
@@ -479,14 +479,14 @@ function CheckoutForm() {
 
             {/* Billing Information */}
             <div>
-              <h2 className="text-2xl font-semibold mb-4">Billing Information</h2>
+              <h2 className="text-2xl font-serif font-bold mb-4 text-black">Billing Information</h2>
 
-              <div className="bg-[#121213] p-6 rounded-lg space-y-4">
-                <label className="flex items-center space-x-2">
+              <div className="bg-white rounded-lg p-6 border border-gray-200 shadow-sm space-y-4 [&_label]:text-black">
+                <label className="flex items-center space-x-2 text-black">
                   <input
                     type="checkbox"
                     {...register("useShippingForBilling")}
-                    className="rounded border-input"
+                    className="rounded border-gray-300"
                   />
                   <span>Use shipping address for billing</span>
                 </label>
@@ -587,12 +587,12 @@ function CheckoutForm() {
           </div>
 
           {/* Order Summary */}
-          <div>
-            <div className="bg-[#121213] rounded-lg p-6 border border-[#1A1A1B] sticky top-24">
-              <h2 className="text-2xl font-serif font-bold mb-6">Order Summary</h2>
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-lg p-6 border border-gray-200 sticky top-24 shadow-sm">
+              <h2 className="text-2xl font-serif font-bold mb-6 text-black">Order Summary</h2>
               
               {cartLoading ? (
-                <p className="text-[#BDBDBD] mb-6">Loading cart...</p>
+                <p className="text-gray-500 mb-6">Loading cart...</p>
               ) : cartItems.length === 0 ? (
                 <div className="mb-6">
                   <p className="text-destructive mb-4">Your cart is empty</p>
@@ -604,28 +604,36 @@ function CheckoutForm() {
                 <>
                   <div className="space-y-4 mb-6">
                     {cartItems.map((item) => (
-                      <div key={item.id} className="flex gap-4 pb-4 border-b border-[#1A1A1B]">
+                      <div key={item.id} className="flex gap-4 pb-4 border-b border-gray-200">
                         {item.images && item.images.length > 0 && (
-                          <div className="relative w-20 h-20 flex-shrink-0">
+                          <div className="relative w-20 h-20 flex-shrink-0 rounded overflow-hidden bg-gray-100">
                             <Image
                               src={item.images[0].url}
                               alt={item.images[0].alt || item.productName}
                               fill
                               sizes="(max-width: 768px) 100vw, 50vw"
-                              className="object-cover rounded"
+                              className="object-cover"
                             />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold truncate">{item.productName}</h3>
-                          <p className="text-sm text-[#BDBDBD]">Quantity: {item.quantity}</p>
-                          <p className="text-sm font-semibold mt-1">{formatPrice(item.total)}</p>
+                          <h3 className="font-semibold truncate text-black">{item.productName}</h3>
+                          <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
+                          <p className="text-sm font-semibold mt-1 text-primary">{formatPrice(item.total)}</p>
                         </div>
                       </div>
                     ))}
                   </div>
-                  <div className="border-t border-[#1A1A1B] pt-4 mb-6">
-                    <div className="flex justify-between items-center text-lg font-bold">
+                  <div className="space-y-4 mb-6">
+                    <div className="flex justify-between text-gray-600">
+                      <span>Subtotal</span>
+                      <span>{formatPrice(cartTotal)}</span>
+                    </div>
+                    <div className="flex justify-between text-gray-600">
+                      <span>Shipping</span>
+                      <span>Free</span>
+                    </div>
+                    <div className="border-t border-gray-200 pt-4 flex justify-between text-xl font-bold text-black">
                       <span>Total</span>
                       <span>{formatPrice(cartTotal)}</span>
                     </div>
@@ -635,11 +643,11 @@ function CheckoutForm() {
               
               {/* Payment Method Selection */}
               <div className="mb-6">
-                <Label htmlFor="paymentMethod" className="text-base font-semibold mb-3 block">
+                <Label htmlFor="paymentMethod" className="text-base font-semibold mb-3 block text-black">
                   Payment Method *
                 </Label>
                 <div className="space-y-3">
-                  <label className="flex items-center space-x-3 p-4 border border-[#1A1A1B] rounded-lg cursor-pointer hover:border-primary transition-colors">
+                  <label className="flex items-center space-x-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
                     <input
                       type="radio"
                       value="STRIPE"
@@ -647,11 +655,11 @@ function CheckoutForm() {
                       className="w-4 h-4 text-primary"
                     />
                     <div className="flex-1">
-                      <span className="font-medium">Credit/Debit Card (Stripe)</span>
-                      <p className="text-sm text-[#BDBDBD]">Secure payment processing</p>
+                      <span className="font-medium text-black">Credit/Debit Card (Stripe)</span>
+                      <p className="text-sm text-gray-600">Secure payment processing</p>
                     </div>
                   </label>
-                  <label className="flex items-center space-x-3 p-4 border border-[#1A1A1B] rounded-lg cursor-pointer hover:border-primary transition-colors">
+                  <label className="flex items-center space-x-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-colors">
                     <input
                       type="radio"
                       value="COD"
@@ -659,8 +667,8 @@ function CheckoutForm() {
                       className="w-4 h-4 text-primary"
                     />
                     <div className="flex-1">
-                      <span className="font-medium">Cash on Delivery (COD)</span>
-                      <p className="text-sm text-[#BDBDBD]">Pay when you receive your order</p>
+                      <span className="font-medium text-black">Cash on Delivery (COD)</span>
+                      <p className="text-sm text-gray-600">Pay when you receive your order</p>
                     </div>
                   </label>
                 </div>
@@ -670,12 +678,12 @@ function CheckoutForm() {
               </div>
 
               <div className="space-y-2 mb-6">
-                <p className="text-[#BDBDBD] text-sm">
+                <p className="text-gray-600 text-sm">
                   {watch("paymentMethod") === "COD" 
                     ? "You will pay cash when your order is delivered."
                     : "Payment will be processed securely through Stripe."}
                 </p>
-                <p className="text-[#BDBDBD] text-xs italic">
+                <p className="text-gray-500 text-xs italic">
                   Note: All prices are final. Shipping is free.
                 </p>
               </div>
@@ -704,7 +712,7 @@ function CheckoutForm() {
 
 export default function CheckoutPage() {
   return (
-    <Suspense fallback={<div className="container mx-auto px-4 py-8">Loading...</div>}>
+    <Suspense fallback={<div className="container mx-auto px-4 py-8 text-gray-500">Loading...</div>}>
       <CheckoutForm />
     </Suspense>
   )
