@@ -142,13 +142,6 @@ export default async function RootLayout({
           <OrganizationSchema />
           <ErrorBoundaryWrapper>
             <AuthProvider>
-<<<<<<< HEAD
-              <NetworkStatus />
-              {!isAdmin && <Header />}
-              <ScrollToHash />
-              <main className={`flex flex-1 flex-col ${isPlainBgPage ? "bg-white" : ""}`}>{children}</main>
-              {!isAdmin && <Footer />}
-=======
               <CartProvider>
                 <NetworkStatus />
                 {!isAdmin && <Header />}
@@ -157,7 +150,6 @@ export default async function RootLayout({
                 {!isAdmin && <Footer />}
                 <MiniCart />
               </CartProvider>
->>>>>>> upstream/dev
             </AuthProvider>
           </ErrorBoundaryWrapper>
         </div>
