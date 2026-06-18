@@ -146,7 +146,7 @@ export default async function RootLayout({
                 <NetworkStatus />
                 {!isAdmin && <Header />}
                 <ScrollToHash />
-                <main className={`flex flex-1 flex-col ${isCartPage ? "bg-white" : ""}`}>{children}</main>
+                <main className={`flex flex-1 flex-col ${isPlainBgPage ? "bg-white" : ""}`}>{children}</main>
                 {!isAdmin && <Footer />}
                 <MiniCart />
               </CartProvider>
