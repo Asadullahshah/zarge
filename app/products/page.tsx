@@ -384,18 +384,18 @@ export default async function ProductsPage({
               {page > 1 && (
                 <a
                   href={`?page=${page - 1}${sortBy ? `&sort=${sortBy}` : ""}${isFeatured ? "&featured=true" : ""}`}
-                  className="px-4 py-2 bg-[#121213] rounded border border-[#1A1A1B] hover:border-primary transition-colors"
+                  className="px-4 py-2 text-sm text-gray-500  hover:text-black transition-colors"
                 >
                   Previous
                 </a>
               )}
-              <span className="px-4 py-2 text-[#BDBDBD]">
+              <span className="px-3 py-2 text-sm text-gray-500">
                 Page {page} of {totalPages}
               </span>
               {page < totalPages && (
                 <a
                   href={`?page=${page + 1}${sortBy ? `&sort=${sortBy}` : ""}${isFeatured ? "&featured=true" : ""}`}
-                  className="px-4 py-2 bg-[#121213] rounded border border-[#1A1A1B] hover:border-primary transition-colors"
+                  className="px-4 py-2 text-sm text-gray-500  hover:text-black transition-colors "
                 >
                   Next
                 </a>

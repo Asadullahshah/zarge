@@ -117,7 +117,7 @@ export default async function RootLayout({
   const headersList = await headers()
   const pathname = headersList.get("x-pathname") || ""
   const isAdmin = pathname.startsWith("/admin")
-  const isPlainBgPage = pathname.startsWith("/cart") || pathname.startsWith("/checkout")
+  const isPlainBgPage = pathname.startsWith("/cart") || pathname.startsWith("/checkout") ||pathname.startsWith("/products")
 
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${montserrat.variable}`}>
