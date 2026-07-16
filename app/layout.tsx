@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Inter, Playfair_Display, Montserrat } from "next/font/google"
 import Image from "next/image"
+import"./globals.css"
 import { Header } from "@/components/layout/header"
 import { Footer } from "@/components/layout/footerV2"
 import { AuthProvider } from "@/components/providers/session-provider"
