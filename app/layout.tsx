@@ -1,10 +1,7 @@
 import type { Metadata } from "next"
 import { Inter, Playfair_Display, Montserrat } from "next/font/google"
-<<<<<<< HEAD
-=======
 // @ts-ignore
 import "./globals.css"
->>>>>>> upstream/dev
 import Image from "next/image"
 import"./globals.css"
 import { Header } from "@/components/layout/header"
