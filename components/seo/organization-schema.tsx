@@ -6,7 +6,7 @@ export function OrganizationSchema() {
     "@type": "Organization",
     "name": "Zargé",
     "url": baseUrl,
-    "logo": `${baseUrl}${encodeURI("/img/ICON WHT LOGO TRANSPARANT.png")}`,
+    "logo": `${baseUrl}/favicon/android-chrome-192x192.png`,
     "description": "Premium luxury fashion and home essentials. Discover elegant formal wear, semi-formal apparel, and curated home textiles.",
     "email": "customerservice@zargeofficial.com",
     "sameAs": [
