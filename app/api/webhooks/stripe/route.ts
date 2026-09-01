@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import Stripe from "stripe"
-import { sendOrderConfirmationEmail } from "@/lib/email"
+import { sendOrderConfirmationEmailSMTP } from "@/lib/email"
 import { formatDateTimeInKarachi } from "@/lib/date-utils"
 
 const stripe = process.env.STRIPE_SECRET_KEY
@@ -128,22 +128,25 @@ export async function POST(request: NextRequest) {
               INSERT INTO orders (
                 order_number, email, phone, status, payment_status,
                 subtotal, tax, shipping, total, currency,
-                shipping_address, billing_address, payment_method, payment_intent_id
+                shipping_address, billing_address, payment_method, payment_intent_id,
+                discount_code, discount_amount
               ) VALUES (
-                ${metadata.orderNumber}, 
-                ${metadata.email}, 
-                ${metadata.phone || null}, 
-                'PROCESSING', 
+                ${metadata.orderNumber},
+                ${metadata.email},
+                ${metadata.phone || null},
+                'PROCESSING',
                 'PAID',
-                ${parseFloat(metadata.subtotal || '0')}, 
-                ${parseFloat(metadata.tax || '0')}, 
-                ${parseFloat(metadata.shipping || '0')}, 
-                ${parseFloat(metadata.total || '0')}, 
+                ${parseFloat(metadata.subtotal || '0')},
+                ${parseFloat(metadata.tax || '0')},
+                ${parseFloat(metadata.shipping || '0')},
+                ${parseFloat(metadata.total || '0')},
                 'PKR',
-                ${JSON.stringify(shippingAddress)}::jsonb, 
-                ${billingAddress ? JSON.stringify(billingAddress) : null}::jsonb, 
+                ${JSON.stringify(shippingAddress)}::jsonb,
+                ${billingAddress ? JSON.stringify(billingAddress) : null}::jsonb,
                 'STRIPE',
-                ${session.payment_intent as string || null}
+                ${session.payment_intent as string || null},
+                ${metadata.discountCode || null},
+                ${parseFloat(metadata.discountAmount || '0')}
               ) RETURNING *
             `
 
@@ -235,7 +238,7 @@ export async function POST(request: NextRequest) {
           // Send order confirmation email (with retry logic built-in)
           console.log("📧 [WEBHOOK] Sending order confirmation email to:", metadata.email)
           try {
-            const emailSent = await sendOrderConfirmationEmail({
+            const emailSent = await sendOrderConfirmationEmailSMTP({
               orderNumber: metadata.orderNumber,
               email: metadata.email,
               customerName: `${shippingAddress.firstName || ''} ${shippingAddress.lastName || ''}`.trim() || metadata.email,
@@ -244,6 +247,8 @@ export async function POST(request: NextRequest) {
               tax: parseFloat(metadata.tax || '0'),
               shipping: parseFloat(metadata.shipping || '0'),
               total: parseFloat(metadata.total || '0'),
+              discountCode: metadata.discountCode || undefined,
+              discountAmount: parseFloat(metadata.discountAmount || '0'),
               currency: 'PKR',
               shippingAddress: shippingAddress,
               paymentMethod: 'STRIPE',
