@@ -81,7 +81,7 @@ const PAKISTAN_CITIES = [
 ]
 
 const checkoutSchema = z.object({
-  email: z.string().trim().optional(),
+  email: z.string().trim().min(1, "Email is required"),
   phone: z.string().trim().optional(),
   paymentMethod: z.enum(["STRIPE", "COD", "BANK"], {
     required_error: "Please select a payment method",
@@ -106,18 +106,8 @@ const checkoutSchema = z.object({
   }).optional(),
   useShippingForBilling: z.boolean().optional(),
 }).superRefine((data, ctx) => {
-  // Require at least one contact method (email OR phone)
-  const hasEmail = !!data.email?.trim()
-  const hasPhone = !!data.phone?.trim()
-  if (!hasEmail && !hasPhone) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Enter an email or phone number so we can send order updates",
-      path: ["email"],
-    })
-  }
-  // If an email was provided, it must be valid
-  if (hasEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email!.trim())) {
+  // Email must be a valid address
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       message: "Invalid email address",
@@ -546,11 +536,10 @@ function CheckoutForm() {
 
             <div className="bg-grey-50 border border-grey-50 p-6 rounded-lg space-y-4">
               <p className="text-sm text-gray-500">
-                Provide an <strong>email</strong> or <strong>phone number</strong> — at least one is
-                required so we can send you order updates.
+                Provide your <strong>email</strong> so we can send you order updates.
               </p>
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">Email *</Label>
                 <Input id="email" type="email" placeholder="you@example.com" {...register("email")} />
                 {watch("email")?.trim() && (
                   <p className="text-xs text-gray-500 mt-1">
@@ -565,11 +554,6 @@ function CheckoutForm() {
               <div>
                 <Label htmlFor="phone">Phone (WhatsApp)</Label>
                 <Input id="phone" type="tel" placeholder="+92 3XX XXXXXXX" {...register("phone")} />
-                {watch("phone")?.trim() && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    💬 We&apos;ll send your order confirmation and updates as a WhatsApp message.
-                  </p>
-                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
