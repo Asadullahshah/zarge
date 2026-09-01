@@ -306,7 +306,7 @@ export function HeroSectionV2({ slides: slidesProp }: { slides?: HeroSlide[] } =
             {/* Close button */}
             <button
               onClick={() => setModalOpen(false)}
-              className="absolute top-5 right-6 text-white/50 hover:text-white transition-colors text-xs tracking-widest uppercase font-sans"
+              className="absolute top-5 right-6 text-white/50 hover:text-white transition-colors text-base sm:text-xs tracking-widest uppercase font-sans p-2 -m-2 sm:p-0 sm:m-0"
             >
               Close ✕
             </button>

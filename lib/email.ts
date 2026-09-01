@@ -480,7 +480,7 @@ async function sendShippingEmailWithResend(data: ShippingConfirmationEmailData):
                         </p>
                       </div>
 
-                      <p style="margin: 30px 0 20px 0; font-size: 14px; line-height: 1.6; color: #575757;">You can use your tracking number to track your package&apos;s delivery status.</p>
+                      <p style="margin: 30px 0 20px 0; font-size: 14px; line-height: 1.6; color: #575757;">To track your order, open <a href="https://postex.pk/tracking" style="color: #B8960C; text-decoration: none; font-weight: 500;">https://postex.pk/tracking</a> and enter your tracking number above to see your package&apos;s delivery status.</p>
 
                       <p style="margin: 20px 0; font-size: 14px; line-height: 1.6; color: #575757;">If you have any questions, please contact us at <a href="mailto:customerservice@zargeofficial.com" style="color: #B8960C; text-decoration: none; font-weight: 500;">customerservice@zargeofficial.com</a></p>
                     </td>
