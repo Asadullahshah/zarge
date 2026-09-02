@@ -24,9 +24,8 @@ export function Footer() {
               <p className="text-[10px] tracking-[0.4em] uppercase text-[#666] font-medium mb-4">
                 Need Support?
               </p>
-              {/* TODO: replace with Zargé's real WhatsApp business number — no real number found in the codebase, do not invent one */}
               <a
-                href="https://wa.me/yourphonenumber"
+                href="https://wa.me/message/CUO35KYU5FHWK1?src=qr"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2.5 border border-[#333] text-white text-xs tracking-widest uppercase px-6 py-3 rounded-full hover:border-white transition-colors duration-200"
