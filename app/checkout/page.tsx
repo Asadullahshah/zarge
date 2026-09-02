@@ -253,17 +253,41 @@ function CheckoutForm() {
     : 0
   const finalTotal = orderTotal - discountAmount
 
-  // Load enabled payment methods and default to the first enabled one
+  // Load enabled payment methods and default to the first enabled one.
+  // Refetches whenever the tab becomes visible/focused again so admin toggle
+  // changes show up without requiring a full page reload.
   useEffect(() => {
-    fetch("/api/settings/payment-methods")
-      .then((r) => r.json())
-      .then((pm) => {
-        setPayMethods(pm)
-        const first = pm.stripe ? "STRIPE" : pm.cod ? "COD" : pm.bank ? "BANK" : "STRIPE"
-        setValue("paymentMethod", first as "STRIPE" | "COD" | "BANK")
-      })
-      .catch(() => {})
-  }, [setValue])
+    const loadPaymentMethods = () => {
+      fetch("/api/settings/payment-methods", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((pm) => {
+          setPayMethods(pm)
+          const current = getValues("paymentMethod")
+          const stillEnabled =
+            (current === "STRIPE" && pm.stripe) ||
+            (current === "COD" && pm.cod) ||
+            (current === "BANK" && pm.bank)
+          if (!stillEnabled) {
+            const first = pm.stripe ? "STRIPE" : pm.cod ? "COD" : pm.bank ? "BANK" : "STRIPE"
+            setValue("paymentMethod", first as "STRIPE" | "COD" | "BANK")
+          }
+        })
+        .catch((err) => console.error("Failed to load payment methods:", err))
+    }
+
+    loadPaymentMethods()
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") loadPaymentMethods()
+    }
+    document.addEventListener("visibilitychange", handleVisibility)
+    window.addEventListener("focus", loadPaymentMethods)
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility)
+      window.removeEventListener("focus", loadPaymentMethods)
+    }
+  }, [setValue, getValues])
 
   // Load the admin-configured shipping cost and tax rate
   useEffect(() => {

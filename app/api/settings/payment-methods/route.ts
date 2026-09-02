@@ -16,13 +16,8 @@ export async function GET() {
     const isOn = (key: string, fallback: boolean) =>
       map[key] === undefined ? fallback : map[key] === "true"
 
-    // Stripe can only be offered if a real secret key is configured (not the "sk_test_..." placeholder)
-    const stripeSecret = process.env.STRIPE_SECRET_KEY
-    const stripeConfigured =
-      !!stripeSecret && stripeSecret.startsWith("sk_") && !stripeSecret.includes("...")
-
     return NextResponse.json({
-      stripe: isOn("payment_stripe_enabled", true) && stripeConfigured,
+      stripe: isOn("payment_stripe_enabled", true),
       cod: isOn("payment_cod_enabled", true),
       bank: isOn("payment_bank_enabled", false),
       bankDetails: map["payment_bank_details"] || "",

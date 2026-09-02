@@ -4,8 +4,14 @@ if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL is not set')
 }
 
-// Use Neon serverless for edge runtime (App Router server components)
-const sql = neon(process.env.DATABASE_URL)
+// Use Neon serverless for edge runtime (App Router server components).
+// `fetchOptions: { cache: "no-store" }` stops Next.js's Data Cache from
+// caching the driver's underlying HTTP calls (it does this by default,
+// which silently served stale query results regardless of route `dynamic`
+// config).
+const sql = neon(process.env.DATABASE_URL, {
+  fetchOptions: { cache: "no-store" },
+})
 
 // Use Pool for Node.js runtime (API routes, server actions)
 const pool = new Pool({
