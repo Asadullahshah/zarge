@@ -21,6 +21,7 @@ const baseProductSchema = z.object({
   sku: z.string().optional(),
   shortDesc: z.string().min(1, "Short description is required"),
   description: z.string().optional(),
+  designStory: z.string().optional(),
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
   price: z.string().refine((val) => !isNaN(parseFloat(val)) && parseFloat(val) > 0, "Valid price required"),
   salePrice: z.string().optional(),
@@ -115,6 +116,7 @@ export function CategorySpecificForm({
           sku: product.sku,
           shortDesc: product.short_desc,
           description: product.description,
+          designStory: product.design_story,
           status: product.status,
           price: product.price?.toString(),
           salePrice: product.sale_price?.toString(),
@@ -235,6 +237,14 @@ export function CategorySpecificForm({
       setVariantStock(updatedStock)
     }
   }, [selectedSizes, selectedColors]) // Only run when sizes/colors change, not on every render
+
+  // Keep the aggregate "Stock Quantity" field in sync with the sum of the per-size/color matrix
+  useEffect(() => {
+    if (selectedSizes.length > 0 || selectedColors.length > 0) {
+      const total = Object.values(variantStock).reduce((sum, stock) => sum + (stock || 0), 0)
+      setValue("stock", String(total), { shouldValidate: true })
+    }
+  }, [variantStock, selectedSizes.length, selectedColors.length, setValue])
 
   const onSubmit = async (data: ProductFormData) => {
     setLoading(true)
@@ -410,6 +420,17 @@ export function CategorySpecificForm({
             rows={6}
             className="flex w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
             placeholder="Full product description, features, and details"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="designStory">Design Story</Label>
+          <textarea
+            id="designStory"
+            {...register("designStory")}
+            rows={6}
+            className="flex w-full rounded-md border border-input bg-card px-3 py-2 text-sm"
+            placeholder="Share the inspiration and story behind this product's design. Leave blank to hide this section on the product page."
           />
         </div>
       </section>
@@ -823,7 +844,14 @@ export function CategorySpecificForm({
               type="number"
               {...register("stock")}
               placeholder="0"
+              readOnly={selectedSizes.length > 0 || selectedColors.length > 0}
+              className={selectedSizes.length > 0 || selectedColors.length > 0 ? "bg-[#1A1A1B] cursor-not-allowed" : ""}
             />
+            {(selectedSizes.length > 0 || selectedColors.length > 0) && (
+              <p className="text-xs text-[#BDBDBD] mt-1">
+                Auto-calculated from the "Stock by Size & Color" totals above.
+              </p>
+            )}
             {errors.stock && <p className="text-destructive text-sm mt-1">{errors.stock.message}</p>}
           </div>
         </div>
