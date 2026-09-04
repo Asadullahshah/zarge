@@ -240,7 +240,7 @@ function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): string {
                         <p style="margin: 0 0 8px 0; color: #8A6D1E; font-size: 14px; line-height: 1.6;"><strong>Please confirm your order:</strong> Reply to this email to confirm your order.</p>
                         <p style="margin: 0; color: #8A6D1E; font-size: 14px; line-height: 1.6;">${data.paymentMethod === 'COD'
                           ? '<strong>Cash on Delivery:</strong> Please have the exact amount ready when your order arrives. Our delivery person will collect the payment upon delivery.'
-                          : "<strong>Bank Transfer:</strong> Please reply to this email with the name on your bank account so we can verify your payment. We'll confirm receipt and then proceed with your order."}</p>
+                          : "<strong>Bank Transfer:</strong> Please reply to this email with the name on your bank account and a screenshot of the bank transfer so we can verify your payment. We'll confirm receipt and then proceed with your order."}</p>
                       </div>
                       ` : ''}
 
