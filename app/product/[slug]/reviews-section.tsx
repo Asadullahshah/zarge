@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { ReviewsList } from "@/components/product/reviews-list"
 import { ReviewForm } from "@/components/product/review-form"
 
@@ -24,7 +24,7 @@ export function ReviewsSection({ productSlug }: ReviewsSectionProps) {
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
 
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     try {
       const response = await fetch(`/api/products/${productSlug}/reviews`)
       if (response.ok) {
@@ -38,11 +38,11 @@ export function ReviewsSection({ productSlug }: ReviewsSectionProps) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [productSlug])
 
   useEffect(() => {
     fetchReviews()
-  }, [productSlug])
+  }, [fetchReviews])
 
   const handleReviewSubmitted = () => {
     fetchReviews()

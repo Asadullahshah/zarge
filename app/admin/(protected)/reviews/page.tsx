@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
 import { Star, Trash2, Check, X, Eye, EyeOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -25,11 +25,7 @@ export default function ReviewsPage() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
-  useEffect(() => {
-    fetchReviews()
-  }, [statusFilter])
-
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     setLoading(true)
     try {
       const url = statusFilter
@@ -45,7 +41,11 @@ export default function ReviewsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [statusFilter])
+
+  useEffect(() => {
+    fetchReviews()
+  }, [fetchReviews])
 
   const handleDelete = async (reviewId: string) => {
     if (!confirm("Are you sure you want to delete this review?")) {

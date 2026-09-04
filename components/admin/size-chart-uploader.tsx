@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react"
 import { useDropzone } from "react-dropzone"
 import { Upload, X, Image as ImageIcon } from "lucide-react"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 
 interface SizeChartUploaderProps {
@@ -130,11 +131,15 @@ export function SizeChartUploader({ value, onChange, label = "size chart image",
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
               <p className="text-sm font-semibold mb-2 capitalize">Current {label}:</p>
-              <img
-                src={value}
-                alt="Size Chart Preview"
-                className="max-w-full h-auto max-h-96 object-contain rounded border border-[#1A1A1B]"
-              />
+              <div className="relative w-full h-96 max-w-full">
+                <Image
+                  src={value}
+                  alt="Size Chart Preview"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-contain rounded border border-[#1A1A1B]"
+                />
+              </div>
             </div>
             <Button
               type="button"

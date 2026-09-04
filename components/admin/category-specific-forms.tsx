@@ -205,38 +205,39 @@ export function CategorySpecificForm({
 
   // Update stock matrix when sizes or colors change (clear entries for removed combinations)
   useEffect(() => {
-    const currentKeys = Object.keys(variantStock)
-    const validKeys = new Set<string>()
-    
-    // Generate valid keys based on current sizes and colors
-    if (selectedSizes.length > 0 && selectedColors.length > 0) {
-      selectedSizes.forEach(size => {
-        selectedColors.forEach(color => {
-          validKeys.add(`${size}-${color}`)
+    setVariantStock(prevStock => {
+      const currentKeys = Object.keys(prevStock)
+      const validKeys = new Set<string>()
+
+      // Generate valid keys based on current sizes and colors
+      if (selectedSizes.length > 0 && selectedColors.length > 0) {
+        selectedSizes.forEach(size => {
+          selectedColors.forEach(color => {
+            validKeys.add(`${size}-${color}`)
+          })
         })
-      })
-    } else if (selectedSizes.length > 0) {
-      selectedSizes.forEach(size => {
-        validKeys.add(`${size}`)
-      })
-    } else if (selectedColors.length > 0) {
-      selectedColors.forEach(color => {
-        validKeys.add(`-${color}`)
-      })
-    }
-    
-    // Remove invalid keys
-    const updatedStock: Record<string, number> = {}
-    currentKeys.forEach(key => {
-      if (validKeys.has(key)) {
-        updatedStock[key] = variantStock[key]
+      } else if (selectedSizes.length > 0) {
+        selectedSizes.forEach(size => {
+          validKeys.add(`${size}`)
+        })
+      } else if (selectedColors.length > 0) {
+        selectedColors.forEach(color => {
+          validKeys.add(`-${color}`)
+        })
       }
+
+      // Remove invalid keys
+      const updatedStock: Record<string, number> = {}
+      currentKeys.forEach(key => {
+        if (validKeys.has(key)) {
+          updatedStock[key] = prevStock[key]
+        }
+      })
+
+      // Bail out with the same reference when nothing changed, to avoid re-triggering this effect
+      return Object.keys(updatedStock).length !== currentKeys.length ? updatedStock : prevStock
     })
-    
-    if (Object.keys(updatedStock).length !== currentKeys.length) {
-      setVariantStock(updatedStock)
-    }
-  }, [selectedSizes, selectedColors]) // Only run when sizes/colors change, not on every render
+  }, [selectedSizes, selectedColors]) // variantStock is read via the functional update, not needed here
 
   // Keep the aggregate "Stock Quantity" field in sync with the sum of the per-size/color matrix
   useEffect(() => {
@@ -849,7 +850,7 @@ export function CategorySpecificForm({
             />
             {(selectedSizes.length > 0 || selectedColors.length > 0) && (
               <p className="text-xs text-[#BDBDBD] mt-1">
-                Auto-calculated from the "Stock by Size & Color" totals above.
+                Auto-calculated from the &quot;Stock by Size &amp; Color&quot; totals above.
               </p>
             )}
             {errors.stock && <p className="text-destructive text-sm mt-1">{errors.stock.message}</p>}
