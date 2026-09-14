@@ -14,7 +14,7 @@ Full-featured e-commerce platform for fashion, formal/semi-formal apparel, and h
 - **Stripe** (card payments) + manual bank transfer (with screenshot verification)
 - **Resend** + **Nodemailer/Hostinger SMTP** (transactional email)
 - **WhatsApp Cloud API** (order notifications)
-- **Tiptap** (rich text editor for blog/admin content)
+- **Tiptap** (rich text editor for admin content)
 
 ## What's Been Built
 
@@ -26,10 +26,9 @@ Full-featured e-commerce platform for fashion, formal/semi-formal apparel, and h
 - Cart (persisted via context) and multi-step checkout
 - Stripe card checkout **and** manual bank transfer checkout (with payment screenshot upload for verification)
 - Order confirmation, order lookup/tracking by order number
-- Blog with individual post pages and SEO/AEO-optimized content
 - Static pages: About, Contact, Privacy Policy, Terms, Shipping Policy, Exchange Policy
 - Contact form wired to email/database
-- Auto-generated sitemaps (static, blog, collections)
+- Auto-generated sitemaps (static, collections)
 
 ### Admin Dashboard (role-protected via NextAuth + middleware)
 - Secure admin login, session-based route protection for `/admin` and `/api/admin`
@@ -39,7 +38,6 @@ Full-featured e-commerce platform for fashion, formal/semi-formal apparel, and h
 - Order management with status updates and audit trail
 - Customer message inbox (from contact form)
 - Review moderation
-- Blog post editor (rich text, images)
 - Site settings: store name/branding, shipping rates, payment methods, checkout rates, promo banner, legal policy pages, size chart uploads
 - Sitemap regeneration tool
 - Admin password management
@@ -102,15 +100,14 @@ npm run create-discount-codes-table   # add discount codes table (if migrating a
 ├── app/                        # Next.js App Router
 │   ├── admin/                  # Admin dashboard (login + protected routes)
 │   ├── api/                    # API routes (public + /admin)
-│   ├── product/, category/, blog/, cart/, checkout/, orders/, search/, sale/
+│   ├── product/, category/, cart/, checkout/, orders/, search/, sale/
 │   └── about, contact, privacy-policy, terms, shipping-policy, exchange-policy
 ├── components/
 │   ├── admin/                  # Admin forms & management UIs
-│   ├── product/, category/, home/, blog/, search/, seo/, layout/
+│   ├── product/, category/, home/, search/, seo/, layout/
 │   └── ui/                     # Shadcn/Radix-based primitives
 ├── context/                    # Cart context (client state)
 ├── lib/                        # DB, auth, email, WhatsApp, blob, helpers
-├── data/blog-posts/            # Blog content (JSON)
 └── scripts/                    # Schema, migrations, seed/setup scripts
 ```
 

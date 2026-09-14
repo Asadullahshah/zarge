@@ -10,7 +10,6 @@ import {
   ShoppingCart,
   Settings,
   MessageSquare,
-  BookOpen,
   Star,
   Percent,
   FileText,
@@ -26,7 +25,6 @@ const navItems = [
   { href: "/admin/discount-codes", label: "Discount Codes", icon: Tag },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/messages", label: "Messages", icon: MessageSquare },
-  { href: "/admin/blog", label: "Blog", icon: BookOpen },
   { href: "/admin/policies", label: "Policies", icon: FileText },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ]

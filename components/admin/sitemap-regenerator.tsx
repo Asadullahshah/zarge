@@ -45,7 +45,7 @@ export function SitemapRegenerator() {
         <div>
           <h2 className="text-xl font-serif font-bold mb-2">Sitemap Management</h2>
           <p className="text-sm text-[#BDBDBD]">
-            Update and verify your sitemap. The sitemap uses a multi-sitemap structure with category-specific sitemaps (Men, Women, Home Essentials, Blog, Static pages) for better organization and faster indexing.
+            Update and verify your sitemap. The sitemap uses a multi-sitemap structure with category-specific sitemaps (Men, Women, Home Essentials, Static pages) for better organization and faster indexing.
           </p>
         </div>
       </div>
@@ -64,7 +64,7 @@ export function SitemapRegenerator() {
             <div className="flex-1">
               <p className="font-semibold">{success.message}</p>
               {success.stats && (
-                <div className="mt-3 grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+                <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                   <div>
                     <div className="text-[#BDBDBD]">Static Pages</div>
                     <div className="text-lg font-bold">{success.stats.staticPages}</div>
@@ -76,10 +76,6 @@ export function SitemapRegenerator() {
                   <div>
                     <div className="text-[#BDBDBD]">Categories</div>
                     <div className="text-lg font-bold">{success.stats.categories}</div>
-                  </div>
-                  <div>
-                    <div className="text-[#BDBDBD]">Blog Posts</div>
-                    <div className="text-lg font-bold">{success.stats.blogPosts}</div>
                   </div>
                   <div>
                     <div className="text-[#BDBDBD]">Total URLs</div>

@@ -11,20 +11,18 @@ export async function POST(request: NextRequest) {
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://www.zargeofficial.com'
 
     // Count all items that will be in the sitemap
-    const [productCount, categoryCount, blogCount] = await Promise.all([
+    const [productCount, categoryCount] = await Promise.all([
       sql`SELECT COUNT(*) as count FROM products WHERE status = 'PUBLISHED'`,
       sql`SELECT COUNT(*) as count FROM categories`,
-      sql`SELECT COUNT(*) as count FROM blog_posts WHERE status = 'PUBLISHED'`,
     ])
 
     const totalProducts = parseInt(productCount[0]?.count || '0')
     const totalCategories = parseInt(categoryCount[0]?.count || '0')
-    const totalBlogPosts = parseInt(blogCount[0]?.count || '0')
-    
-    // Static pages count
-    const staticPagesCount = 12 // Home, Men, Women, Home Essentials, Sale, Products, Blog, About, Contact, Privacy, Terms, Exchange Policy
 
-    const totalUrls = staticPagesCount + totalProducts + totalCategories + totalBlogPosts
+    // Static pages count
+    const staticPagesCount = 11 // Home, Men, Women, Home Essentials, Sale, Products, About, Contact, Privacy, Terms, Exchange Policy
+
+    const totalUrls = staticPagesCount + totalProducts + totalCategories
 
     return NextResponse.json({
       success: true,
@@ -33,7 +31,6 @@ export async function POST(request: NextRequest) {
         staticPages: staticPagesCount,
         products: totalProducts,
         categories: totalCategories,
-        blogPosts: totalBlogPosts,
         totalUrls,
       },
       sitemapUrl: `${baseUrl}/sitemap.xml`,

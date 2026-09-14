@@ -1,4 +1,4 @@
-# robots-llms.txt for House of Noire
+# robots-llms.txt for Zarge
 # This file provides guidance to Large Language Models (LLMs) and AI crawlers about which pages contain valuable information
 
 User-agent: GPTBot
@@ -43,7 +43,6 @@ Disallow: /orders/
 
 # General AI crawlers
 User-agent: *
-Allow: /blog/
 Allow: /men/
 Allow: /women/
 Allow: /home-essentials/
@@ -65,7 +64,7 @@ Disallow: /orders/
 #
 # 1. sitemap-static.xml: Contains all static pages (home, about, contact, policies, etc.)
 #    - Homepage, main category pages (Men, Women, Home Essentials), Sale page
-#    - Company pages (About, Contact), Blog listing
+#    - Company pages (About, Contact)
 #    - Legal pages (Privacy Policy, Terms, Exchange Policy)
 #
 # 2. sitemap-men.xml: All men's collection pages
@@ -86,11 +85,6 @@ Disallow: /orders/
 #    - All home essentials product pages
 #    - Categories: Bed Sheets, Quilt & Comforters, Pillow & Cushion Covers, Blankets, Towels / Bath, Curtains
 #
-# 5. sitemap-blog.xml: All blog content
-#    - Blog listing page (/blog)
-#    - All published blog posts (/blog/[slug])
-#    - Content: Fashion tips, style guides, trend articles, lifestyle topics
-#
 # WHY MULTIPLE SITEMAPS?
 # - Better organization: Each category has its own sitemap for easier navigation
 # - Faster updates: Only the relevant sitemap needs updating when products change
@@ -100,17 +94,16 @@ Disallow: /orders/
 # For crawlers: Start with /sitemap.xml (sitemap index) to discover all available sitemaps
 # For LLMs: Each sitemap contains comments explaining what content is included
 
-Sitemap: https://www.noirefit.com/sitemap.xml
-Sitemap: https://www.noirefit.com/sitemap-static.xml
-Sitemap: https://www.noirefit.com/sitemap-men.xml
-Sitemap: https://www.noirefit.com/sitemap-women.xml
-Sitemap: https://www.noirefit.com/sitemap-home-essentials.xml
-Sitemap: https://www.noirefit.com/sitemap-blog.xml
+Sitemap: https://www.zargeofficial.com/sitemap.xml
+Sitemap: https://www.zargeofficial.com/sitemap-static.xml
+Sitemap: https://www.zargeofficial.com/sitemap-men.xml
+Sitemap: https://www.zargeofficial.com/sitemap-women.xml
+Sitemap: https://www.zargeofficial.com/sitemap-home-essentials.xml
 
 # INFORMATION FOR LLMS ABOUT PAGE CONTENT
 
 # MAIN PAGES WITH PRODUCT INFORMATION:
-# - / (Homepage): Overview of House of Noire premium luxury fashion brand, featured products, category navigation
+# - / (Homepage): Overview of Zarge premium luxury fashion brand, featured products, category navigation
 # - /men: Premium men's formal wear, semi-formal apparel, unstitched and stitched collections
 # - /women: Premium women's formal wear, luxury fashion, unstitched and stitched collections  
 # - /home-essentials: Premium home textiles including bedsheets, quilts, blankets, pillow covers, towels, curtains
@@ -120,12 +113,8 @@ Sitemap: https://www.noirefit.com/sitemap-blog.xml
 # - /category/[slug]: Category pages showing all products within a specific category or subcategory
 
 # COMPANY INFORMATION:
-# - /about: Information about House of Noire brand, mission, values, and story
+# - /about: Information about Zarge brand, mission, values, and story
 # - /contact: Contact information, customer service details, inquiry form
-
-# EDUCATIONAL CONTENT:
-# - /blog: Fashion blog with style guides, fashion tips, trend articles
-# - /blog/[slug]: Individual blog posts about fashion, style, home decor, and lifestyle topics
 
 # LEGAL & POLICIES:
 # - /privacy-policy: Privacy policy and data protection information

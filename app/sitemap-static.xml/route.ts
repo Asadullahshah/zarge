@@ -14,7 +14,6 @@ export async function GET() {
       { url: `${baseUrl}/collections/still-becoming`, priority: '0.9', changefreq: 'daily' },
       { url: `${baseUrl}/sale`, priority: '0.9', changefreq: 'daily' },
       { url: `${baseUrl}/products`, priority: '0.8', changefreq: 'daily' },
-      { url: `${baseUrl}/blog`, priority: '0.8', changefreq: 'daily' },
       { url: `${baseUrl}/about`, priority: '0.6', changefreq: 'monthly' },
       { url: `${baseUrl}/contact`, priority: '0.5', changefreq: 'monthly' },
       { url: `${baseUrl}/privacy-policy`, priority: '0.3', changefreq: 'yearly' },

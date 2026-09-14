@@ -11,7 +11,6 @@ export async function GET() {
     
     // Get last modified dates for each sitemap with simplified error handling
     let collectionsLastMod = now
-    let blogLastMod = now
 
     try {
       const collectionsResult = await sql`
@@ -27,20 +26,6 @@ export async function GET() {
       console.error('Error fetching collections sitemap date:', err)
     }
 
-    try {
-      const blogResult = await sql`
-        SELECT MAX(updated_at) as last_modified
-        FROM blog_posts
-        WHERE status = 'PUBLISHED'
-        LIMIT 1
-      `
-      if (blogResult && blogResult[0]?.last_modified) {
-        blogLastMod = new Date(blogResult[0].last_modified).toISOString()
-      }
-    } catch (err) {
-      console.error('Error fetching blog sitemap date:', err)
-    }
-
     const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Main Sitemap: Contains static pages and all category pages -->
@@ -53,12 +38,6 @@ export async function GET() {
   <sitemap>
     <loc>${baseUrl}/sitemap-collections.xml</loc>
     <lastmod>${collectionsLastMod}</lastmod>
-  </sitemap>
-
-  <!-- Blog Sitemap: All published blog posts -->
-  <sitemap>
-    <loc>${baseUrl}/sitemap-blog.xml</loc>
-    <lastmod>${blogLastMod}</lastmod>
   </sitemap>
 </sitemapindex>`
 
