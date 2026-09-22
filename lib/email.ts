@@ -6,7 +6,7 @@
 import nodemailer from "nodemailer"
 import { formatDateTimeInKarachi } from "./date-utils"
 
-interface OrderConfirmationEmailData {
+export interface OrderConfirmationEmailData {
   orderNumber: string
   email: string
   customerName: string
@@ -44,7 +44,7 @@ export async function sendOrderConfirmationEmail(data: OrderConfirmationEmailDat
       console.warn("⚠️ RESEND_API_KEY is not configured. Email will not be sent.")
       console.log("📧 Order Confirmation Email (not sent - configure RESEND_API_KEY):", {
         to: data.email,
-        subject: `Order Confirmation - ${data.orderNumber}`,
+        subject: `Order Confirmation - Please Reply to Confirm Your Order`,
         orderNumber: data.orderNumber,
       })
       return false
@@ -95,7 +95,7 @@ export async function sendOrderConfirmationEmail(data: OrderConfirmationEmailDat
   }
 }
 
-function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): string {
+export function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): string {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.zargeofficial.com'
 
     const ensureAbsoluteUrl = (url: string | undefined): string | undefined => {
@@ -105,6 +105,61 @@ function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): string {
       }
       return url.startsWith('/') ? `${baseUrl}${url}` : `${baseUrl}/${url}`
     }
+
+    const isBankTransfer = data.paymentMethod === 'BANK'
+
+    const preheaderText = isBankTransfer
+      ? "Action required: reply to confirm your order and send your bank transfer screenshot."
+      : "Action required: reply to this email to confirm your order."
+
+    const actionCardHtml = `
+      <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f9f3e6; border: 1px solid #d9c38a; border-radius: 6px; overflow: hidden; margin: 26px 0;">
+        <tr>
+          <td style="background-color: #3d3014; padding: 9px 22px;">
+            <span style="font-size: 11px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #f3e6bf;">ACTION REQUIRED &middot; ${isBankTransfer ? '2 QUICK STEPS' : '1 QUICK STEP'}</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 18px 22px;">
+            <table role="presentation" style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="width: 34px; vertical-align: top; padding-right: 14px;">
+                  <table role="presentation" style="width: 34px; border-collapse: collapse;">
+                    <tr>
+                      <td style="width: 34px; height: 34px; border-radius: 17px; background-color: #ffffff; border: 1px solid #d9c38a; text-align: center; vertical-align: middle; font-size: 14px; font-weight: bold; color: #8a6d14;">1</td>
+                    </tr>
+                  </table>
+                </td>
+                <td style="vertical-align: top;">
+                  <div style="font-weight: bold; color: #3d3014; font-size: 14px; margin-bottom: 4px;">Please confirm your order</div>
+                  <div style="color: #5a4a22; font-size: 13px; line-height: 1.6;">Reply to this email to confirm your order.</div>
+                </td>
+              </tr>
+              ${isBankTransfer ? `
+              <tr>
+                <td colspan="2" style="padding: 14px 0;">
+                  <div style="border-top: 1px dashed #d9c38a; line-height: 0; font-size: 0;">&nbsp;</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="width: 34px; vertical-align: top; padding-right: 14px;">
+                  <table role="presentation" style="width: 34px; border-collapse: collapse;">
+                    <tr>
+                      <td style="width: 34px; height: 34px; border-radius: 17px; background-color: #ffffff; border: 1px solid #d9c38a; text-align: center; vertical-align: middle; font-size: 14px; font-weight: bold; color: #8a6d14;">2</td>
+                    </tr>
+                  </table>
+                </td>
+                <td style="vertical-align: top;">
+                  <div style="font-weight: bold; color: #3d3014; font-size: 14px; margin-bottom: 4px;">Bank transfer</div>
+                  <div style="color: #5a4a22; font-size: 13px; line-height: 1.6;">Please reply to this email with the name on your bank account and a screenshot of the bank transfer so we can verify your payment. We'll confirm receipt and then proceed with your order.</div>
+                </td>
+              </tr>
+              ` : ''}
+            </table>
+          </td>
+        </tr>
+      </table>
+    `
 
     const orderItemsHtml = data.orderItems.map(item => {
       const absoluteImageUrl = ensureAbsoluteUrl(item.imageUrl)
@@ -139,6 +194,9 @@ function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): string {
           <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
         </head>
         <body style="margin: 0; padding: 0; background-color: #FFFFFF; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+          <div style="display: none; max-height: 0px; overflow: hidden; mso-hide: all; opacity: 0; color: transparent; visibility: hidden; width: 0; height: 0;">
+            ${preheaderText}
+          </div>
           <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #FFFFFF; padding: 0; margin: 0;">
             <tr>
               <td align="center" style="padding: 40px 20px;">
@@ -156,6 +214,8 @@ function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): string {
                   <!-- Main Content -->
                   <tr>
                     <td style="padding: 40px 30px; background-color: #FFFFFF;">
+                      ${actionCardHtml}
+
                       <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: #1D1D20;">Dear ${data.customerName},</p>
 
                       <p style="margin: 0 0 30px 0; font-size: 16px; line-height: 1.6; color: #575757;">${data.paymentMethod === 'COD' || data.paymentMethod === 'BANK' ? "Thank you for your order! We&apos;re excited to confirm that we&apos;ve received your order." : "Thank you for your order! We&apos;re excited to confirm that we&apos;ve received your order and payment."}</p>
@@ -235,15 +295,6 @@ function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): string {
                         </p>
                       </div>
 
-                      ${(data.paymentMethod === 'COD' || data.paymentMethod === 'BANK') ? `
-                      <div style="background-color: rgba(206, 173, 90, 0.12); border: 1px solid rgba(206, 173, 90, 0.35); border-radius: 8px; padding: 16px; margin: 30px 0;">
-                        <p style="margin: 0 0 8px 0; color: #8A6D1E; font-size: 14px; line-height: 1.6;"><strong>Please confirm your order:</strong> Reply to this email to confirm your order.</p>
-                        <p style="margin: 0; color: #8A6D1E; font-size: 14px; line-height: 1.6;">${data.paymentMethod === 'COD'
-                          ? '<strong>Cash on Delivery:</strong> Please have the exact amount ready when your order arrives. Our delivery person will collect the payment upon delivery.'
-                          : "<strong>Bank Transfer:</strong> Please reply to this email with the name on your bank account and a screenshot of the bank transfer so we can verify your payment. We'll confirm receipt and then proceed with your order."}</p>
-                      </div>
-                      ` : ''}
-
                       <p style="margin: 30px 0 20px 0; font-size: 14px; line-height: 1.6; color: #575757;">We&apos;ll send you another email when your order ships.</p>
 
                       <p style="margin: 20px 0; font-size: 14px; line-height: 1.6; color: #575757;">If you have any questions, please contact us at <a href="mailto:customerservice@zargeofficial.com" style="color: #B8960C; text-decoration: none; font-weight: 500;">customerservice@zargeofficial.com</a></p>
@@ -284,13 +335,13 @@ async function sendWithResend(data: OrderConfirmationEmailData): Promise<boolean
     console.log("📧 Attempting to send email via Resend:", {
       from: fromEmail,
       to: data.email,
-      subject: `Order Confirmation - ${data.orderNumber}`,
+      subject: `Order Confirmation - Please Reply to Confirm Your Order`,
     })
 
     const result = await resendClient.emails.send({
       from: fromEmail,
       to: data.email,
-      subject: `Order Confirmation - ${data.orderNumber}`,
+      subject: `Order Confirmation - Please Reply to Confirm Your Order`,
       html: emailHtml,
     })
 
@@ -336,7 +387,7 @@ export async function sendOrderConfirmationEmailSMTP(data: OrderConfirmationEmai
     await hostingerTransporter.sendMail({
       from: `"Zargé" <${process.env.HOSTINGER_SMTP_USER}>`,
       to: data.email,
-      subject: `Order Confirmation - ${data.orderNumber}`,
+      subject: `Order Confirmation - Please Reply to Confirm Your Order`,
       html: emailHtml,
     })
 
