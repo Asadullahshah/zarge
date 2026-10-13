@@ -20,12 +20,12 @@ npm install
 Create a `.env.local` file in the root directory with the following variables:
 
 ```env
-# Database (already provided)
-DATABASE_URL=postgresql://neondb_owner:npg_UVMd9eCw7spP@ep-hidden-lake-ahda2avm-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require
-DATABASE_URL_UNPOOLED=postgresql://neondb_owner:npg_UVMd9eCw7spP@ep-hidden-lake-ahda2avm.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require
+# Database (get this from your Neon dashboard)
+DATABASE_URL=your-neon-database-url
+DATABASE_URL_UNPOOLED=your-neon-database-url-unpooled
 
-# Blob Storage (already provided)
-BLOB_READ_WRITE_TOKEN=vercel_blob_rw_NOqbQblgvVW8hZdi_PhGJUH1SM5pzRz5WyiaUBwHrUosJCN
+# Blob Storage (get this from your Vercel dashboard)
+BLOB_READ_WRITE_TOKEN=your-vercel-blob-token
 
 # NextAuth
 NEXTAUTH_URL=http://localhost:3000
