@@ -43,6 +43,15 @@ next-env.d.ts
 /STRIPE_TEST_MODE_GUIDE.md
 /WEBHOOK_DEBUG_GUIDE.md
 
+# local blob storage backup
+/blob-backup
+
+# rescued product images (from Next.js image cache via local server)
+/rescued-images
+
+# database backups taken before data migrations
+/backups
+
 <<<<<<< HEAD
 =======
 public/img/zarge-logo.png
