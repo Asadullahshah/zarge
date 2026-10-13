@@ -9,12 +9,9 @@ import { generateOrderNumber } from "@/lib/utils"
 import { getCheckoutRates } from "@/lib/store-settings"
 import { findEnabledDiscountCode, computeDiscountAmount } from "@/lib/discount-codes"
 
-// Only treat Stripe as configured when a real key is present (not the placeholder "sk_test_...")
 const stripeSecret = process.env.STRIPE_SECRET_KEY
-const stripeConfigured =
-  !!stripeSecret && stripeSecret.startsWith("sk_") && !stripeSecret.includes("...")
-const stripe = stripeConfigured
-  ? new Stripe(stripeSecret!, {
+const stripe = stripeSecret
+  ? new Stripe(stripeSecret, {
       apiVersion: "2025-02-24.acacia" as any,
     })
   : null
