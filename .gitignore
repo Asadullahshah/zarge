@@ -38,6 +38,11 @@ next-env.d.ts
 # prisma
 /prisma/migrations
 
+# internal docs removed from the repo (kept locally only)
+/SETUP.md
+/STRIPE_TEST_MODE_GUIDE.md
+/WEBHOOK_DEBUG_GUIDE.md
+
 <<<<<<< HEAD
 =======
 public/img/zarge-logo.png
