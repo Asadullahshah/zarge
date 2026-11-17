@@ -14,6 +14,7 @@ import {
   Percent,
   FileText,
   Tag,
+  BookOpen,
   X,
 } from "lucide-react"
 
@@ -26,6 +27,7 @@ const navItems = [
   { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/messages", label: "Messages", icon: MessageSquare },
   { href: "/admin/policies", label: "Policies", icon: FileText },
+  { href: "/admin/our-story", label: "Our Story", icon: BookOpen },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ]
 
