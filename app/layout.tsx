@@ -6,6 +6,8 @@ import Image from "next/image"
 import"./globals.css"
 import { Header } from "@/components/layout/header"
 import { sql } from "@/lib/db"
+import { EMPTY_NAVIGATION_TREE } from "@/lib/navigation-types"
+import { getNavigationTree } from "@/lib/get-navigation-tree"
 import { Footer } from "@/components/layout/footerV2"
 import { AuthProvider } from "@/components/providers/session-provider"
 import { CartProvider } from "@/context/cart-context"
@@ -140,10 +142,17 @@ export default async function RootLayout({
 
   let bannerEnabled = false
   let bannerMessage = ""
+  let navigationTree = EMPTY_NAVIGATION_TREE
   if (!isAdmin) {
-    const rows = await sql`SELECT enabled, message FROM site_settings WHERE key = 'promo_banner'`
-    bannerEnabled = rows[0]?.enabled ?? false
-    bannerMessage = rows[0]?.message ?? ""
+    // Built server-side so the mega menu renders with the first paint instead of
+    // popping in after a client fetch.
+    const [promoBannerRows, loadedNavigationTree] = await Promise.all([
+      sql`SELECT enabled, message FROM site_settings WHERE key = 'promo_banner'`,
+      getNavigationTree(),
+    ])
+    bannerEnabled = promoBannerRows[0]?.enabled ?? false
+    bannerMessage = promoBannerRows[0]?.message ?? ""
+    navigationTree = loadedNavigationTree
   }
 
   return (
@@ -179,7 +188,7 @@ export default async function RootLayout({
             <AuthProvider>
               <CartProvider>
                 <NetworkStatus />
-                {!isAdmin && <Header bannerEnabled={bannerEnabled} bannerMessage={bannerMessage} />}
+                {!isAdmin && <Header bannerEnabled={bannerEnabled} bannerMessage={bannerMessage} navigationTree={navigationTree} />}
                 <ScrollToHash />
                 <SmoothScroll enabled={!isAdmin}>
                   <main className={`flex flex-1 flex-col ${isHomePage ? "" : "bg-white"}`}>{children}</main>
