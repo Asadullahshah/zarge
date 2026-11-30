@@ -6,8 +6,13 @@ import Image from "next/image"
 import"./globals.css"
 import { Header } from "@/components/layout/header"
 import { sql } from "@/lib/db"
+<<<<<<< HEAD
 import { EMPTY_NAVIGATION_TREE } from "@/lib/navigation-types"
 import { getNavigationTree } from "@/lib/get-navigation-tree"
+=======
+import { EMPTY_NAV_TREE } from "@/lib/navigation"
+import { getNavTree } from "@/lib/navigation-tree"
+>>>>>>> bfe7796c618ea7edf7d305ba710e6deb51f9c658
 import { Footer } from "@/components/layout/footerV2"
 import { AuthProvider } from "@/components/providers/session-provider"
 import { CartProvider } from "@/context/cart-context"
@@ -142,17 +147,17 @@ export default async function RootLayout({
 
   let bannerEnabled = false
   let bannerMessage = ""
-  let navigationTree = EMPTY_NAVIGATION_TREE
+  let navTree = EMPTY_NAV_TREE
   if (!isAdmin) {
     // Built server-side so the mega menu renders with the first paint instead of
     // popping in after a client fetch.
-    const [promoBannerRows, loadedNavigationTree] = await Promise.all([
+    const [rows, tree] = await Promise.all([
       sql`SELECT enabled, message FROM site_settings WHERE key = 'promo_banner'`,
-      getNavigationTree(),
+      getNavTree(),
     ])
-    bannerEnabled = promoBannerRows[0]?.enabled ?? false
-    bannerMessage = promoBannerRows[0]?.message ?? ""
-    navigationTree = loadedNavigationTree
+    bannerEnabled = rows[0]?.enabled ?? false
+    bannerMessage = rows[0]?.message ?? ""
+    navTree = tree
   }
 
   return (
@@ -188,7 +193,7 @@ export default async function RootLayout({
             <AuthProvider>
               <CartProvider>
                 <NetworkStatus />
-                {!isAdmin && <Header bannerEnabled={bannerEnabled} bannerMessage={bannerMessage} navigationTree={navigationTree} />}
+                {!isAdmin && <Header bannerEnabled={bannerEnabled} bannerMessage={bannerMessage} navTree={navTree} />}
                 <ScrollToHash />
                 <SmoothScroll enabled={!isAdmin}>
                   <main className={`flex flex-1 flex-col ${isHomePage ? "" : "bg-white"}`}>{children}</main>
