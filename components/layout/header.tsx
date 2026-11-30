@@ -10,16 +10,16 @@ import { createPortal } from "react-dom"
 import { usePathname } from "next/navigation"
 import { PromoBanner } from "./promo-banner"
 import { TopsMenu, BottomsLink, TopsMenuMobile } from "./tops-menu"
-import { EMPTY_NAV_TREE, type NavTree } from "@/lib/navigation"
+import { EMPTY_NAVIGATION_TREE, type NavigationTree } from "@/lib/navigation-types"
 
 export function Header({
   bannerEnabled = false,
   bannerMessage = "",
-  navTree = EMPTY_NAV_TREE,
+  navigationTree = EMPTY_NAVIGATION_TREE,
 }: {
   bannerEnabled?: boolean
   bannerMessage?: string
-  navTree?: NavTree
+  navigationTree?: NavigationTree
 }) {
   const pathname = usePathname()
   const isHomePage = pathname === "/"
@@ -131,7 +131,7 @@ export function Header({
             <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex">
               {/* The two doors: Tops opens the mega menu, Bottoms is coming soon */}
               <TopsMenu
-                tree={navTree}
+                navigationTree={navigationTree}
                 triggerClassName={`${textColor} ${hoverColor} ${dropShadow}`}
               />
               <BottomsLink className={`${textColor} ${dropShadow}`} />
@@ -197,7 +197,10 @@ export function Header({
             <nav className="flex flex-col gap-8">
 
               {/* The two doors, as an accordion rather than a hover panel */}
-              <TopsMenuMobile tree={navTree} onNavigate={() => setMobileMenuOpen(false)} />
+              <TopsMenuMobile
+                navigationTree={navigationTree}
+                onProductSelected={() => setMobileMenuOpen(false)}
+              />
 
               <BottomsLink
                 className="text-2xl uppercase tracking-widest font-light"

@@ -21,8 +21,11 @@ export const PRODUCT_TAGS = {
 
 export type ProductTag = (typeof PRODUCT_TAGS)[keyof typeof PRODUCT_TAGS]
 
-/** Every tag the app understands — handy for admin hints and validation. */
+/** Every tag the app understands — useful for admin hints and validation. */
 export const KNOWN_PRODUCT_TAGS: readonly ProductTag[] = Object.values(PRODUCT_TAGS)
+
+/** The minimum a value needs for these helpers to read its tags. */
+type TaggedProduct = { tags?: string[] | null } | null | undefined
 
 /**
  * Does this product carry the tag?
@@ -30,21 +33,21 @@ export const KNOWN_PRODUCT_TAGS: readonly ProductTag[] = Object.values(PRODUCT_T
  * Tolerant on purpose: `tags` is null on older rows, and admin-entered values
  * arrive with stray capitals and spaces.
  */
-export function hasTag(tags: string[] | null | undefined, tag: ProductTag): boolean {
+export function hasProductTag(tags: string[] | null | undefined, tag: ProductTag): boolean {
   if (!tags?.length) return false
-  return tags.some((t) => t?.trim().toLowerCase() === tag)
+  return tags.some((candidate) => candidate?.trim().toLowerCase() === tag)
 }
 
 /** A product that should be shown but cannot be bought yet. */
-export function isComingSoon(product: { tags?: string[] | null } | null | undefined): boolean {
-  return hasTag(product?.tags, PRODUCT_TAGS.COMING_SOON)
+export function isProductComingSoon(product: TaggedProduct): boolean {
+  return hasProductTag(product?.tags, PRODUCT_TAGS.COMING_SOON)
 }
 
-/** `"embroidered"` | `"plain"` | `null` when the product is not tagged either way. */
-export function hoodieStyle(
-  product: { tags?: string[] | null } | null | undefined
+/** `"embroidered"` | `"plain"` | `null` when the product is tagged neither way. */
+export function getHoodieStyle(
+  product: TaggedProduct
 ): typeof PRODUCT_TAGS.EMBROIDERED | typeof PRODUCT_TAGS.PLAIN | null {
-  if (hasTag(product?.tags, PRODUCT_TAGS.EMBROIDERED)) return PRODUCT_TAGS.EMBROIDERED
-  if (hasTag(product?.tags, PRODUCT_TAGS.PLAIN)) return PRODUCT_TAGS.PLAIN
+  if (hasProductTag(product?.tags, PRODUCT_TAGS.EMBROIDERED)) return PRODUCT_TAGS.EMBROIDERED
+  if (hasProductTag(product?.tags, PRODUCT_TAGS.PLAIN)) return PRODUCT_TAGS.PLAIN
   return null
 }
