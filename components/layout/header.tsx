@@ -9,18 +9,17 @@ import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
 import { usePathname } from "next/navigation"
 import { PromoBanner } from "./promo-banner"
-
-const COLLECTIONS = [
-  { name: "Unspoken Resilience", slug: "unspoken-resilience" },
-  { name: "Still Becoming", slug: "still-becoming" },
-]
+import { TopsMenu, BottomsLink, TopsMenuMobile } from "./tops-menu"
+import { EMPTY_NAV_TREE, type NavTree } from "@/lib/navigation"
 
 export function Header({
   bannerEnabled = false,
   bannerMessage = "",
+  navTree = EMPTY_NAV_TREE,
 }: {
   bannerEnabled?: boolean
   bannerMessage?: string
+  navTree?: NavTree
 }) {
   const pathname = usePathname()
   const isHomePage = pathname === "/"
@@ -28,7 +27,6 @@ export function Header({
   const isCheckoutPage = pathname.startsWith("/checkout")
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [collectionsOpen, setCollectionsOpen] = useState(false)
   const [visible, setVisible] = useState(true)
   const [lastScrollY, setLastScrollY] = useState(0)
   const [mounted, setMounted] = useState(false)
@@ -131,27 +129,12 @@ export function Header({
 
             {/* NAV LINKS — desktop */}
             <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex">
-              <div className="group relative">
-                <button
-                  className={`flex items-center gap-1 ${textColor} ${hoverColor} ${dropShadow} transition-colors duration-300`}
-                >
-                  Drops
-                  <ChevronDown className="h-4 w-4 transition-transform duration-200 group-hover:rotate-180" />
-                </button>
-                <div className="invisible absolute left-1/2 top-full -translate-x-1/2 pt-4 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
-                  <div className="flex min-w-[220px] flex-col bg-white py-2 shadow-lg">
-                    {COLLECTIONS.map((c) => (
-                      <Link
-                        key={c.slug}
-                        href={`/collections/${c.slug}`}
-                        className="px-5 py-3 text-sm uppercase tracking-widest text-black/80 transition-colors hover:bg-black/5 hover:text-black"
-                      >
-                        {c.name}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              {/* The two doors: Tops opens the mega menu, Bottoms is coming soon */}
+              <TopsMenu
+                tree={navTree}
+                triggerClassName={`${textColor} ${hoverColor} ${dropShadow}`}
+              />
+              <BottomsLink className={`${textColor} ${dropShadow}`} />
               <Link
                 href="/#our-story"
                 className={`${textColor} ${hoverColor} ${dropShadow} transition-colors duration-300`}
@@ -213,35 +196,12 @@ export function Header({
           <div className="flex flex-col justify-center min-h-[80vh] px-10 py-6">
             <nav className="flex flex-col gap-8">
 
-              {/* COLLECTIONS with dropdown */}
-              <div className="flex flex-col gap-4">
-                <button
-                  className="flex items-center gap-2 text-2xl uppercase tracking-widest font-light text-left"
-                  style={{ color: "#1a1a1a" }}
-                  onClick={() => setCollectionsOpen(!collectionsOpen)}
-                >
-                  Drops
-                  <ChevronDown
-                    className={`w-5 h-5 transition-transform duration-200 ${collectionsOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
+              {/* The two doors, as an accordion rather than a hover panel */}
+              <TopsMenuMobile tree={navTree} onNavigate={() => setMobileMenuOpen(false)} />
 
-                {collectionsOpen && (
-                  <div className="flex flex-col gap-3 pl-4 border-l-2" style={{ borderColor: "#d4d4d4" }}>
-                    {COLLECTIONS.map((c) => (
-                      <Link
-                        key={c.slug}
-                        href={`/collections/${c.slug}`}
-                        className="text-base uppercase tracking-widest font-light"
-                        style={{ color: "#555555" }}
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        {c.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <BottomsLink
+                className="text-2xl uppercase tracking-widest font-light"
+              />
 
               <Link
                 href="/#our-story"
