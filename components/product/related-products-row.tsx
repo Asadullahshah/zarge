@@ -3,13 +3,13 @@
 import { useRef, useState, useEffect } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ProductCard } from "./product-card"
+import { ProductCardWithGallery } from "@/components/catalog/product-card-with-gallery"
 
 interface ScrollableProductsProps {
   products: any[]
 }
 
-export function ScrollableProducts({ products }: ScrollableProductsProps) {
+export function RelatedProductsRow({ products }: ScrollableProductsProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
@@ -160,7 +160,7 @@ export function ScrollableProducts({ products }: ScrollableProductsProps) {
                 ref={index === 0 ? firstProductRef : null}
                 className="flex-shrink-0 w-[280px] sm:w-[320px] pointer-events-auto"
               >
-                <ProductCard product={productData} />
+                <ProductCardWithGallery product={productData} />
               </div>
             )
           })}

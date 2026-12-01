@@ -4,7 +4,7 @@ import { Metadata } from "next"
 import { CategoryFAQSchema } from "@/components/seo/category-faq-schema"
 import { getCategoryProducts } from "./page-helper"
 import Link from "next/link"
-import { ProductToolbar } from "@/components/product/product-toolbar"
+import { ProductToolbar } from "@/components/catalog/product-toolbar"
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -123,7 +123,7 @@ export default async function CategoryPage({
   //   category_id: "mock-cat",
   // }))
 
-  const { processProductsWithVariants } = await import("@/lib/product-helpers")
+  const { processProductsWithVariants } = await import("@/lib/products/product-helpers")
   const products = await processProductsWithVariants(rawProducts as any[])
 
   // const rawProcessed = await processProductsWithVariants(rawProducts as any[])

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import Link from "next/link"
 import { useState, useEffect } from "react"
-import { HeroBackgroundVideo } from "@/components/home/hero-background-video"
+import { HomeHeroVideo } from "@/components/home/home-hero-video"
 import { useCart, notifyCartUpdated } from "@/context/cart-context"
 
 const TAGLINE = "Wearable narratives stitched through embroidery"
@@ -104,7 +104,7 @@ function NavArrows({
   )
 }
 
-export function HeroSectionV2({ slides: slidesProp }: { slides?: HeroSlide[] } = {}) {
+export function HomeHero({ slides: slidesProp }: { slides?: HeroSlide[] } = {}) {
   const { openCart } = useCart()
   const slides = slidesProp && slidesProp.length > 0 ? slidesProp : DEFAULT_SLIDES
   const [currentSlide, setCurrentSlide] = useState(0)
@@ -184,7 +184,7 @@ export function HeroSectionV2({ slides: slidesProp }: { slides?: HeroSlide[] } =
     <>
       {/* ── VIDEO SECTION — DESKTOP (1280px+) ── */}
       <section data-theme="dark" className="hidden xl:block relative min-h-[100svh] w-full overflow-hidden -mt-16">
-        <HeroBackgroundVideo
+        <HomeHeroVideo
           src="/video/zarge.mp4"
           poster="/video/zarge-poster.jpg"
         />
@@ -201,7 +201,7 @@ export function HeroSectionV2({ slides: slidesProp }: { slides?: HeroSlide[] } =
 
       {/* ── VIDEO SECTION — MOBILE + TABLET (up to 1279px) ── */}
       <section data-theme="dark" className="xl:hidden relative min-h-[100svh] w-full overflow-hidden -mt-16">
-        <HeroBackgroundVideo
+        <HomeHeroVideo
           src="/video/zarge-mobile.mp4"
           poster="/video/zarge-poster.jpg"
         />

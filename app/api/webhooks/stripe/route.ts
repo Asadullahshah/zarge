@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import Stripe from "stripe"
-import { sendOrderConfirmationEmailSMTP } from "@/lib/email"
+import { sendOrderConfirmationEmailSMTP } from "@/lib/services/email"
 import { formatDateTimeInKarachi } from "@/lib/date-utils"
 
 const stripe = process.env.STRIPE_SECRET_KEY

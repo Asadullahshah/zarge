@@ -2,7 +2,7 @@ import { requireAuth } from "@/lib/auth-helpers"
 import { sql } from "@/lib/db"
 import { notFound } from "next/navigation"
 import { CategorySpecificForm } from "@/components/admin/category-specific-forms"
-import { getCategoryFormType } from "@/lib/category-forms"
+import { getCategoryFormType } from "@/lib/products/category-forms"
 import Link from "next/link"
 
 export default async function EditCategoryProductPage({

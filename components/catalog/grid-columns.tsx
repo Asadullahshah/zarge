@@ -16,7 +16,7 @@ const columnsToLayout: Record<number, Layout> = {
   4: "compact",
 }
 
-export function getGridLayoutClass(columns: number = 2): string {
+export function getGridColumnsClass(columns: number = 2): string {
   const baseClass = "grid gap-4 mb-8"
   const colClasses: Record<number, string> = {
     2: "grid-cols-1 md:grid-cols-2",
@@ -34,7 +34,7 @@ interface GridLayoutSelectorV2Props {
 }
 
 
-export default function GridLayoutSelectorV2({ columns = 4, onLayoutChange, onFilterClick }: GridLayoutSelectorV2Props) {
+export default function GridColumnsSelector({ columns = 4, onLayoutChange, onFilterClick }: GridLayoutSelectorV2Props) {
   
 
   const layout = columnsToLayout[columns] ?? "compact"

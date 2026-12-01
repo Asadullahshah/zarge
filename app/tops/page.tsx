@@ -1,13 +1,13 @@
 import { Metadata } from "next"
-import ProductCardV2 from "@/components/product/product-cardV2"
-import { TopsFilterBar } from "@/components/tops/tops-filter-bar"
-import { getTopsProducts } from "@/lib/get-tops-products"
+import ProductCard from "@/components/catalog/product-card"
+import { TopsFilterBar } from "@/components/catalog/tops-filter-bar"
+import { getTopsProducts } from "@/lib/products/get-tops-products"
 import {
   TOPS_FILTERS,
   parseTopsFilter,
   parseTopsSort,
   type TopsProduct,
-} from "@/lib/tops-filters"
+} from "@/lib/products/tops-filters"
 
 /**
  * Every top on one page, with filters for Shirts and Hoodies.
@@ -36,7 +36,7 @@ function ProductCards({ products }: { products: TopsProduct[] }) {
   return (
     <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
-        <ProductCardV2
+        <ProductCard
           key={product.id}
           productId={product.id}
           image={product.imageUrl}

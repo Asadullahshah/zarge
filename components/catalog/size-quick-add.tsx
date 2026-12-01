@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { notifyCartUpdated, useCart } from "@/context/cart-context"
-import type { TopsProductSize } from "@/lib/tops-filters"
+import type { TopsProductSize } from "@/lib/products/tops-filters"
 
 /**
  * The row of size buttons on a product card.

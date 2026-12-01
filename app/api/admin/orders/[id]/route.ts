@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
-import { sendShippingConfirmationEmail } from "@/lib/email"
+import { sendShippingConfirmationEmail } from "@/lib/services/email"
 import { formatDateTimeInKarachi } from "@/lib/date-utils"
 
 export async function PATCH(

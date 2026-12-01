@@ -1,6 +1,6 @@
 import { sql } from "@/lib/db"
-import { isProductComingSoon } from "@/lib/product-tags"
-import { NAVIGATION_CATEGORY_SLUGS, SHIRT_COLLECTION_SLUGS } from "@/lib/navigation-types"
+import { isProductComingSoon } from "@/lib/products/product-tags"
+import { NAVIGATION_CATEGORY_SLUGS, SHIRT_COLLECTION_SLUGS } from "@/lib/navigation/navigation-types"
 import {
   TOPS_FILTERS,
   TOPS_SORTS,
@@ -9,7 +9,7 @@ import {
   type TopsProductCounts,
   type TopsProductSize,
   type TopsSort,
-} from "@/lib/tops-filters"
+} from "@/lib/products/tops-filters"
 
 /**
  * Loads every top — shirts and hoodies — for the all-tops page.

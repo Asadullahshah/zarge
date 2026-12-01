@@ -1,7 +1,7 @@
 "use client"
 
-import ProductCardV2 from "./product-cardV2"
-import { getGridLayoutClass } from "./grid-layout-selectorV2"
+import ProductCard from "./product-card"
+import { getGridColumnsClass } from "./grid-columns"
 
 interface ProductGridProps {
   products: Array<{
@@ -21,9 +21,9 @@ interface ProductGridProps {
 
 export function ProductGrid({ products, columns = 4 }: ProductGridProps) {
   return (
-    <div className={getGridLayoutClass(columns)}>
+    <div className={getGridColumnsClass(columns)}>
       {products.map((product) => (
-        <ProductCardV2
+        <ProductCard
           key={product.id}
           image={product.images?.find(img => img.isPrimary)?.url ?? product.images?.[0]?.url ?? ""}
           name={product.name}

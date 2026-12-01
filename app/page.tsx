@@ -3,9 +3,9 @@ import Link from "next/link"
 import { Metadata } from "next"
 import Image from "next/image"
 import { RotateCcw, Truck } from "lucide-react"
-import { HeroSectionV2 } from "@/components/home/HeroSectionV2"
-import { OurStory } from "@/components/OurStory"
-import { getOurStory } from "@/lib/our-story"
+import { HomeHero } from "@/components/home/home-hero"
+import { OurStorySection } from "@/components/home/our-story-section"
+import { getOurStory } from "@/lib/store/our-story"
 
 // Force dynamic rendering to show latest products
 export const dynamic = 'force-dynamic'
@@ -122,7 +122,7 @@ export default async function HomePage() {
       <div className="relative z-10">
 
       {/* Hero Section */}
-      <HeroSectionV2 slides={heroSlides} />
+      <HomeHero slides={heroSlides} />
 
       
       {/* Collections Section */}
@@ -178,7 +178,7 @@ export default async function HomePage() {
 
       {/* Our Story- Zargé */}
       {/* <div data-theme="dark"> */}
-      <OurStory text={ourStoryText} />
+      <OurStorySection text={ourStoryText} />
       {/* </div> */}
 
       {/* Policies */}

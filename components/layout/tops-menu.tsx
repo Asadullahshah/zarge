@@ -8,7 +8,7 @@ import {
   NAVIGATION_CATEGORY_SLUGS,
   type NavigationProduct,
   type NavigationTree,
-} from "@/lib/navigation-types"
+} from "@/lib/navigation/navigation-types"
 
 /**
  * The Tops mega menu and the Bottoms "coming soon" entry (deck slide 7, and

@@ -4,18 +4,18 @@ import { Inter, Playfair_Display, Montserrat } from "next/font/google"
 import "./globals.css"
 import Image from "next/image"
 import"./globals.css"
-import { Header } from "@/components/layout/header"
+import { SiteHeader } from "@/components/layout/site-header"
 import { sql } from "@/lib/db"
-import { EMPTY_NAVIGATION_TREE } from "@/lib/navigation-types"
-import { getNavigationTree } from "@/lib/get-navigation-tree"
-import { Footer } from "@/components/layout/footerV2"
+import { EMPTY_NAVIGATION_TREE } from "@/lib/navigation/navigation-types"
+import { getNavigationTree } from "@/lib/navigation/get-navigation-tree"
+import { SiteFooter } from "@/components/layout/site-footer"
 import { AuthProvider } from "@/components/providers/session-provider"
 import { CartProvider } from "@/context/cart-context"
-import { MiniCart } from "@/components/mini-cart"
-import { ErrorBoundaryWrapper } from "@/components/error-boundary-wrapper"
-import { NetworkStatus } from "@/components/network-status"
+import { MiniCart } from "@/components/cart/mini-cart"
+import { ErrorBoundaryWrapper } from "@/components/system/error-boundary-wrapper"
+import { NetworkStatus } from "@/components/system/network-status"
 import { OrganizationSchema } from "@/components/seo/organization-schema"
-import { ScrollToHash } from "@/components/ScrollToHash"
+import { ScrollToHash } from "@/components/system/scroll-to-hash"
 import { SmoothScroll } from "@/components/providers/smooth-scroll"
 import NextTopLoader from "nextjs-toploader"
 import { headers } from "next/headers"
@@ -188,12 +188,12 @@ export default async function RootLayout({
             <AuthProvider>
               <CartProvider>
                 <NetworkStatus />
-                {!isAdmin && <Header bannerEnabled={bannerEnabled} bannerMessage={bannerMessage} navigationTree={navigationTree} />}
+                {!isAdmin && <SiteHeader bannerEnabled={bannerEnabled} bannerMessage={bannerMessage} navigationTree={navigationTree} />}
                 <ScrollToHash />
                 <SmoothScroll enabled={!isAdmin}>
                   <main className={`flex flex-1 flex-col ${isHomePage ? "" : "bg-white"}`}>{children}</main>
                 </SmoothScroll>
-                {!isAdmin && <Footer />}
+                {!isAdmin && <SiteFooter />}
                 <MiniCart />
               </CartProvider>
             </AuthProvider>

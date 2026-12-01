@@ -8,8 +8,8 @@ import { ColorImageProvider } from "./color-image-provider"
 import { ReviewsSection } from "./reviews-section"
 import dynamic from "next/dynamic"
 
-const ScrollableProducts = dynamic(
-  () => import("@/components/product/scrollable-products").then((mod) => ({ default: mod.ScrollableProducts })),
+const RelatedProductsRow = dynamic(
+  () => import("@/components/product/related-products-row").then((mod) => ({ default: mod.RelatedProductsRow })),
   { ssr: false }
 )
 
@@ -373,7 +373,7 @@ export default async function ProductPage({
     // Process similar products to calculate stock and filter sizes from variants
     if (similarProducts.length > 0) {
       try {
-        const { processProductsWithVariants } = await import("@/lib/product-helpers")
+        const { processProductsWithVariants } = await import("@/lib/products/product-helpers")
         const processed = await processProductsWithVariants(similarProducts)
         console.log(`[SIMILAR PRODUCTS] After processing variants: ${processed.length} products`)
         similarProducts = processed
@@ -509,7 +509,7 @@ export default async function ProductPage({
         <div className="mt-16 pt-12 border-t border-gray-200">
           <h2 className="text-3xl font-serif font-bold mb-8">Similar Products</h2>
           {similarProducts.length > 0 ? (
-            <ScrollableProducts
+            <RelatedProductsRow
               products={similarProducts
                 .filter((similarProduct: any) => similarProduct && similarProduct.id)
                 .map((similarProduct: any) => {

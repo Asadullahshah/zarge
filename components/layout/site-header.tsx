@@ -4,15 +4,15 @@ import Link from "next/link"
 import Image from "next/image"
 import { Menu, X, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { CartButton } from "./cart-button"
+import { CartButton } from "@/components/cart/cart-button"
 import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
 import { usePathname } from "next/navigation"
 import { PromoBanner } from "./promo-banner"
 import { TopsMenu, BottomsLink, TopsMenuMobile } from "./tops-menu"
-import { EMPTY_NAVIGATION_TREE, type NavigationTree } from "@/lib/navigation-types"
+import { EMPTY_NAVIGATION_TREE, type NavigationTree } from "@/lib/navigation/navigation-types"
 
-export function Header({
+export function SiteHeader({
   bannerEnabled = false,
   bannerMessage = "",
   navigationTree = EMPTY_NAVIGATION_TREE,

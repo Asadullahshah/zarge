@@ -9,7 +9,7 @@ type HeroBackgroundVideoProps = {
   className?: string
 }
 
-export function HeroBackgroundVideo({ src, poster, className = "" }: HeroBackgroundVideoProps) {
+export function HomeHeroVideo({ src, poster, className = "" }: HeroBackgroundVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)

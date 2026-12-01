@@ -7,7 +7,7 @@ import {
   type TopsFilter,
   type TopsProductCounts,
   type TopsSort,
-} from "@/lib/tops-filters"
+} from "@/lib/products/tops-filters"
 
 /**
  * The filter buttons and sort control at the top of the all-tops page.

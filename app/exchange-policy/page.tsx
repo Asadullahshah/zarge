@@ -1,6 +1,6 @@
 import { Metadata } from "next"
-import { getPolicy } from "@/lib/policies"
-import { PolicyView } from "@/components/policy-view"
+import { getPolicy } from "@/lib/store/policies"
+import { PolicyView } from "@/components/policies/policy-view"
 
 export const dynamic = "force-dynamic"
 

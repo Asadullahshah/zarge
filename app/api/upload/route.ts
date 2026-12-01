@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { uploadImage } from "@/lib/blob"
+import { uploadImage } from "@/lib/services/blob"
 import { requireAuth } from "@/lib/auth-helpers"
 
 export async function POST(request: NextRequest) {

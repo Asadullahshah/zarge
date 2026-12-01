@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db"
-import { isProductComingSoon } from "@/lib/product-tags"
+import { isProductComingSoon } from "@/lib/products/product-tags"
 import {
   EMPTY_NAVIGATION_TREE,
   NAVIGATION_CATEGORY_SLUGS,
@@ -7,7 +7,7 @@ import {
   type NavigationCollection,
   type NavigationProduct,
   type NavigationTree,
-} from "@/lib/navigation-types"
+} from "@/lib/navigation/navigation-types"
 
 /**
  * Loads the Tops menu's contents from the database.

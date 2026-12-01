@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getCheckoutRates } from "@/lib/store-settings"
+import { getCheckoutRates } from "@/lib/store/store-settings"
 
 export const dynamic = "force-dynamic"
 

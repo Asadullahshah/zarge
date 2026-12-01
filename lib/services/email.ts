@@ -4,7 +4,7 @@
  */
 
 import nodemailer from "nodemailer"
-import { formatDateTimeInKarachi } from "./date-utils"
+import { formatDateTimeInKarachi } from "@/lib/date-utils"
 
 export interface OrderConfirmationEmailData {
   orderNumber: string

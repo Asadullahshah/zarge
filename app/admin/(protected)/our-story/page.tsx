@@ -1,5 +1,5 @@
 import { requireAuth } from "@/lib/auth-helpers"
-import { getOurStory } from "@/lib/our-story"
+import { getOurStory } from "@/lib/store/our-story"
 import { OurStoryForm } from "@/components/admin/our-story-form"
 
 export const dynamic = "force-dynamic"
