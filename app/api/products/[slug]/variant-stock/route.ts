@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
-import { getVariantStock } from "@/lib/variant-helpers"
+import { getVariantStock } from "@/lib/products/variant-helpers"
 
 export async function GET(
   request: NextRequest,

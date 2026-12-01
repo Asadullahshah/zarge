@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db"
-import { ProductGrid } from "@/components/product/product-grid"
+import { ProductGrid } from "@/components/catalog/product-grid"
 import { Metadata } from "next"
 import Link from "next/link"
 // Force dynamic rendering to show latest products

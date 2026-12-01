@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { cookies } from "next/headers"
 import Stripe from "stripe"
-import { sendOrderConfirmationEmailSMTP } from "@/lib/email"
-import { sendOrderConfirmationWhatsApp } from "@/lib/whatsapp"
+import { sendOrderConfirmationEmailSMTP } from "@/lib/services/email"
+import { sendOrderConfirmationWhatsApp } from "@/lib/services/whatsapp"
 import { formatDateTimeInKarachi } from "@/lib/date-utils"
 import { generateOrderNumber } from "@/lib/utils"
-import { getCheckoutRates } from "@/lib/store-settings"
-import { findEnabledDiscountCode, computeDiscountAmount } from "@/lib/discount-codes"
+import { getCheckoutRates } from "@/lib/store/store-settings"
+import { findEnabledDiscountCode, computeDiscountAmount } from "@/lib/store/discount-codes"
 
 const stripeSecret = process.env.STRIPE_SECRET_KEY
 const stripe = stripeSecret

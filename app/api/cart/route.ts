@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { cookies } from "next/headers"
-import { findOrCreateVariant, getVariantStock } from "@/lib/variant-helpers"
+import { findOrCreateVariant, getVariantStock } from "@/lib/products/variant-helpers"
 
 function getSessionId() {
   const cookieStore = cookies()

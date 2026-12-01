@@ -49,7 +49,7 @@ function StoryParagraphs({ paragraphs, className }: { paragraphs: StoryParagraph
   )
 }
 
-export function OurStory({ text }: { text: string }) {
+export function OurStorySection({ text }: { text: string }) {
   const [modalOpen, setModalOpen] = useState(false)
   const [overflowing, setOverflowing] = useState(false)
   // Height that fits only whole paragraphs (null = show everything)
@@ -120,7 +120,7 @@ export function OurStory({ text }: { text: string }) {
       {/* Image container with modal inside */}
       <div data-theme="dark" className="relative w-full h-[80vh] mt-12 overflow-hidden">
         <Image
-          src="/img/OurStory.png"
+          src="/img/OurStorySection.png"
           alt="Our Story"
           fill
           sizes="100vw"

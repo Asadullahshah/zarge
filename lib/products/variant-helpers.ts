@@ -1,4 +1,4 @@
-import { sql } from "./db"
+import { sql } from "@/lib/db"
 
 /**
  * Find or create a variant for a product with specific size and color

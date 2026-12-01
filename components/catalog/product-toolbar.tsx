@@ -1,9 +1,9 @@
 "use client"
 
 import { useState, useMemo, useRef, useEffect } from "react"
-import GridLayoutSelectorV2, { getGridLayoutClass } from "./grid-layout-selectorV2"
-import { FilterDrawer } from "../category/filter-drawer"
-import ProductCardV2 from "./product-cardV2"
+import GridColumnsSelector, { getGridColumnsClass } from "./grid-columns"
+import { FilterDrawer } from "./filter-drawer"
+import ProductCard from "./product-card"
 import { ChevronDown } from "lucide-react"
 
 const PER_PAGE_OPTIONS = [10, 20, 30, 40]
@@ -126,16 +126,16 @@ export function ProductToolbar({ products = [] }: ProductToolbarProps) {
           <span>of {products.length} products</span>
         </div>
 
-        <GridLayoutSelectorV2
+        <GridColumnsSelector
           columns={columns}
           onLayoutChange={setColumns}
           onFilterClick={() => setFilterOpen(true)}
         />
       </div>
 
-      <div className={getGridLayoutClass(columns)}>
+      <div className={getGridColumnsClass(columns)}>
         {paginatedProducts.map((product) => (
-          <ProductCardV2
+          <ProductCard
             key={product.id}
             image={product.images?.find(img => img.isPrimary)?.url ?? product.images?.[0]?.url ?? ""}
             name={product.name}

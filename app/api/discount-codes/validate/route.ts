@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { findEnabledDiscountCode } from "@/lib/discount-codes"
+import { findEnabledDiscountCode } from "@/lib/store/discount-codes"
 
 export const dynamic = "force-dynamic"
 

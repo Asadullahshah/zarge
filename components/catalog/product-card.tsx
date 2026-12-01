@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { getColorHex } from "@/lib/color-utils"
 import { SizeQuickAdd } from "./size-quick-add"
-import type { TopsProductSize } from "@/lib/tops-filters"
+import type { TopsProductSize } from "@/lib/products/tops-filters"
 
 /**
  * A product card in a listing grid.
@@ -41,7 +41,7 @@ type ProductCardV2Props = {
   isComingSoon?: boolean
 }
 
-export default function ProductCardV2({
+export default function ProductCard({
   image,
   name,
   fit,

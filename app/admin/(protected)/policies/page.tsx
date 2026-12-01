@@ -1,7 +1,7 @@
 import { requireAuth } from "@/lib/auth-helpers"
 import { sql } from "@/lib/db"
 import { PoliciesForm } from "@/components/admin/policies-form"
-import { POLICY_DEFAULTS } from "@/lib/policies"
+import { POLICY_DEFAULTS } from "@/lib/store/policies"
 
 export const dynamic = "force-dynamic"
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { ProductCard } from "@/components/product/product-card"
+import { ProductCardWithGallery } from "@/components/catalog/product-card-with-gallery"
 import Link from "next/link"
 
 interface SearchResultsProps {
@@ -50,7 +50,7 @@ export function SearchResults({ products, query, pagination }: SearchResultsProp
             price: parseFloat(product.price),
             salePrice: product.sale_price ? parseFloat(product.sale_price) : undefined,
           }
-          return <ProductCard key={product.id} product={productData} />
+          return <ProductCardWithGallery key={product.id} product={productData} />
         })}
       </div>
 
