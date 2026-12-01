@@ -27,12 +27,9 @@ export const NAVIGATION_CATEGORY_SLUGS = {
 export const SHIRT_COLLECTION_SLUGS = ["still-becoming", "unspoken-resilience"] as const
 
 /**
- * Where "see every top on one page" points (slide 7, marker 5).
- *
- * `/products` today because the dedicated `/tops` page is a later ticket.
- * Change this one constant when that page lands.
+ * Where "see every top on one page" points — the all-tops page.
  */
-export const ALL_TOPS_HREF = "/products"
+export const ALL_TOPS_HREF = "/tops"
 
 /** A single product as the menu needs it — just enough to render one line. */
 export type NavigationProduct = {
