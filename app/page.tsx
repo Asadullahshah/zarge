@@ -7,6 +7,7 @@ import { DiscoverHero } from "@/components/home/discover-hero"
 import { CampaignBannerSection } from "@/components/home/campaign-banner-section"
 import { FeaturedTopsSection } from "@/components/home/featured-tops-section"
 import { SeasonCollectionSection } from "@/components/home/season-collection-section"
+import { EmbroideryFilmSection } from "@/components/home/embroidery-film-section"
 import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
 import { getFeaturedTops } from "@/lib/home/get-featured-tops"
 import { getSeasonCollectionProducts } from "@/lib/home/season-collection"
@@ -102,6 +103,10 @@ export default async function HomePage() {
       {/* Straight under the band, read as the season it just named: the
           collection row — who it is for, the season, and four pieces. */}
       <SeasonCollectionSection products={seasonCollection} />
+
+      {/* Having seen the pieces, how they are made: the embroidery machines
+          at work, full width and the only moving thing on the page. */}
+      <EmbroideryFilmSection />
 
       {/* Three sections used to sit here and are all out of the page now, kept
           on disk rather than deleted in case any is ever wanted again:
