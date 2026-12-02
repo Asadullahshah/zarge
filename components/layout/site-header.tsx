@@ -2,15 +2,28 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, ChevronDown } from "lucide-react"
+import { Menu, X, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CartButton } from "@/components/cart/cart-button"
-import { useState, useEffect } from "react"
+import { SearchModal } from "@/components/search/search-modal"
+import { useState, useEffect, useRef } from "react"
 import { createPortal } from "react-dom"
 import { usePathname } from "next/navigation"
 import { PromoBanner } from "./promo-banner"
 import { TopsMenu, BottomsLink, TopsMenuMobile } from "./tops-menu"
 import { EMPTY_NAVIGATION_TREE, type NavigationTree } from "@/lib/navigation/navigation-types"
+
+/**
+ * The site header, in two rows.
+ *
+ * The top row is search on the left, the logo centred, and the cart on the
+ * right. The nav links sit on their own row underneath, centred — which is what
+ * gives the brand its space, since a logo squeezed between links reads like a
+ * utility bar rather than a shopfront.
+ *
+ * On phones the second row is dropped and the links move into the full-screen
+ * menu behind the hamburger: four centred links do not survive a 375px screen.
+ */
 
 export function SiteHeader({
   bannerEnabled = false,
@@ -23,20 +36,51 @@ export function SiteHeader({
 }) {
   const pathname = usePathname()
   const isHomePage = pathname === "/"
-  const isCategoryPage = pathname.startsWith("/category/")
   const isCheckoutPage = pathname.startsWith("/checkout")
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [visible, setVisible] = useState(true)
   const [lastScrollY, setLastScrollY] = useState(0)
   const [mounted, setMounted] = useState(false)
   const [isDark, setIsDark] = useState(isHomePage)
+  const headerRef = useRef<HTMLElement>(null)
+  const stickyHeaderRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  // Scroll — show/hide navbar
+  /**
+   * Publish the header's real height as --site-header-height.
+   *
+   * The home page hero sits under the header rather than below it, and pulls
+   * itself up by this much. Measuring beats hard-coding: the header is one row
+   * on phones and two from md up, and it grows again when the promo banner is
+   * switched on — a number written into the hero's styles would be wrong after
+   * any of that. `offsetHeight` is used rather than the bounding box because
+   * the header slides out of view on scroll, and a transform would skew the
+   * measurement.
+   */
+  useEffect(() => {
+    const stickyHeader = stickyHeaderRef.current
+    if (!stickyHeader) return
+
+    const publishHeaderHeight = () => {
+      document.documentElement.style.setProperty(
+        "--site-header-height",
+        `${stickyHeader.offsetHeight}px`
+      )
+    }
+
+    publishHeaderHeight()
+
+    const observer = new ResizeObserver(publishHeaderHeight)
+    observer.observe(stickyHeader)
+    return () => observer.disconnect()
+  }, [bannerEnabled])
+
+  // Scroll — slide the header away going down, bring it back coming up.
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY
@@ -53,21 +97,24 @@ export function SiteHeader({
     return () => window.removeEventListener("scroll", handleScroll)
   }, [lastScrollY])
 
-  // Scroll — detect which section the navbar is over (home page only)
+  // Scroll — on the home page the header sits over the content, so it reads the
+  // section underneath and flips between light and dark text.
   useEffect(() => {
     if (!isHomePage) {
       setIsDark(false)
       return
     }
 
-    const getSectionTheme = () => {
-      const navbarBottom = 64
+    const matchSectionTheme = () => {
+      // Measured rather than hard-coded: this header is two rows tall on
+      // desktop and one on mobile, and it grows again with the promo banner.
+      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 64
       const sections = document.querySelectorAll("[data-theme]")
-      let currentTheme = "dark" // default
+      let currentTheme = "dark"
 
       sections.forEach((section) => {
         const rect = section.getBoundingClientRect()
-        if (rect.top <= navbarBottom && rect.bottom >= navbarBottom) {
+        if (rect.top <= headerBottom && rect.bottom >= headerBottom) {
           currentTheme = section.getAttribute("data-theme") || "dark"
         }
       })
@@ -75,11 +122,10 @@ export function SiteHeader({
       setIsDark(currentTheme === "dark")
     }
 
-    window.addEventListener("scroll", getSectionTheme, { passive: true })
-    // Run once on mount
-    getSectionTheme()
+    window.addEventListener("scroll", matchSectionTheme, { passive: true })
+    matchSectionTheme()
 
-    return () => window.removeEventListener("scroll", getSectionTheme)
+    return () => window.removeEventListener("scroll", matchSectionTheme)
   }, [isHomePage])
 
   useEffect(() => {
@@ -89,13 +135,11 @@ export function SiteHeader({
     }
   }, [mobileMenuOpen])
 
-  // Color tokens
+  // Colour tokens — light text over the hero, dark text over pale sections.
   const textColor = isDark ? "text-[#F5F5F0]" : "text-black"
   const hoverColor = isDark ? "hover:text-white" : "hover:text-black/60"
   const dropShadow = isDark ? "drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]" : ""
-  const logoClass = isDark
-    ? "brightness-0 invert"
-    : "brightness-0"
+  const logoClass = isDark ? "brightness-0 invert" : "brightness-0"
   const iconClass = isDark
     ? "text-[#F5F5F0] drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] hover:bg-white/10 hover:text-white"
     : "text-black hover:bg-black/10 hover:text-black"
@@ -105,73 +149,94 @@ export function SiteHeader({
 
   const headerBg = isHomePage ? "bg-transparent" : "bg-white"
 
+  /** Every link on the nav row shares this: small, spaced-out capitals. */
+  const navLinkClass = `text-xs uppercase tracking-[0.2em] transition-colors duration-300 ${textColor} ${hoverColor} ${dropShadow}`
+
   return (
     <>
-      <div className={`sticky top-0 z-[60] transition-transform duration-300 ${
-        visible ? "translate-y-0" : "-translate-y-full"
-      }`}>
+      <div
+        ref={stickyHeaderRef}
+        className={`sticky top-0 z-[60] transition-transform duration-300 ${
+          visible ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
         {bannerEnabled && <PromoBanner message={bannerMessage} />}
-        <header className={headerBg}>
-        <div className="w-full px-4">
-          <div className="relative flex h-16 items-center justify-between">
 
-            {/* LOGO */}
-            <Link href="/" className="shrink-0 transition-opacity hover:opacity-90">
-              <Image
-                src="/img/Zarge.png"
-                alt="Zargé Logo"
-                width={168}
-                height={48}
-                className={`mt-4 h-auto w-[140px] object-contain sm:w-[152px] md:w-[160px] transition-all duration-300 ${logoClass}`}
-                priority
-              />
-            </Link>
+        <header ref={headerRef} className={headerBg}>
+          {/* ── Row one: search · logo · cart ── */}
+          <div className="w-full px-4">
+            <div className="relative flex h-20 items-center justify-between">
 
-            {/* NAV LINKS — desktop */}
-            <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex">
-              {/* The two doors: Tops opens the mega menu, Bottoms is coming soon */}
-              <TopsMenu
-                navigationTree={navigationTree}
-                triggerClassName={`${textColor} ${hoverColor} ${dropShadow}`}
-              />
-              <BottomsLink className={`${textColor} ${dropShadow}`} />
+              {/* Left: search, plus the hamburger on phones */}
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Search products"
+                  onClick={() => setSearchOpen(true)}
+                  className={`transition-colors duration-300 ${iconClass}`}
+                >
+                  <Search className="h-5 w-5" />
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                  className={`md:hidden transition-colors duration-300 ${iconClass}`}
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                >
+                  {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                </Button>
+              </div>
+
+              {/* Centre: the logo, centred on the row rather than squeezed beside links */}
               <Link
-                href="/#our-story"
-                className={`${textColor} ${hoverColor} ${dropShadow} transition-colors duration-300`}
+                href="/"
+                className="absolute left-1/2 -translate-x-1/2 transition-opacity hover:opacity-90"
               >
-                Brand
+                <Image
+                  src="/img/Zarge.png"
+                  alt="Zargé Logo"
+                  width={168}
+                  height={48}
+                  // Smaller on phones, where the search and menu icons crowd it.
+                  className={`h-auto w-[118px] object-contain transition-all duration-300 sm:w-[152px] md:w-[172px] ${logoClass}`}
+                  priority
+                />
               </Link>
-              <Link
-                href="/contact"
-                className={`${textColor} ${hoverColor} ${dropShadow} transition-colors duration-300`}
-              >
-                Contact
-              </Link>
-            </nav>
 
-            {/* RIGHT SIDE ACTIONS */}
-            <div className="flex items-center gap-2 relative z-[61]">
-              {!isCheckoutPage && (
-                <div className={`transition-colors duration-300 ${cartClass}`}>
-                  <CartButton />
-                </div>
-              )}
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`md:hidden transition-colors duration-300 ${iconClass}`}
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              >
-                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </Button>
+              {/* Right: cart */}
+              <div className="relative z-[61] flex items-center">
+                {!isCheckoutPage && (
+                  <div className={`transition-colors duration-300 ${cartClass}`}>
+                    <CartButton />
+                  </div>
+                )}
+              </div>
             </div>
-
           </div>
-        </div>
+
+          {/* ── Row two: the nav links, desktop only ── */}
+          <nav className="hidden w-full justify-center gap-10 pb-4 md:flex">
+            <TopsMenu
+              navigationTree={navigationTree}
+              triggerClassName={navLinkClass}
+            />
+            <BottomsLink className={`text-xs uppercase tracking-[0.2em] ${textColor} ${dropShadow}`} />
+            <Link href="/#our-story" className={navLinkClass}>
+              Brand
+            </Link>
+            <Link href="/contact" className={navLinkClass}>
+              Contact
+            </Link>
+          </nav>
         </header>
       </div>
 
-      {/* MOBILE MENU */}
+      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+
+      {/* ── Mobile menu ── */}
       {mounted && mobileMenuOpen && createPortal(
         <div
           className="fixed inset-0 z-[70] overflow-y-auto md:hidden"
@@ -181,34 +246,30 @@ export function SiteHeader({
             WebkitBackdropFilter: "blur(20px)",
           }}
         >
-          {/* Close Button */}
           <div className="flex justify-end px-4 pt-5">
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Close menu"
               onClick={() => setMobileMenuOpen(false)}
               style={{ color: "#1a1a1a" }}
             >
               <X className="h-6 w-6" />
             </Button>
           </div>
-          
-          <div className="flex flex-col justify-center min-h-[80vh] px-10 py-6">
-            <nav className="flex flex-col gap-8">
 
-              {/* The two doors, as an accordion rather than a hover panel */}
+          <div className="flex min-h-[80vh] flex-col justify-center px-10 py-6">
+            <nav className="flex flex-col gap-8">
               <TopsMenuMobile
                 navigationTree={navigationTree}
                 onProductSelected={() => setMobileMenuOpen(false)}
               />
 
-              <BottomsLink
-                className="text-2xl uppercase tracking-widest font-light"
-              />
+              <BottomsLink className="text-2xl font-light uppercase tracking-widest" />
 
               <Link
                 href="/#our-story"
-                className="text-2xl uppercase tracking-widest font-light"
+                className="text-2xl font-light uppercase tracking-widest"
                 style={{ color: "#1a1a1a" }}
                 onClick={() => setMobileMenuOpen(false)}
               >
@@ -217,13 +278,12 @@ export function SiteHeader({
 
               <Link
                 href="/contact"
-                className="text-2xl uppercase tracking-widest font-light"
+                className="text-2xl font-light uppercase tracking-widest"
                 style={{ color: "#1a1a1a" }}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Contact
               </Link>
-
             </nav>
           </div>
         </div>,
