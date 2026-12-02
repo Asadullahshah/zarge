@@ -8,6 +8,7 @@ import { CampaignBannerSection } from "@/components/home/campaign-banner-section
 import { FeaturedTopsSection } from "@/components/home/featured-tops-section"
 import { SeasonCollectionSection } from "@/components/home/season-collection-section"
 import { EmbroideryFilmSection } from "@/components/home/embroidery-film-section"
+import { CategoryListingSection } from "@/components/home/category-listing-section"
 import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
 import { getFeaturedTops } from "@/lib/home/get-featured-tops"
 import { getSeasonCollectionProducts } from "@/lib/home/season-collection"
@@ -107,6 +108,12 @@ export default async function HomePage() {
       {/* Having seen the pieces, how they are made: the embroidery machines
           at work, full width and the only moving thing on the page. */}
       <EmbroideryFilmSection />
+
+      {/* The film is the last thing the visitor is shown rather than offered,
+          so the page picks the conversation back up here with its plainest
+          question — who are you shopping for — asked with two photographs and
+          one word on each. The last invitation before Our Story. */}
+      <CategoryListingSection />
 
       {/* Three sections used to sit here and are all out of the page now, kept
           on disk rather than deleted in case any is ever wanted again:
