@@ -27,21 +27,42 @@ export type HeroDoor = {
  */
 export type DiscoverHero = {
   /** Fills the screen behind everything else. */
-  photo: { src: string; alt: string }
+  photo: {
+    src: string
+    alt: string
+    /**
+     * Which part of the photograph to keep when it is cropped to the screen,
+     * as a CSS `object-position` value.
+     *
+     * The hero is always full-bleed, so a photograph taller than the screen
+     * loses its top and bottom and a wider one loses its sides. Left to
+     * itself the browser keeps the middle, which on a portrait shot on a
+     * wide desktop means a band across the body with the head cut off. This
+     * names the point to hold on to instead.
+     *
+     * It is a style rather than a Tailwind class on purpose: Tailwind only
+     * generates classes it can read in the source, so a value coming from
+     * this file at runtime would be compiled away.
+     */
+    focalPoint?: string
+  }
   /** The two doors, left to right. */
   doors: [HeroDoor, HeroDoor]
 }
 
 export const DISCOVER_HERO: DiscoverHero = {
   photo: {
-    // TODO: swap in the real campaign shot once it is shot. A tight garment
-    // close-up suits this layout best — the reference crops right into the
-    // collar and the stitching, so the frame reads as texture rather than as
-    // a product photo. Until then this is the Blooming tee, which at least
-    // puts an actual Zargé garment in the frame; `object-cover` crops it to
-    // the embroidery, which is roughly the crop the design wants.
-    src: "/img/bloom.png",
-    alt: "",
+    // The campaign shot: the black hoodie from behind, on a near-white
+    // studio background. It replaces the Blooming tee that was standing in
+    // here until a real campaign image existed.
+    src: "/img/hero-black-hoodie-back.jpg",
+    // Not decorative — it is the one picture the page opens on, and the
+    // garment in it is the thing the two buttons below lead to.
+    alt: "The Zargé oversized black hoodie, worn with the hood down and seen from behind",
+    // The shot is portrait and the screen is usually wider than it is tall,
+    // so the crop is vertical. Held high enough to keep the head and the
+    // hood in frame rather than the default middle band across the back.
+    focalPoint: "center 22%",
   },
   // The client's two named doors, in the order they were asked for.
   doors: [

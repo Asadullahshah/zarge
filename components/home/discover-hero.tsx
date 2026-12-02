@@ -44,19 +44,29 @@ export function DiscoverHero({
         alt={hero.photo.alt}
         fill
         sizes="100vw"
-        className="object-cover object-center"
+        className="object-cover"
+        // Which part of the photograph survives the crop — see `focalPoint`
+        // in lib/home/discover-hero.ts. Falls back to the middle.
+        style={{ objectPosition: hero.photo.focalPoint ?? "center" }}
         // The largest thing above the fold, so it is fetched first rather
         // than lazily.
         priority
       />
 
-      {/* Two scrims, both faint. The top one keeps the header's white logo
+      {/* Two scrims. The top one keeps the header's white logo and links
           readable whatever the photograph does up there; the bottom one does
           the same for the label and the buttons. The middle of the frame is
-          left alone. */}
+          left alone.
+
+          The top scrim is the stronger of the two, and has to be: the
+          campaign shot is a near-white studio background, so without it the
+          header's white text sits on white and disappears. The middle stop
+          is what lets it be that dark at the very top and still be gone by
+          the time it reaches the garment — a plain two-stop fade this heavy
+          would grey out the whole upper third of the picture. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/50 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-black/80 via-black/40 to-transparent"
       />
       <div
         aria-hidden
