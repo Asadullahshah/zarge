@@ -5,9 +5,9 @@ import { RotateCcw, Truck } from "lucide-react"
 import { OurStorySection } from "@/components/home/our-story-section"
 import { DiscoverHero } from "@/components/home/discover-hero"
 import { EmbroideredDropSection } from "@/components/home/embroidered-drop-section"
-import { ShopTopsSection } from "@/components/home/shop-tops-section"
+import { FeaturedTopsSection } from "@/components/home/featured-tops-section"
 import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
-import { getShopTopsTiles } from "@/lib/home/get-shop-tops-tiles"
+import { getFeaturedTops } from "@/lib/home/get-featured-tops"
 import { getOurStory } from "@/lib/store/our-story"
 
 // Force dynamic rendering to show latest products
@@ -57,8 +57,8 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const ourStoryText = await getOurStory()
 
-  // ── The two tiles in the Shop tops section: Shirts and Hoodies ──
-  const shopTopsTiles = await getShopTopsTiles()
+  // ── The newest tops, shown in the grid under the hero ──
+  const featuredTops = await getFeaturedTops()
 
   return (
     <div className="relative min-h-screen">
@@ -83,18 +83,21 @@ export default async function HomePage() {
           nothing else. */}
       <DiscoverHero daysUntilPreorder={daysUntilPreorderOpens()} />
 
+      {/* Straight out of the photograph: one line about where Zargé came from,
+          then the newest tops. */}
+      <FeaturedTopsSection products={featuredTops} />
+
       {/* Then the drop itself — the hoodie we are featuring, read motif by
           motif, with the pre-order countdown and the two doors at its foot. */}
       <EmbroideredDropSection daysUntilPreorder={daysUntilPreorderOpens()} />
 
-      {/* The product carousel used to sit here. The approved design goes
-          straight from the drop into Shop tops, so it is out of the page
-          rather than deleted: the component is still at
-          components/home/home-product-carousel.tsx if it is ever wanted
-          again. The query that fed it is gone with it, so the home page
-          no longer loads every published product on every request. */}
-      {/* The two tiles: Shirts and Hoodies, deck slides 5-6 */}
-      <ShopTopsSection tiles={shopTopsTiles} />
+      {/* Two sections used to sit here and are both out of the page now, kept
+          on disk rather than deleted in case either is ever wanted again:
+          the product carousel (components/home/home-product-carousel.tsx) and
+          the Shop tops two-tile section, which the featured tops grid above
+          replaces (components/home/shop-tops-section.tsx, fed by
+          lib/home/get-shop-tops-tiles.ts). Neither is loaded any more, so the
+          home page no longer runs their queries on every request. */}
 
       {/* Our Story- Zargé */}
       {/* <div data-theme="dark"> */}

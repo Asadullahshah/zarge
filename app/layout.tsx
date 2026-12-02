@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Inter, Playfair_Display, Montserrat } from "next/font/google"
+import { Inter, Playfair_Display, Montserrat, Poppins } from "next/font/google"
 // @ts-ignore
 import "./globals.css"
 import Image from "next/image"
@@ -32,7 +32,16 @@ const playfair = Playfair_Display({
   display: "swap",
 })
 
-const montserrat = Montserrat({ 
+// The brand's own typeface, from the Zargé font sheet. The home page's brand
+// line is set in it; everything else still reads in Inter and Playfair.
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-poppins",
+  display: "swap",
+})
+
+const montserrat = Montserrat({
   subsets: ["latin"],
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
   variable: "--font-montserrat",
@@ -156,7 +165,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${montserrat.variable}`}>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${montserrat.variable} ${poppins.variable}`}>
       <body className={`${inter.className} bg-white`}>
 
         <NextTopLoader

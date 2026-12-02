@@ -61,6 +61,8 @@ const config = {
       fontFamily: {
         serif: ['Playfair Display', 'serif'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        // The brand typeface from the Zargé font sheet, loaded in app/layout.tsx.
+        poppins: ['var(--font-poppins)', 'system-ui', 'sans-serif'],
       },
     },
   },
