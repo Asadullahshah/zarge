@@ -183,7 +183,17 @@ export function HomeHero({ slides: slidesProp }: { slides?: HeroSlide[] } = {}) 
   return (
     <>
       {/* ── VIDEO SECTION — DESKTOP (1280px+) ── */}
-      <section data-theme="dark" className="hidden xl:block relative min-h-[100svh] w-full overflow-hidden -mt-16">
+      {/*
+        The hero sits *under* the header, not below it, so it pulls itself up by
+        the header's full height. That height is published by the header itself
+        as --site-header-height, which keeps this correct on phones (one row),
+        on desktop (two rows) and with the promo banner switched on.
+      */}
+      <section
+        data-theme="dark"
+        className="hidden xl:block relative min-h-[100svh] w-full overflow-hidden"
+        style={{ marginTop: "calc(var(--site-header-height) * -1)" }}
+      >
         <HomeHeroVideo
           src="/video/zarge.mp4"
           poster="/video/zarge-poster.jpg"
@@ -200,7 +210,11 @@ export function HomeHero({ slides: slidesProp }: { slides?: HeroSlide[] } = {}) 
       </section>
 
       {/* ── VIDEO SECTION — MOBILE + TABLET (up to 1279px) ── */}
-      <section data-theme="dark" className="xl:hidden relative min-h-[100svh] w-full overflow-hidden -mt-16">
+      <section
+        data-theme="dark"
+        className="xl:hidden relative min-h-[100svh] w-full overflow-hidden"
+        style={{ marginTop: "calc(var(--site-header-height) * -1)" }}
+      >
         <HomeHeroVideo
           src="/video/zarge-mobile.mp4"
           poster="/video/zarge-poster.jpg"

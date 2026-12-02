@@ -8,6 +8,17 @@
 
 @layer base {
   :root {
+    /*
+     * How tall the site header is, including the promo banner when it is on.
+     *
+     * The home page hero sits *under* the header rather than below it, so it
+     * pulls itself up by exactly this much. These are first-paint defaults —
+     * one row on phones, two from md up — and the header measures itself and
+     * overwrites this with the real height as soon as it mounts, which also
+     * covers the promo banner being switched on.
+     */
+    --site-header-height: 80px;
+
     /* Modern charcoal (#1a1a1a-ish) instead of pure black for a softer, premium feel */
     --charcoal: 240 6% 12%;
     --background: 0 0% 100%;
@@ -45,6 +56,13 @@
   }
   html {
     scroll-behavior: smooth;
+  }
+
+  /* From md up the header grows a second row for the nav links. */
+  @media (min-width: 768px) {
+    :root {
+      --site-header-height: 112px;
+    }
   }
 
   /* Lenis smooth-scroll (premium inertia). When Lenis is active it manages scroll,

@@ -30,6 +30,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [results, setResults] = useState<SearchResult[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** A search has actually run, so "no products found" is now the truth. */
+  const [hasSearched, setHasSearched] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
 
@@ -42,8 +44,29 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       setResults([])
       setError(null)
       setQuery("")
+      setHasSearched(false)
     }
   }, [isOpen])
+
+  /**
+   * Search as the customer types, a short pause after they stop.
+   *
+   * The 300ms wait means a four-letter word costs one request instead of four.
+   */
+  useEffect(() => {
+    if (!query.trim()) {
+      setResults([])
+      setHasSearched(false)
+      return
+    }
+
+    const searchAfterTypingStops = setTimeout(() => {
+      searchProducts()
+    }, 300)
+
+    return () => clearTimeout(searchAfterTypingStops)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query])
 
   const searchProducts = async () => {
     if (!query.trim()) {
@@ -75,6 +98,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       }))
 
       setResults(formattedResults)
+      setHasSearched(true)
     } catch (err: unknown) {
       console.error("Search error:", err)
       setError(formatErrorMessage(err))
@@ -161,7 +185,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
             </div>
           )}
 
-          {!loading && !error && query && results.length === 0 && (
+          {!loading && !error && hasSearched && results.length === 0 && (
             <div className="p-8 text-center">
               <p className="text-[#BDBDBD]">No products found for &quot;{query}&quot;</p>
             </div>
