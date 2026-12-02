@@ -6,8 +6,10 @@ import { OurStorySection } from "@/components/home/our-story-section"
 import { DiscoverHero } from "@/components/home/discover-hero"
 import { CampaignBannerSection } from "@/components/home/campaign-banner-section"
 import { FeaturedTopsSection } from "@/components/home/featured-tops-section"
+import { SeasonCollectionSection } from "@/components/home/season-collection-section"
 import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
 import { getFeaturedTops } from "@/lib/home/get-featured-tops"
+import { getSeasonCollectionProducts } from "@/lib/home/season-collection"
 import { getOurStory } from "@/lib/store/our-story"
 
 // Force dynamic rendering to show latest products
@@ -57,8 +59,14 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const ourStoryText = await getOurStory()
 
-  // ── The newest tops, shown in the grid under the hero ──
-  const featuredTops = await getFeaturedTops()
+  // The two product rows: the newest tops in the grid under the hero, and the
+  // season collection in the row under the campaign band. Loaded together
+  // rather than one after the other, so the second row's query does not wait
+  // on the first one's.
+  const [featuredTops, seasonCollection] = await Promise.all([
+    getFeaturedTops(),
+    getSeasonCollectionProducts(),
+  ])
 
   return (
     <div className="relative min-h-screen">
@@ -90,6 +98,10 @@ export default async function HomePage() {
       {/* Then the campaign band: one wide photograph with the season on it
           and two ways into the catalogue. */}
       <CampaignBannerSection />
+
+      {/* Straight under the band, read as the season it just named: the
+          collection row — who it is for, the season, and four pieces. */}
+      <SeasonCollectionSection products={seasonCollection} />
 
       {/* Three sections used to sit here and are all out of the page now, kept
           on disk rather than deleted in case any is ever wanted again:
