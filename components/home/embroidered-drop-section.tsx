@@ -10,17 +10,16 @@ import {
 import { preorderCountdownLabel } from "@/lib/home/preorder-window"
 
 /**
- * The first thing on the home page: one embroidery, read motif by motif.
+ * The second thing on the home page: one embroidery, read motif by motif.
  *
  * The photo on the left carries a dot on each motif. The list on the right
  * carries the same motifs as rows. Pointing at either one — the dot or the row
  * — lights up both, so the shopper can go at it from whichever side they
  * prefer. On a phone there is no hover, so a tap selects.
  *
- * This opens the page rather than sitting under a film, which is how the
- * approved design has it: the drop is the headline, not the backdrop. The
- * pre-order countdown and the two doors sit at the foot of the text column,
- * where they used to sit at the foot of the film.
+ * It sits directly under the hero photograph. The pre-order countdown and the
+ * two doors sit at the foot of the text column, where they used to sit at the
+ * foot of the opening film.
  */
 export function EmbroideredDropSection({
   drop = FEATURED_EMBROIDERED_DROP,
@@ -37,17 +36,14 @@ export function EmbroideredDropSection({
   return (
     <section
       data-theme="dark"
-      // The section sits *under* the header, not below it, so it pulls itself
-      // up by the header's full height and then pays that height back as top
-      // padding. The header is transparent, and without this it would sit on
-      // the page's light background with its own white logo and icons on top —
-      // unreadable. The height comes from the header itself as
-      // --site-header-height, which keeps this right on one row, on two, and
-      // with the promo banner switched on.
+      // This used to open the page, so it had to tuck itself under the
+      // transparent header by pulling up the header's own height. The hero
+      // photograph does that now, so this is an ordinary section with
+      // ordinary padding.
       //
       // The foot carries more padding than the head, so the buttons are not
       // crowded against the section below.
-      className="relative overflow-hidden mt-[calc(var(--site-header-height)*-1)] pt-[calc(var(--site-header-height)+4rem)] pb-28 md:pt-[calc(var(--site-header-height)+6rem)] md:pb-32 bg-[#0C0B0A]"
+      className="relative overflow-hidden pt-20 pb-28 md:pt-28 md:pb-32 bg-[#0C0B0A]"
     >
       {/* A soft gold glow behind the photo, so the section warms up out of the
           hero's darkness instead of starting as a flat black band. */}

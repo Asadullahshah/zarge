@@ -3,6 +3,7 @@ import { Metadata } from "next"
 import Image from "next/image"
 import { RotateCcw, Truck } from "lucide-react"
 import { OurStorySection } from "@/components/home/our-story-section"
+import { DiscoverHero } from "@/components/home/discover-hero"
 import { EmbroideredDropSection } from "@/components/home/embroidered-drop-section"
 import { ShopTopsSection } from "@/components/home/shop-tops-section"
 import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
@@ -77,9 +78,13 @@ export default async function HomePage() {
       {/* All content above the background */}
       <div className="relative z-10">
 
-      {/* The page opens on the drop itself — the hoodie we are featuring, read
-          motif by motif, with the pre-order countdown and the two doors at its
-          foot. There is no opening film above it by design. */}
+      {/* The page opens on one full-screen photograph with the header floating
+          over it, and the pre-order countdown and two doors low on the frame —
+          nothing else. */}
+      <DiscoverHero daysUntilPreorder={daysUntilPreorderOpens()} />
+
+      {/* Then the drop itself — the hoodie we are featuring, read motif by
+          motif, with the pre-order countdown and the two doors at its foot. */}
       <EmbroideredDropSection daysUntilPreorder={daysUntilPreorderOpens()} />
 
       {/* The product carousel used to sit here. The approved design goes
