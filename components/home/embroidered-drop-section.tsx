@@ -45,19 +45,9 @@ export function EmbroideredDropSection({
       // --site-header-height, which keeps this right on one row, on two, and
       // with the promo banner switched on.
       //
-      // The foot carries more padding than the head so the fade below happens
-      // under the buttons rather than across them.
-      className="relative overflow-hidden mt-[calc(var(--site-header-height)*-1)] pt-[calc(var(--site-header-height)+4rem)] pb-32 md:pt-[calc(var(--site-header-height)+6rem)] md:pb-40"
-      // Not a flat black band: the top matches the dark foot of the hero film
-      // exactly, and the last 120px dissolve so the page's own background grows
-      // back in underneath. Without this the section ends on a hard line against
-      // the light photo of the section below it. The fade is a fixed height
-      // rather than a percentage because the section is roughly twice as tall
-      // on a phone, and a percentage there would start fading over the content.
-      style={{
-        background:
-          "linear-gradient(to bottom, #0C0B0A calc(100% - 120px), rgba(12,11,10,0) 100%)",
-      }}
+      // The foot carries more padding than the head, so the buttons are not
+      // crowded against the section below.
+      className="relative overflow-hidden mt-[calc(var(--site-header-height)*-1)] pt-[calc(var(--site-header-height)+4rem)] pb-28 md:pt-[calc(var(--site-header-height)+6rem)] md:pb-32 bg-[#0C0B0A]"
     >
       {/* A soft gold glow behind the photo, so the section warms up out of the
           hero's darkness instead of starting as a flat black band. */}

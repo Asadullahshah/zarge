@@ -7,6 +7,8 @@
  * `lib/get-tops-products.ts`, which only the server may import.
  */
 
+import { ALL_TOPS_HREF } from "@/lib/navigation/navigation-types"
+
 /** Which products the grid is showing. Appears in the URL as `?type=`. */
 export const TOPS_FILTERS = {
   ALL: "all",
@@ -90,4 +92,17 @@ export type TopsProductCounts = {
   all: number
   shirts: number
   hoodies: number
+}
+
+/**
+ * The all-tops page URL for one filter, e.g. `/tops?type=hoodies`.
+ *
+ * Anything that links into the all-tops page — the home page's Shop Tops
+ * tiles, the header, the drop section's buttons — builds its href here instead
+ * of writing the query string out by hand. Rename the route or the `?type=`
+ * key and this one function is the only place that has to change.
+ */
+export function allTopsHref(filter: TopsFilter = DEFAULT_TOPS_FILTER): string {
+  if (filter === DEFAULT_TOPS_FILTER) return ALL_TOPS_HREF
+  return `${ALL_TOPS_HREF}?type=${filter}`
 }

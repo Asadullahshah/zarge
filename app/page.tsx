@@ -1,12 +1,12 @@
-import { sql } from "@/lib/db"
 import Link from "next/link"
 import { Metadata } from "next"
 import Image from "next/image"
 import { RotateCcw, Truck } from "lucide-react"
-import { HomeProductCarousel } from "@/components/home/home-product-carousel"
 import { OurStorySection } from "@/components/home/our-story-section"
 import { EmbroideredDropSection } from "@/components/home/embroidered-drop-section"
+import { ShopTopsSection } from "@/components/home/shop-tops-section"
 import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
+import { getShopTopsTiles } from "@/lib/home/get-shop-tops-tiles"
 import { getOurStory } from "@/lib/store/our-story"
 
 // Force dynamic rendering to show latest products
@@ -53,57 +53,11 @@ export const metadata: Metadata = {
   },
 }
 
-const CATEGORY_FALLBACK_IMAGE = "/img/silentbloom.png"
-
 export default async function HomePage() {
   const ourStoryText = await getOurStory()
 
-  // ── Products for the hero carousel (with device-specific "home" images) ──
-  const heroProductsRaw = await sql`
-    SELECT
-      p.id, p.name, p.slug, p.short_desc, p.description,
-      json_agg(
-        jsonb_build_object(
-          'url', pi.url,
-          'isPrimary', pi.is_primary,
-          'isHomeMobile', pi.is_home_mobile,
-          'isHomeDesktop', pi.is_home_desktop,
-          'order', pi."order"
-        ) ORDER BY pi."order"
-      ) FILTER (WHERE pi.id IS NOT NULL) as images
-    FROM products p
-    LEFT JOIN product_images pi ON p.id = pi.product_id
-    WHERE p.status = 'PUBLISHED'
-    GROUP BY p.id
-    ORDER BY p.created_at DESC
-  `
-
-  const heroSlides = heroProductsRaw
-    .map((p: any) => {
-      const imgs: any[] = p.images || []
-      const desktop = imgs.find((i) => i.isHomeDesktop) || imgs.find((i) => i.isPrimary) || imgs[0]
-      const mobile = imgs.find((i) => i.isHomeMobile) || imgs.find((i) => i.isPrimary) || imgs[0]
-      const desktopUrl = desktop?.url || mobile?.url
-      const mobileUrl = mobile?.url || desktop?.url
-      if (!desktopUrl) return null
-      return {
-        id: p.id,
-        image: desktopUrl,
-        imageMobile: mobileUrl,
-        name: p.name,
-        description: p.short_desc || p.description || "",
-        slug: p.slug,
-      }
-    })
-    .filter((s): s is NonNullable<typeof s> => s !== null)
-
-  // ── Top-level categories for the collections section ──
-  const homeCategories = await sql`
-    SELECT id, name, slug, description, image, image_desktop, image_mobile
-    FROM categories
-    WHERE parent_id IS NULL
-    ORDER BY name
-  `
+  // ── The two tiles in the Shop tops section: Shirts and Hoodies ──
+  const shopTopsTiles = await getShopTopsTiles()
 
   return (
     <div className="relative min-h-screen">
@@ -128,59 +82,14 @@ export default async function HomePage() {
           foot. There is no opening film above it by design. */}
       <EmbroideredDropSection daysUntilPreorder={daysUntilPreorderOpens()} />
 
-      {/* Every published piece, one at a time */}
-      <HomeProductCarousel slides={heroSlides} />
-
-      {/* Collections Section */}
-        <section data-theme="dark" className="py-0">
-        <div className="grid grid-cols-1 md:grid-cols-2 min-h-[620px] md:min-h-[820px]">
-
-          {homeCategories.map((category: any) => {
-            const desktopSrc = category.image_desktop || category.image || CATEGORY_FALLBACK_IMAGE
-            const mobileSrc = category.image_mobile || category.image_desktop || category.image || CATEGORY_FALLBACK_IMAGE
-            return (
-            <div key={category.id} className="relative group overflow-hidden min-h-[620px] md:min-h-[820px]">
-              {/* Background Image — device-specific */}
-              <Image
-                src={desktopSrc}
-                alt={category.name}
-                fill
-                sizes="50vw"
-                className="hidden md:block object-cover object-center transition-transform duration-700 group-hover:scale-105"
-              />
-              <Image
-                src={mobileSrc}
-                alt={category.name}
-                fill
-                sizes="100vw"
-                className="md:hidden object-cover object-center transition-transform duration-700 group-hover:scale-105"
-              />
-              {/* Dark overlay */}
-              <div className="absolute inset-0 bg-black/40 group-hover:bg-black/50 transition-colors duration-300" />
-
-              {/* Content */}
-              <div className="absolute inset-0 flex flex-col justify-end items-center text-center p-8 md:p-12">
-                <p className="font-sans text-xs uppercase tracking-[0.3em] text-gray-400 mb-3">Collection</p>
-                <h2 className="font-serif text-3xl md:text-4xl font-bold text-white mb-4">
-                  {category.name}
-                </h2>
-                {category.description && (
-                  <p className="font-sans text-sm text-gray-300 mb-8 max-w-sm leading-7 font-light">
-                    {category.description}
-                  </p>
-                )}
-                <Link
-                  href={`/collections/${category.slug}`}
-                  className="font-sans inline-flex items-center justify-center border border-[#B8960C] text-[#B8960C] px-6 py-3 text-sm tracking-widest uppercase bg-black/60 hover:bg-[#B8960C] hover:text-white transition-all duration-300"
-                >
-                  View Collection
-                </Link>
-              </div>
-            </div>
-            )
-          })}
-        </div>
-      </section>
+      {/* The product carousel used to sit here. The approved design goes
+          straight from the drop into Shop tops, so it is out of the page
+          rather than deleted: the component is still at
+          components/home/home-product-carousel.tsx if it is ever wanted
+          again. The query that fed it is gone with it, so the home page
+          no longer loads every published product on every request. */}
+      {/* The two tiles: Shirts and Hoodies, deck slides 5-6 */}
+      <ShopTopsSection tiles={shopTopsTiles} />
 
       {/* Our Story- Zargé */}
       {/* <div data-theme="dark"> */}
