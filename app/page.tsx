@@ -3,8 +3,10 @@ import Link from "next/link"
 import { Metadata } from "next"
 import Image from "next/image"
 import { RotateCcw, Truck } from "lucide-react"
-import { HomeHero } from "@/components/home/home-hero"
+import { HomeProductCarousel } from "@/components/home/home-product-carousel"
 import { OurStorySection } from "@/components/home/our-story-section"
+import { EmbroideredDropSection } from "@/components/home/embroidered-drop-section"
+import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
 import { getOurStory } from "@/lib/store/our-story"
 
 // Force dynamic rendering to show latest products
@@ -121,10 +123,14 @@ export default async function HomePage() {
       {/* All content above the background */}
       <div className="relative z-10">
 
-      {/* Hero Section */}
-      <HomeHero slides={heroSlides} />
+      {/* The page opens on the drop itself — the hoodie we are featuring, read
+          motif by motif, with the pre-order countdown and the two doors at its
+          foot. There is no opening film above it by design. */}
+      <EmbroideredDropSection daysUntilPreorder={daysUntilPreorderOpens()} />
 
-      
+      {/* Every published piece, one at a time */}
+      <HomeProductCarousel slides={heroSlides} />
+
       {/* Collections Section */}
         <section data-theme="dark" className="py-0">
         <div className="grid grid-cols-1 md:grid-cols-2 min-h-[620px] md:min-h-[820px]">
