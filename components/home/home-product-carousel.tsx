@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import Link from "next/link"
 import { useState, useEffect } from "react"
-import { HomeHeroVideo } from "@/components/home/home-hero-video"
 import { useCart, notifyCartUpdated } from "@/context/cart-context"
 
 const TAGLINE = "Wearable narratives stitched through embroidery"
@@ -104,7 +103,15 @@ function NavArrows({
   )
 }
 
-export function HomeHero({ slides: slidesProp }: { slides?: HeroSlide[] } = {}) {
+/**
+ * The full-screen product carousel further down the home page.
+ *
+ * It used to open the page, which is why its slides are still called hero
+ * slides; the opening is now the film in `home-opening-video.tsx`, and this
+ * sits below the featured drop. Clicking a slide opens the piece's story — in
+ * a panel on desktop, in a full-screen sheet on phones.
+ */
+export function HomeProductCarousel({ slides: slidesProp }: { slides?: HeroSlide[] } = {}) {
   const { openCart } = useCart()
   const slides = slidesProp && slidesProp.length > 0 ? slidesProp : DEFAULT_SLIDES
   const [currentSlide, setCurrentSlide] = useState(0)
@@ -182,54 +189,6 @@ export function HomeHero({ slides: slidesProp }: { slides?: HeroSlide[] } = {}) 
 
   return (
     <>
-      {/* ── VIDEO SECTION — DESKTOP (1280px+) ── */}
-      {/*
-        The hero sits *under* the header, not below it, so it pulls itself up by
-        the header's full height. That height is published by the header itself
-        as --site-header-height, which keeps this correct on phones (one row),
-        on desktop (two rows) and with the promo banner switched on.
-      */}
-      <section
-        data-theme="dark"
-        className="hidden xl:block relative min-h-[100svh] w-full overflow-hidden"
-        style={{ marginTop: "calc(var(--site-header-height) * -1)" }}
-      >
-        <HomeHeroVideo
-          src="/video/zarge.mp4"
-          poster="/video/zarge-poster.jpg"
-        />
-
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-black/30" />
-
-        {/* Scroll down hint */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white z-10">
-          <span className="text-xs uppercase tracking-widest opacity-70">Scroll</span>
-          <div className="w-px h-8 bg-white/50 animate-pulse" />
-        </div>
-      </section>
-
-      {/* ── VIDEO SECTION — MOBILE + TABLET (up to 1279px) ── */}
-      <section
-        data-theme="dark"
-        className="xl:hidden relative min-h-[100svh] w-full overflow-hidden"
-        style={{ marginTop: "calc(var(--site-header-height) * -1)" }}
-      >
-        <HomeHeroVideo
-          src="/video/zarge-mobile.mp4"
-          poster="/video/zarge-poster.jpg"
-        />
-
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-black/30" />
-
-        {/* Scroll down hint */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white z-10">
-          <span className="font-sans text-xs uppercase tracking-widest opacity-70">Scroll</span>
-          <div className="w-px h-8 bg-white/50 animate-pulse" />
-        </div>
-      </section>
-
       {/* ── HERO SECTION ── */}
       <section data-theme="light" className="relative overflow-hidden h-screen">
 
