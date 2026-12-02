@@ -4,7 +4,7 @@ import Image from "next/image"
 import { RotateCcw, Truck } from "lucide-react"
 import { OurStorySection } from "@/components/home/our-story-section"
 import { DiscoverHero } from "@/components/home/discover-hero"
-import { EmbroideredDropSection } from "@/components/home/embroidered-drop-section"
+import { CampaignBannerSection } from "@/components/home/campaign-banner-section"
 import { FeaturedTopsSection } from "@/components/home/featured-tops-section"
 import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
 import { getFeaturedTops } from "@/lib/home/get-featured-tops"
@@ -87,17 +87,20 @@ export default async function HomePage() {
           then the newest tops. */}
       <FeaturedTopsSection products={featuredTops} />
 
-      {/* Then the drop itself — the hoodie we are featuring, read motif by
-          motif, with the pre-order countdown and the two doors at its foot. */}
-      <EmbroideredDropSection daysUntilPreorder={daysUntilPreorderOpens()} />
+      {/* Then the campaign band: one wide photograph with the season on it
+          and two ways into the catalogue. */}
+      <CampaignBannerSection />
 
-      {/* Two sections used to sit here and are both out of the page now, kept
-          on disk rather than deleted in case either is ever wanted again:
-          the product carousel (components/home/home-product-carousel.tsx) and
+      {/* Three sections used to sit here and are all out of the page now, kept
+          on disk rather than deleted in case any is ever wanted again:
+          the product carousel (components/home/home-product-carousel.tsx);
           the Shop tops two-tile section, which the featured tops grid above
           replaces (components/home/shop-tops-section.tsx, fed by
-          lib/home/get-shop-tops-tiles.ts). Neither is loaded any more, so the
-          home page no longer runs their queries on every request. */}
+          lib/home/get-shop-tops-tiles.ts); and the Kite Runner embroidery
+          read motif by motif, which the campaign band above replaces
+          (components/home/embroidered-drop-section.tsx, fed by
+          lib/home/embroidered-drop.ts). None is loaded any more, so the home
+          page no longer runs their queries on every request. */}
 
       {/* Our Story- Zargé */}
       {/* <div data-theme="dark"> */}
