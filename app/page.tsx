@@ -1,5 +1,4 @@
 import { Metadata } from "next"
-import Image from "next/image"
 import { OurStorySection } from "@/components/home/our-story-section"
 import { DiscoverHero } from "@/components/home/discover-hero"
 import { CampaignBannerSection } from "@/components/home/campaign-banner-section"
@@ -71,19 +70,6 @@ export default async function HomePage() {
   return (
     <div className="relative min-h-screen">
 
-      {/* Global background image */}
-      <div className="fixed inset-0 z-0">
-        <Image
-          src="/img/Background.jpeg"
-          alt=""
-          fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover object-center"
-          priority
-        />
-      </div>
-
-      {/* All content above the background */}
       <div className="relative z-10">
 
       {/* The page opens on one full-screen photograph with the header floating
