@@ -47,14 +47,17 @@ export type SeasonCampaignBanner = {
 
 export const SEASON_CAMPAIGN_BANNER: SeasonCampaignBanner = {
   photo: {
-    // TODO: swap in the real wide campaign shot once it is taken. This is the
-    // hero's portrait photograph standing in so the band can be reviewed, and
-    // the focal point below will need nudging for whatever replaces it.
-    src: "/img/hero-black-hoodie-back.jpg",
-    alt: "The Zargé campaign shot — the oversized black hoodie, seen from behind",
-    // Portrait shot in a landscape band, so the crop is severe. Held high
-    // enough to keep the hood and shoulders rather than a slice of the back.
-    focalPoint: "center 28%",
+    // The campaign shot itself, no longer the hero's full-length portrait:
+    // the same hoodie framed close on the hood and shoulders, which is the
+    // part of the garment this band has the height to show.
+    src: "/img/campaign-black-hoodie-hood.webp",
+    alt: "The Zargé campaign shot — the oversized black hoodie framed close on the hood and shoulders",
+    // Still a portrait shot in a landscape band, so only a horizontal slice
+    // survives the crop. Held high: lower down the frame is all hood, a black
+    // slab with nothing to read, while up here the slice keeps the head, the
+    // raised hand and the shoulder, with the studio backdrop open to the left
+    // for the season line to breathe against.
+    focalPoint: "center 22%",
   },
   seasonLabel: "Fall Winter 2026",
   // TODO: placeholders. The wording is the reference's; Zargé has no gendered
