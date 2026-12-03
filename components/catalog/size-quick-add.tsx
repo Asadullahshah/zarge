@@ -11,16 +11,24 @@ import type { TopsProductSize } from "@/lib/products/tops-filters"
  * open, so a customer can fill a cart from the listing page without opening a
  * single product. Sizes with no stock left are visibly dead and cannot be
  * tapped or focused.
+ *
+ * Two looks, one behaviour: "boxed" is the bordered row the all-tops page and
+ * the home sections use, and "inline" is the quieter centred row of letters
+ * that sits under each card on the product listing page.
  */
+
+export type SizeRowAppearance = "boxed" | "inline"
 
 export function SizeQuickAdd({
   productId,
   productName,
   sizes,
+  appearance = "boxed",
 }: {
   productId: string
   productName: string
   sizes: TopsProductSize[]
+  appearance?: SizeRowAppearance
 }) {
   const { openCart } = useCart()
   const [sizeBeingAdded, setSizeBeingAdded] = useState<string | null>(null)
@@ -59,8 +67,10 @@ export function SizeQuickAdd({
     }
   }
 
+  const isInline = appearance === "inline"
+
   return (
-    <div className="flex flex-wrap gap-1.5 pt-2">
+    <div className={`flex flex-wrap pt-2 ${isInline ? "justify-center gap-3" : "gap-1.5"}`}>
       {sizes.map((size) => {
         const isSoldOut = size.stock <= 0
         const isAdding = sizeBeingAdded === size.fullLabel
@@ -78,11 +88,19 @@ export function SizeQuickAdd({
             }
             // Narrow but tall on phones, so all four sizes fit one row while
             // staying a comfortable thumb target.
-            className={`min-w-[34px] border px-1.5 py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors sm:px-2 sm:py-1 ${
-              isSoldOut
-                ? "cursor-not-allowed border-gray-200 text-gray-300 line-through"
-                : "border-gray-300 text-gray-700 hover:border-black hover:bg-black hover:text-white"
-            } ${isAdding ? "bg-black text-white" : ""}`}
+            className={
+              isInline
+                ? `px-1 py-1 text-[11px] uppercase tracking-[0.2em] transition-colors ${
+                    isSoldOut
+                      ? "cursor-not-allowed text-gray-300 line-through"
+                      : "text-gray-600 hover:text-black"
+                  } ${isAdding ? "text-black" : ""}`
+                : `min-w-[34px] border px-1.5 py-2.5 text-[10px] font-bold uppercase tracking-widest transition-colors sm:px-2 sm:py-1 ${
+                    isSoldOut
+                      ? "cursor-not-allowed border-gray-200 text-gray-300 line-through"
+                      : "border-gray-300 text-gray-700 hover:border-black hover:bg-black hover:text-white"
+                  } ${isAdding ? "bg-black text-white" : ""}`
+            }
           >
             {size.shortLabel}
           </button>
