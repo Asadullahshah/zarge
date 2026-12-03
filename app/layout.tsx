@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import { Inter, Playfair_Display, Montserrat, Poppins } from "next/font/google"
 // @ts-ignore
 import "./globals.css"
-import Image from "next/image"
 import"./globals.css"
 import { SiteHeader } from "@/components/layout/site-header"
 import { sql } from "@/lib/db"
@@ -177,20 +176,6 @@ export default async function RootLayout({
         />
 
 
-        {!isHomePage && (
-          <div className="fixed inset-0 z-0">
-            <Image
-              src="/img/Background.jpeg"
-              alt=""
-              fill
-              sizes="100vw"
-              className="object-cover object-center"
-              priority
-            />
-          </div>
-        )}
-
-        {/* All content sits above the background */}
         <div className="relative z-10 flex min-h-screen flex-col">
           <OrganizationSchema />
           <ErrorBoundaryWrapper>
