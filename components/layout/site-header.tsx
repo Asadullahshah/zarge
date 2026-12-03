@@ -22,7 +22,7 @@ import { EMPTY_NAVIGATION_TREE, type NavigationTree } from "@/lib/navigation/nav
  * utility bar rather than a shopfront.
  *
  * On phones the second row is dropped and the links move into the full-screen
- * menu behind the hamburger: four centred links do not survive a 375px screen.
+ * menu behind the hamburger: six centred links do not survive a 375px screen.
  */
 
 export function SiteHeader({
@@ -217,8 +217,10 @@ export function SiteHeader({
             </div>
           </div>
 
-          {/* ── Row two: the nav links, desktop only ── */}
-          <nav className="hidden w-full justify-center gap-10 pb-4 md:flex">
+          {/* ── Row two: the nav links, desktop only ──
+              Six links of wide-tracked capitals crowd a laptop width at
+              gap-10, so the row starts tighter and opens up on wide screens. */}
+          <nav className="hidden w-full justify-center gap-8 pb-4 md:flex lg:gap-10">
             <TopsMenu
               navigationTree={navigationTree}
               triggerClassName={navLinkClass}
@@ -229,6 +231,17 @@ export function SiteHeader({
             </Link>
             <Link href="/contact" className={navLinkClass}>
               Contact
+            </Link>
+            {/* The two policies used to sit in a band at the foot of the home
+                page, where a visitor only met them after scrolling the whole
+                page — and never at all from a product page. Here they follow
+                the visitor everywhere. Shortened from the pages' own titles
+                because a nav link is read at a glance. */}
+            <Link href="/exchange-policy" className={navLinkClass}>
+              Returns &amp; Exchange
+            </Link>
+            <Link href="/shipping-policy" className={navLinkClass}>
+              Shipping
             </Link>
           </nav>
         </header>
@@ -283,6 +296,24 @@ export function SiteHeader({
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Contact
+              </Link>
+
+              <Link
+                href="/exchange-policy"
+                className="text-2xl font-light uppercase tracking-widest"
+                style={{ color: "#1a1a1a" }}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Returns &amp; Exchange
+              </Link>
+
+              <Link
+                href="/shipping-policy"
+                className="text-2xl font-light uppercase tracking-widest"
+                style={{ color: "#1a1a1a" }}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Shipping
               </Link>
             </nav>
           </div>
