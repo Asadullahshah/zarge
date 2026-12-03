@@ -14,7 +14,8 @@ export default async function OurStoryPage() {
       <div>
         <h1 className="text-3xl font-serif font-bold">Our Story</h1>
         <p className="text-[#BDBDBD] mt-1">
-          Edit the Our Story text shown on the landing page.
+          One story, two places: the whole text is the Our Story page, and the home page
+          shows an opening taken from it.
         </p>
       </div>
 
