@@ -31,41 +31,40 @@ function CategoryTileLink({ tile }: { tile: CategoryTile }) {
   return (
     <Link
       href={tile.href}
-      // The whole photograph is the link, as in the reference — there is no
-      // separate button to aim at. `group` lets the picture answer a hover on
-      // any part of the tile.
-      className="group relative block aspect-[3/4] w-full overflow-hidden bg-[#0C0B0A]"
+      // The whole tile is the link, as in the reference — there is no separate
+      // button to aim at. `group` lets the picture answer a hover anywhere on
+      // it, including on the name underneath.
+      className="group block w-full"
     >
-      <Image
-        src={tile.photo.src}
-        alt={tile.photo.alt}
-        fill
-        // Two tiles side by side from the small breakpoint up, so each one is
-        // about half the viewport there; below that they stack and each one
-        // is the full width.
-        sizes="(max-width: 640px) 100vw, 50vw"
-        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-        // Which part of the shot survives the crop — see `focalPoint` in
-        // lib/home/category-listing.ts. Falls back to the middle.
-        style={{ objectPosition: tile.photo.focalPoint ?? "center" }}
-      />
+      {/* The same off-white the product cards and the product gallery stand
+          their shots on (#f0f0ed), rather than a black panel. These are
+          cut-out photographs with no background of their own, so whatever
+          colour is set here IS the background of the picture; black made two
+          dark garments disappear into two dark rectangles. The off-white also
+          follows the hero, where the same cut-outs stand on the white page. */}
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
+        <Image
+          src={tile.photo.src}
+          alt={tile.photo.alt}
+          fill
+          // Two tiles side by side from the small breakpoint up, so each one
+          // is about half the viewport there; below that they stack and each
+          // one is the full width.
+          sizes="(max-width: 640px) 100vw, 50vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          // Which part of the shot survives the crop — see `focalPoint` in
+          // lib/home/category-listing.ts. Falls back to the middle.
+          style={{ objectPosition: tile.photo.focalPoint ?? "center" }}
+        />
+      </div>
 
-      {/* The reference lays white type straight onto the photograph and just
-          about gets away with it, because both of its shots happen to be dark
-          in the middle. These tiles have to hold whatever campaign shot is
-          dropped in next, so a wash across the middle of the frame guarantees
-          the word stays legible. It is faint enough to read as light on the
-          picture rather than as a panel over it. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-black/25 to-transparent"
-      />
-
-      {/* The collection name, centred on the frame as the reference sets it.
-          Padded in from the edges so a name long enough to wrap breaks onto a
-          second line well inside the picture rather than running to the very
-          edge of the tile. */}
-      <span className="font-sans absolute inset-0 flex items-center justify-center px-6 text-center text-[11px] uppercase leading-relaxed tracking-[0.3em] text-white drop-shadow-sm sm:text-xs md:text-sm">
+      {/* The collection name, under the picture rather than laid across it.
+          The reference can set white type over its photographs because they
+          are dark edge to edge; on a pale panel there is no one colour that
+          reads over both the off-white around the figure and the near-black
+          garment in the middle of it. Set in the same letterspaced caps as
+          the line above the tiles, so the section reads as one piece. */}
+      <span className="font-sans mt-4 block text-center text-[10px] uppercase leading-relaxed tracking-[0.3em] text-[#1a1a1a] transition-opacity duration-300 group-hover:opacity-60 sm:text-[11px] md:text-xs">
         {tile.label}
       </span>
     </Link>
