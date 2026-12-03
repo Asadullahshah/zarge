@@ -1,7 +1,5 @@
-import Link from "next/link"
 import { Metadata } from "next"
 import Image from "next/image"
-import { RotateCcw, Truck } from "lucide-react"
 import { OurStorySection } from "@/components/home/our-story-section"
 import { DiscoverHero } from "@/components/home/discover-hero"
 import { CampaignBannerSection } from "@/components/home/campaign-banner-section"
@@ -131,30 +129,6 @@ export default async function HomePage() {
           photograph. It shows an opening and links to /about, where the whole
           story is told. */}
       <OurStorySection text={ourStoryText} />
-
-      {/* Policies */}
-      <section data-theme="light" className="border-t border-black/10 py-16 md:py-20">
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-12 px-6 sm:grid-cols-2">
-          <Link
-            href="/exchange-policy"
-            className="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1"
-          >
-            <RotateCcw className="mb-4 h-10 w-10 text-[#1a1a1a] group-hover:text-[#B8960C] transition-colors" strokeWidth={2.25} />
-            <span className="font-sans text-sm font-bold uppercase tracking-[0.25em] text-[#1a1a1a] group-hover:text-[#B8960C] transition-colors">
-              Return &amp; Exchange Policy
-            </span>
-          </Link>
-          <Link
-            href="/shipping-policy"
-            className="group flex flex-col items-center text-center transition-transform duration-300 hover:-translate-y-1"
-          >
-            <Truck className="mb-4 h-10 w-10 text-[#1a1a1a] group-hover:text-[#B8960C] transition-colors" strokeWidth={2.25} />
-            <span className="font-sans text-sm font-bold uppercase tracking-[0.25em] text-[#1a1a1a] group-hover:text-[#B8960C] transition-colors">
-              Shipping Policy
-            </span>
-          </Link>
-        </div>
-      </section>
 
       </div>
     </div>
