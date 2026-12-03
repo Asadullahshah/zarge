@@ -58,32 +58,26 @@ export const CATEGORY_LISTING: CategoryListing = {
   tiles: [
     {
       label: "Still Becoming",
-      // TODO: both tiles point at the full tops listing because neither
-      // collection has a page of its own yet. Point them at the real
-      // collection pages once those exist — same placeholder as the campaign
-      // band's two doors, in lib/home/campaign-banner.ts.
-      href: "/tops",
+      // The collection's own page. Slugs live in
+      // lib/navigation/navigation-types.ts (SHIRT_COLLECTION_SLUGS) and are
+      // written out here rather than imported, so this file stays a plain
+      // description of what the section shows.
+      href: "/category/still-becoming",
       photo: {
-        // TODO: swap in the real Still Becoming campaign shot once it is
-        // taken. The hero's hoodie photograph is standing in so the section
-        // can be reviewed, and the focal point below will need nudging for
-        // whatever replaces it.
-        src: "/img/hero-black-hoodie-back.jpg",
-        alt: "A Zargé piece worn by a model, photographed for the campaign",
-        // Held high so the crop keeps the shoulders and hood rather than a
-        // slice of the back.
-        focalPoint: "center 25%",
+        // The Blooming tee — a flower opening a step at a time, which is the
+        // collection's whole idea said in one picture.
+        src: "/img/bloom.png",
+        alt: "The Blooming tee worn back-to-camera, its embroidered flowers across the shoulders",
       },
     },
     {
       label: "The Beloved Resilience",
-      href: "/tops",
+      href: "/category/unspoken-resilience",
       photo: {
-        // TODO: swap in the real Beloved Resilience campaign shot — see the
-        // note above.
-        src: "/img/hero-black-hoodie-back.jpg",
-        alt: "A Zargé piece worn by a model, photographed for the campaign",
-        focalPoint: "center 25%",
+        // The Beloved Silence tee — the sheathed sword wound with blossom,
+        // the quiet-strength half of the catalogue.
+        src: "/img/sword.png",
+        alt: "The Beloved Silence tee worn back-to-camera, its embroidered sword and blossom down the spine",
       },
     },
   ],
