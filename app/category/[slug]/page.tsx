@@ -1,12 +1,21 @@
 import { sql } from "@/lib/db"
 import { notFound } from "next/navigation"
 import { Metadata } from "next"
-import { CategoryFAQSchema } from "@/components/seo/category-faq-schema"
-import { getCategoryProducts } from "./page-helper"
 import Link from "next/link"
-import { ProductToolbar } from "@/components/catalog/product-toolbar"
+import { CategoryFAQSchema } from "@/components/seo/category-faq-schema"
+import { ProductListing } from "@/components/catalog/product-listing"
+import { getCategoryListingProducts } from "@/lib/products/get-category-listing-products"
 
-export const dynamic = 'force-dynamic'
+/**
+ * The product listing page: one collection, its filter rail and its grid.
+ *
+ * The page's job is to decide *which* products to show — the category, or one
+ * of its subcategories when the customer has picked one — and then hand them
+ * to `ProductListing`, which owns the filtering, sorting and paging in the
+ * browser.
+ */
+
+export const dynamic = "force-dynamic"
 export const revalidate = 0
 
 async function getCategory(slug: string) {
@@ -25,8 +34,10 @@ export async function generateMetadata({
   const category = await getCategory(params.slug)
   if (!category) return {}
 
-  const categoryDescription = category.description || `Shop premium ${category.name} at Zargé. Discover our curated collection of ${category.name.toLowerCase()} featuring premium quality and authentic Pakistani craftsmanship.`
-  
+  const categoryDescription =
+    category.description ||
+    `Shop premium ${category.name} at Zargé. Discover our curated collection of ${category.name.toLowerCase()} featuring premium quality and authentic Pakistani craftsmanship.`
+
   return {
     title: `Premium ${category.name} | Luxury Fashion & Home Essentials | Zargé`,
     description: categoryDescription.substring(0, 160),
@@ -37,9 +48,9 @@ export async function generateMetadata({
       "premium clothing",
       "luxury fashion",
       "Zargé",
-      ...(category.name.includes("Men") || category.name.includes("Women") 
+      ...(category.name.includes("Men") || category.name.includes("Women")
         ? ["premium fashion", "designer clothing", "high-end fashion"]
-        : ["home essentials", "premium home textiles", "luxury home decor"])
+        : ["home essentials", "premium home textiles", "luxury home decor"]),
     ],
     openGraph: {
       title: `Premium ${category.name} | Zargé`,
@@ -59,7 +70,6 @@ export default async function CategoryPage({
   searchParams,
 }: {
   params: { slug: string }
-  // CHANGED: removed page, sort, columns from searchParams — all handled client-side now
   searchParams: { subcategory?: string }
 }) {
   const category = await getCategory(params.slug)
@@ -70,7 +80,7 @@ export default async function CategoryPage({
   let subcategories: any[] = []
   if (isParentCategory) {
     subcategories = await sql`
-      SELECT 
+      SELECT
         c.*,
         COUNT(DISTINCT pc.product_id) as product_count
       FROM categories c
@@ -83,25 +93,27 @@ export default async function CategoryPage({
     `
   }
 
-  let filterCategoryId = category.id
+  // Standing on a parent category shows everything underneath it; picking one
+  // of its subcategories narrows the page to that subcategory alone.
+  let categoryToList = category
   let selectedSubcategory: any = null
-  let useParentCategoryQuery = isParentCategory && !searchParams.subcategory
 
   if (searchParams.subcategory && isParentCategory) {
-    const subcat = await sql`
-      SELECT * FROM categories 
+    const subcategory = await sql`
+      SELECT * FROM categories
       WHERE slug = ${searchParams.subcategory} AND parent_id = ${category.id}
     `
-    if (subcat.length > 0) {
-      filterCategoryId = subcat[0].id
-      selectedSubcategory = subcat[0]
-      useParentCategoryQuery = false
+    if (subcategory.length > 0) {
+      selectedSubcategory = subcategory[0]
+      categoryToList = subcategory[0]
     }
   }
 
-  // CHANGED: fetch all products at once, no limit/offset, no server-side sort
-  const [rawProducts, faqs] = await Promise.all([
-    getCategoryProducts(filterCategoryId, useParentCategoryQuery, "featured", 1000, 0),
+  const [products, faqs] = await Promise.all([
+    getCategoryListingProducts({
+      categoryId: categoryToList.id,
+      includeSubcategories: isParentCategory && !selectedSubcategory,
+    }),
     sql`
       SELECT * FROM category_faqs
       WHERE category_id = ${category.id}
@@ -109,122 +121,78 @@ export default async function CategoryPage({
     `,
   ])
 
-  // const MOCK_PRODUCTS = Array.from({ length: 47 }, (_, i) => ({
-  //   id: `product-${i + 1}`,
-  //   name: `Test Product ${i + 1}`,
-  //   slug: `test-product-${i + 1}`,
-  //   price: parseFloat((Math.random() * 5000 + 500).toFixed(2)),
-  //   salePrice: i % 3 === 0 ? parseFloat((Math.random() * 3000 + 300).toFixed(2)) : undefined,
-  //   images: [`https://picsum.photos/seed/${i + 1}/400/500`],
-  //   available_colors: ["Black", "White", "Navy"].slice(0, (i % 3) + 1),
-  //   available_sizes: ["S", "M", "L", "XL"].slice(0, (i % 4) + 1),
-  //   stock: Math.floor(Math.random() * 50) + 1,
-  //   status: "PUBLISHED",
-  //   category_id: "mock-cat",
-  // }))
-
-  const { processProductsWithVariants } = await import("@/lib/products/product-helpers")
-  const products = await processProductsWithVariants(rawProducts as any[])
-
-  // const rawProcessed = await processProductsWithVariants(rawProducts as any[])
-  // const products = MOCK_PRODUCTS  
-
-  let allProductsCount = products.length
-  if (isParentCategory) {
-    const allCountResult = await sql`
-      SELECT COUNT(DISTINCT p.id) as total
-      FROM products p
-      INNER JOIN product_categories pc ON p.id = pc.product_id
-      WHERE pc.category_id IN (
-        SELECT id FROM categories 
-        WHERE id = ${category.id} OR parent_id = ${category.id}
-      ) AND p.status = 'PUBLISHED'
-    `
-    allProductsCount = parseInt(allCountResult[0]?.total || "0")
-  }
-
   return (
     <>
       <CategoryFAQSchema category={category} faqs={faqs as any[]} />
-      <div className="relative z-10 bg-white min-h-screen">
-        <div className="w-full px-4 py-8">
-          <h1 className="text-4xl font-serif font-bold mb-4">{category.name}</h1>
-          {category.description && (
-            <p className="text-lg text-[#BDBDBD] mb-4">{category.description}</p>
-          )}
 
-          {/* Subcategories Filter */}
+      <div className="relative z-10 min-h-screen bg-white">
+        <div className="mx-auto w-full max-w-[1600px] px-4 py-10 md:px-8">
+          <header className="mb-8 max-w-3xl">
+            <h1 className="font-serif text-3xl font-bold md:text-4xl">
+              {selectedSubcategory ? selectedSubcategory.name : category.name}
+            </h1>
+            {category.description && (
+              <p className="mt-3 text-sm leading-relaxed text-gray-500">
+                {category.description}
+              </p>
+            )}
+          </header>
+
           {isParentCategory && subcategories.length > 0 && (
-            <div className="mb-8">
-              <div className="flex items-center gap-2 flex-wrap">
+            <nav aria-label="Subcategories" className="mb-10 flex flex-wrap gap-2">
+              <Link
+                href={`/category/${category.slug}`}
+                className={`border px-4 py-2 text-[11px] uppercase tracking-[0.2em] transition-colors ${
+                  !selectedSubcategory
+                    ? "border-black bg-black text-white"
+                    : "border-gray-300 text-gray-700 hover:border-black"
+                }`}
+              >
+                All
+              </Link>
+              {subcategories.map((subcategory: any) => (
                 <Link
-                  href={`/category/${category.slug}`}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    !searchParams.subcategory
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-[#121213] text-[#BDBDBD] hover:bg-[#1A1A1B] hover:text-[#F7F7F7] border border-[#1A1A1B]"
+                  key={subcategory.id}
+                  href={`/category/${category.slug}?subcategory=${subcategory.slug}`}
+                  className={`border px-4 py-2 text-[11px] uppercase tracking-[0.2em] transition-colors ${
+                    selectedSubcategory?.id === subcategory.id
+                      ? "border-black bg-black text-white"
+                      : "border-gray-300 text-gray-700 hover:border-black"
                   }`}
                 >
-                  All ({allProductsCount})
+                  {subcategory.name}
+                  <span className="ml-2 text-gray-400">
+                    {subcategory.product_count || 0}
+                  </span>
                 </Link>
-                {subcategories.map((subcat: any) => (
-                  <Link
-                    key={subcat.id}
-                    href={`/category/${category.slug}?subcategory=${subcat.slug}`}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      searchParams.subcategory === subcat.slug
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-[#121213] text-[#BDBDBD] hover:bg-[#1A1A1B] hover:text-[#F7F7F7] border border-[#1A1A1B]"
-                    }`}
-                  >
-                    {subcat.name} ({subcat.product_count || 0})
-                  </Link>
-                ))}
-              </div>
-            </div>
+              ))}
+            </nav>
           )}
 
-          {/* Selected Subcategory Info */}
-          {selectedSubcategory && (
-            <div className="mb-6">
-              <p className="text-sm text-[#BDBDBD]">
-                Showing products in: <span className="text-primary font-semibold">{selectedSubcategory.name}</span>
-              </p>
-            </div>
+          {products.length === 0 ? (
+            <p className="py-24 text-center text-sm text-gray-500">
+              No products found in this category.
+            </p>
+          ) : (
+            <ProductListing products={products} />
           )}
 
-          {/* FAQs Section */}
+          {/* The FAQs sit under the grid: a customer comes here to shop first
+              and to read second. */}
           {faqs.length > 0 && (
-            <div className="bg-[#121213] rounded-lg p-8 mb-12">
-              <h2 className="text-2xl font-serif font-bold mb-6">
-                Frequently Asked Questions
+            <section className="mt-20 border-t border-gray-200 pt-12">
+              <h2 className="mb-8 font-serif text-2xl font-bold">
+                Frequently asked questions
               </h2>
-              <div className="space-y-6">
+              <div className="max-w-3xl space-y-6">
                 {faqs.map((faq: any) => (
-                  <div key={faq.id} className="border-b border-[#1A1A1B] pb-6 last:border-0">
-                    <h3 className="text-lg font-semibold mb-2">{faq.question}</h3>
-                    <p className="text-[#BDBDBD]">{faq.answer}</p>
+                  <div key={faq.id} className="border-b border-gray-200 pb-6 last:border-0">
+                    <h3 className="mb-2 text-sm font-semibold">{faq.question}</h3>
+                    <p className="text-sm leading-relaxed text-gray-500">{faq.answer}</p>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
-
-          {/* CHANGED: no pagination UI here, ProductToolbar handles it all */}
-          {products.length === 0 ? (
-            <p className="text-center text-[#BDBDBD] py-16">No products found in this category.</p>
-          ) : (
-            <ProductToolbar
-              products={products.map((product: any) => ({
-                ...product,
-                images: product.images || [],
-                price: parseFloat(product.price),
-                salePrice: product.sale_price ? parseFloat(product.sale_price) : undefined,
-                available_colors: product.available_colors || [],
-                stock: product.stock ? parseInt(product.stock) : 0,
-                available_sizes: product.available_sizes || [],
-              }))}
-            />
+            </section>
           )}
         </div>
       </div>
