@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation"
 import { PromoBanner } from "./promo-banner"
 import { TopsMenu, BottomsLink, TopsMenuMobile } from "./tops-menu"
 import { EMPTY_NAVIGATION_TREE, type NavigationTree } from "@/lib/navigation/navigation-types"
+import { headerFloatsOverHero } from "@/lib/navigation/header-overlay-routes"
 
 /**
  * The site header, in two rows.
@@ -35,7 +36,11 @@ export function SiteHeader({
   navigationTree?: NavigationTree
 }) {
   const pathname = usePathname()
-  const isHomePage = pathname === "/"
+  // Some pages open with a full-bleed photograph that runs up behind this
+  // header rather than starting below it — the home page and the story page.
+  // On those the header goes transparent and reads the section underneath it
+  // to decide whether to wear light or dark text.
+  const overHero = headerFloatsOverHero(pathname)
   const isCheckoutPage = pathname.startsWith("/checkout")
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -43,7 +48,7 @@ export function SiteHeader({
   const [visible, setVisible] = useState(true)
   const [lastScrollY, setLastScrollY] = useState(0)
   const [mounted, setMounted] = useState(false)
-  const [isDark, setIsDark] = useState(isHomePage)
+  const [isDark, setIsDark] = useState(overHero)
   const headerRef = useRef<HTMLElement>(null)
   const stickyHeaderRef = useRef<HTMLDivElement>(null)
 
@@ -97,10 +102,10 @@ export function SiteHeader({
     return () => window.removeEventListener("scroll", handleScroll)
   }, [lastScrollY])
 
-  // Scroll — on the home page the header sits over the content, so it reads the
-  // section underneath and flips between light and dark text.
+  // Scroll — where the header sits over the content it reads the section
+  // underneath and flips between light and dark text.
   useEffect(() => {
-    if (!isHomePage) {
+    if (!overHero) {
       setIsDark(false)
       return
     }
@@ -126,7 +131,7 @@ export function SiteHeader({
     matchSectionTheme()
 
     return () => window.removeEventListener("scroll", matchSectionTheme)
-  }, [isHomePage])
+  }, [overHero])
 
   useEffect(() => {
     document.body.style.overflow = mobileMenuOpen ? "hidden" : "unset"
@@ -147,7 +152,7 @@ export function SiteHeader({
     ? "[&_button]:text-[#F5F5F0] [&_button]:drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] [&_button]:hover:bg-white/10 [&_button]:hover:text-white"
     : "[&_button]:text-black [&_button]:hover:bg-black/10 [&_button]:hover:text-black"
 
-  const headerBg = isHomePage ? "bg-transparent" : "bg-white"
+  const headerBg = overHero ? "bg-transparent" : "bg-white"
 
   /** Every link on the nav row shares this: small, spaced-out capitals. */
   const navLinkClass = `text-xs uppercase tracking-[0.2em] transition-colors duration-300 ${textColor} ${hoverColor} ${dropShadow}`
