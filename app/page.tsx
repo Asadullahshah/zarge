@@ -126,10 +126,11 @@ export default async function HomePage() {
           lib/home/embroidered-drop.ts). None is loaded any more, so the home
           page no longer runs their queries on every request. */}
 
-      {/* Our Story- Zargé */}
-      {/* <div data-theme="dark"> */}
+      {/* Our Story: the first section that asks to be read rather than looked
+          at, and the only one whose words sit on paper instead of over a
+          photograph. It shows an opening and links to /about, where the whole
+          story is told. */}
       <OurStorySection text={ourStoryText} />
-      {/* </div> */}
 
       {/* Policies */}
       <section data-theme="light" className="border-t border-black/10 py-16 md:py-20">
