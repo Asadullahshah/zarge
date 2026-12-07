@@ -10,6 +10,8 @@
  * Client-safe: plain data, no database code.
  */
 
+import { HOODIES_HREF, hoodieHref } from "@/lib/hoodies/hoodie-filters"
+
 /** One motif on the embroidery, and the meaning it carries. */
 export type EmbroideryStitch = {
   /** Stable key, also used to match a dot with its row in the list. */
@@ -102,13 +104,13 @@ export const FEATURED_EMBROIDERED_DROP: EmbroideredDrop = {
   // first thing on the page.
   primaryAction: {
     label: "Pre-order Hoodies",
-    href: "/tops?type=hoodies",
+    href: HOODIES_HREF,
   },
   secondaryAction: {
     label: "Sale Items",
     href: "/sale",
   },
-  // TODO: point at `/product/<slug>` once the hoodie is published. Until then
-  // the photo leads to the hoodies listing, which at least contains it.
-  productHref: "/tops?type=hoodies",
+  // The Kite Runner hoodie is Khushaal, and it has a page of its own now, so
+  // the photograph leads to the piece rather than to the listing that holds it.
+  productHref: hoodieHref("khushaal"),
 }

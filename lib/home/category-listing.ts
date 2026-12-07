@@ -10,6 +10,8 @@
  * Client-safe: plain data, no database code.
  */
 
+import { HOODIES_HREF } from "@/lib/hoodies/hoodie-filters"
+
 /** One of the photographed doors in the listing. */
 export type CategoryTile = {
   /** The collection name laid over the photograph, e.g. "Still Becoming".
@@ -86,10 +88,11 @@ export const CATEGORY_LISTING: CategoryListing = {
     {
       label: "Khayst",
       nativeLabel: "ښایست",
-      // The hoodies have no collection pages of their own, so both hoodie
-      // tiles lead to the hoodie category. Slug from
-      // lib/navigation/navigation-types.ts (NAVIGATION_CATEGORY_SLUGS).
-      href: "/category/hoodies",
+      // Both hoodie tiles lead to the drop's own page. They used to point at
+      // the `hoodies` category, which reads the catalogue — and the drop is
+      // sold on pre-order and is not in it, so the tile landed on an empty
+      // collection saying no products were found.
+      href: HOODIES_HREF,
       photo: {
         // The plain hoodies, which carry no scene on the back — only the
         // Zargé name stitched small on the chest. Khayst is Pashto for
@@ -114,7 +117,7 @@ export const CATEGORY_LISTING: CategoryListing = {
     {
       label: "Mina",
       nativeLabel: "مینه",
-      href: "/category/hoodies",
+      href: HOODIES_HREF,
       photo: {
         // The kite-runner hoodie, shot close enough that only the embroidery
         // fills the tile: a boy flying a kite under the mountains, stitched

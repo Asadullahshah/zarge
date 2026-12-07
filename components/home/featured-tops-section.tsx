@@ -1,10 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
-import {
-  HOODIE_DROP_CARDS,
-  HOODIE_DROP_HEADING,
-} from "@/lib/home/hoodie-drop-cards"
-import { allTopsHref, TOPS_FILTERS } from "@/lib/products/tops-filters"
+import { HOODIES, HOODIE_DROP_HEADING } from "@/lib/hoodies/hoodie-drop"
+import { HOODIES_HREF, hoodieHref } from "@/lib/hoodies/hoodie-filters"
 
 /**
  * The section directly under the hero: one line about where Zargé came from,
@@ -69,9 +66,10 @@ function CollectionHeading() {
       </h2>
 
       <Link
-        // Straight to the hoodies rather than all tops: the heading above says
-        // hoodies, so landing on a grid of shirts would be a small betrayal.
-        href={allTopsHref(TOPS_FILTERS.HOODIES)}
+        // The hoodies' own page rather than the all-tops grid: the heading
+        // above says hoodies, so landing on a page of shirts would be a small
+        // betrayal.
+        href={HOODIES_HREF}
         // Underlined rather than a pill: in the reference this is the quiet way
         // out of the section, not a call to action competing with the cards.
         className="font-poppins mt-3 inline-block border-b border-black/30 pb-0.5 text-[11px] uppercase tracking-[0.2em] text-[#1a1a1a] transition-colors duration-300 hover:border-[#B8960C] hover:text-[#B8960C]"
@@ -95,29 +93,37 @@ export function FeaturedTopsSection() {
 
           {/* Two across on a phone, the full row of four from the desktop up. */}
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-14 md:grid-cols-4">
-            {HOODIE_DROP_CARDS.map((hoodie) => (
-              <figure key={hoodie.id} className="m-0">
+            {HOODIES.map((hoodie) => (
+              // Each card leads to that hoodie's own page. Until this drop had
+              // pages of its own these were plain figures with nowhere to go,
+              // which meant the first thing a visitor saw on the home page was
+              // also the one thing they could not click.
+              <Link key={hoodie.slug} href={hoodieHref(hoodie.slug)} className="group block">
                 {/* 3:4, the shape the shots were taken in, so nothing is
                     cropped away. The tee cards elsewhere on the site are
                     square because catalogue photography is. */}
                 <div className="aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
                   <Image
-                    src={hoodie.image}
-                    alt={hoodie.alt}
+                    // The studio shot, second in `photos` — see
+                    // lib/hoodies/hoodie-drop.ts. The worn photograph stays
+                    // first for the listing cards; this row is where the
+                    // embroidery has to be readable at a glance.
+                    src={hoodie.photos[1].src}
+                    alt={hoodie.photos[1].alt}
                     width={1086}
                     height={1448}
                     // Two columns on a phone, four from `md` up. Telling Next
                     // this is what stops it serving a desktop-width file to a
                     // phone that only has room for half a screen.
                     sizes="(max-width: 768px) 50vw, 25vw"
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                   />
                 </div>
 
-                <figcaption className="font-poppins mt-3 text-center text-[11px] font-bold uppercase tracking-[0.14em] text-[#1a1a1a]">
+                <p className="font-poppins mt-3 text-center text-[11px] font-bold uppercase tracking-[0.14em] text-[#1a1a1a]">
                   {hoodie.name}
                   {/* The name in its own script, at normal letterspacing —
-                      see `nativeName` in lib/home/hoodie-drop-cards.ts.
+                      see `nativeName` in lib/hoodies/hoodie-drop.ts.
                       `dir="rtl"` so a right-to-left name and its brackets sit
                       the way its readers write them. */}
                   {hoodie.nativeName ? (
@@ -129,8 +135,8 @@ export function FeaturedTopsSection() {
                       {")"}
                     </>
                   ) : null}
-                </figcaption>
-              </figure>
+                </p>
+              </Link>
             ))}
           </div>
         </div>

@@ -48,6 +48,35 @@ interface ProductDetailsProps {
   }>
 }
 
+/**
+ * The most that can be left before the page starts saying how many.
+ *
+ * Above this, a count tells a customer nothing they can act on — whether
+ * fourteen or forty are left, the answer to "can I buy this" is the same, and
+ * printing the number only tells them how slowly the piece is selling. At or
+ * below it the number is worth saying, because it is the difference between
+ * buying now and coming back to find the piece gone.
+ */
+const LOW_STOCK_THRESHOLD = 5
+
+/**
+ * The stock line that sits under the price.
+ *
+ * `qualifier` names the half of the choice that has been made when only one of
+ * size and colour is picked. The stock being counted is then every colour of
+ * that size, or every size of that colour, so the line has to say which.
+ */
+function describeStock(stock: number, qualifier?: string | null): string {
+  if (stock <= 0) return "Out of Stock"
+
+  // Plenty left, so the number would be noise — see LOW_STOCK_THRESHOLD.
+  if (stock > LOW_STOCK_THRESHOLD) return "In Stock"
+
+  return qualifier
+    ? `${stock} available for ${qualifier}`
+    : `In Stock (${stock} available)`
+}
+
 export function ProductDetails({ product, selectedColor: externalSelectedColor, onColorChange, sizeChartImage, variants = [] }: ProductDetailsProps) {
   const router = useRouter()
   const { openCart } = useCart()
@@ -327,17 +356,14 @@ export function ProductDetails({ product, selectedColor: externalSelectedColor, 
         const needsColor = hasColors && !selectedColor
         const isExactCombo = !needsSize && !needsColor
 
-        let label: string
-        if (isExactCombo) {
-          label = currentStock > 0 ? `In Stock (${currentStock} available)` : "Out of Stock"
-        } else if (selectedSize || selectedColor) {
-          // Partial selection: currentStock is summed across the remaining, unselected attribute
-          label = currentStock > 0
-            ? `${currentStock} available for ${selectedSize || selectedColor}`
-            : "Out of Stock"
-        } else {
-          label = currentStock > 0 ? `In Stock (${currentStock} available)` : "Out of Stock"
-        }
+        // A partial selection — one of size and colour picked, not both — is the
+        // only case where the count covers more than a single variant, so it is
+        // the only case that has to name what it is counting.
+        const isPartialSelection = !isExactCombo && Boolean(selectedSize || selectedColor)
+        const label = describeStock(
+          currentStock,
+          isPartialSelection ? selectedSize || selectedColor : null
+        )
 
         return (
           <div className="flex items-center gap-2">

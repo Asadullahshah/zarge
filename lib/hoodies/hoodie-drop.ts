@@ -1,0 +1,277 @@
+/**
+ * The winter hoodie drop: the four pieces, and everything the pages say about
+ * them.
+ *
+ * ── Why this is a file and not a database table ────────────────────────────
+ * The hoodies are sold on pre-order, by conversation. There is no price yet,
+ * nothing to add to a cart and no order to place, so the three things a
+ * product row exists to carry — a price, a stock count and a buyable variant —
+ * would all be invented. A product card with its price greyed out promises a
+ * purchase the site cannot complete, which is the same reason the home page's
+ * hoodie row was built this way in the first place.
+ *
+ * When the drop opens properly and the hoodies are entered in the admin panel,
+ * this file is what the catalogue replaces, and the pages that read it move
+ * over to the real product queries.
+ *
+ * ── One source for all of it ───────────────────────────────────────────────
+ * The home page row, the listing page and each hoodie's own page all read this
+ * module. Writing the real names, swapping a photograph or adding the fifth
+ * hoodie is editing this one object rather than three.
+ *
+ * Client-safe: plain data, no database code.
+ */
+
+import {
+  HOODIE_STYLES,
+  HOODIE_STYLES_IN_ORDER,
+  HOODIE_STYLE_LABELS,
+  hoodiesHref,
+  type HoodieStyle,
+} from "@/lib/hoodies/hoodie-filters"
+
+/** One motif on an embroidery, and the meaning it carries. */
+export type EmbroideryMotif = {
+  /** What the motif is, e.g. "The kite". */
+  label: string
+  /** What it stands for, e.g. "Hope and freedom". */
+  meaning: string
+}
+
+/** One photograph of a hoodie. */
+export type HoodiePhoto = {
+  src: string
+  /** What the photograph shows, for anyone who cannot see it. */
+  alt: string
+}
+
+/** One hoodie in the drop. */
+export type Hoodie = {
+  /**
+   * The last part of its web address, e.g. `/tops/hoodies/khushaal`. Also the
+   * stable key React lists it by.
+   */
+  slug: string
+  /**
+   * The name, written in sentence case. Captions and headings letterspace it
+   * themselves, so it is stored here the way a person would write it and stays
+   * readable for a screen reader and for whoever edits it next.
+   */
+  name: string
+  /**
+   * The same name in its own script, e.g. "خوشال" for Khushaal.
+   *
+   * Kept apart from `name` because the caption is letterspaced, and
+   * letterspacing a joined script like Pashto prises its letters apart into
+   * something a reader of it would not recognise. Whatever renders this sets
+   * it at normal spacing. Left out for a name that has no second script — the
+   * two plain hoodies are named for their colour, so they have none.
+   */
+  nativeName?: string
+  /** Embroidered or plain. The listing page's filter is built on this. */
+  style: HoodieStyle
+  /**
+   * The photographs, in the order they are shown.
+   *
+   * Two per piece, and the order matters. First the hoodie worn, because a
+   * garment on a body is what tells someone how it falls and how oversized
+   * "oversized" is; second the studio shot against a plain ground, which is
+   * where the embroidery can actually be read. A card or the banner that
+   * has room for one photograph uses the first. The home row uses the
+   * second, so the embroidery reads at card size.
+   */
+  photos: HoodiePhoto[]
+  /** One line under the name on a card and at the top of its own page. */
+  tagline: string
+  /** Where the name came from, in a sentence or two. */
+  nameStory: string
+  /**
+   * The embroidery read motif by motif. Empty for the plain hoodies, which
+   * carry no scene — their page shows the name story alone.
+   */
+  motifs: EmbroideryMotif[]
+}
+
+/**
+ * The fabric and fit, which are the same across the drop.
+ *
+ * One object rather than four copies: every hoodie in this drop is cut from
+ * the same cloth, so a correction here cannot reach three pages and miss one.
+ */
+export const HOODIE_SPECIFICATION = {
+  fabric: "Premium French cotton terry",
+  fit: "Oversized, dropped shoulder",
+  care: "Machine wash cold, tumble dry low, iron on low heat, do not bleach",
+  countryOfOrigin: "Pakistan",
+  /** Every size the drop is made in, smallest first. */
+  sizes: ["S", "M", "L", "XL"],
+} as const
+
+/** The heading the drop is introduced by, wherever it is introduced. */
+export const HOODIE_DROP_HEADING = "New in — Embroidered hoodies"
+
+/** The sentence under that heading on the listing page. */
+export const HOODIE_DROP_INTRO =
+  "Four oversized hoodies in premium French cotton terry. Two carry an embroidered scene, two carry the Zargé script in their own thread. Every piece is made to order."
+
+/**
+ * What the pre-order amounts to, said once and shown wherever a customer is
+ * asked to start a conversation.
+ *
+ * Written plainly on purpose. A customer is being asked to message a shop
+ * rather than press a button, which is unusual enough that it should be said
+ * in words rather than implied by a missing price.
+ */
+export const HOODIE_PREORDER_NOTE =
+  "This piece is made to order. Message us on WhatsApp with your size and we will confirm the price, the timeline and how to pay."
+
+export const HOODIES: Hoodie[] = [
+  {
+    slug: "kor",
+    name: "Kor",
+    nativeName: "کور",
+    style: HOODIE_STYLES.EMBROIDERED,
+    photos: [
+      {
+        src: "/img/hoodies/maroon-kilim-hood-worn.jpg",
+        alt: "A man wearing the maroon oversized hoodie, the Zargé script embroidered in gold across the chest",
+      },
+      {
+        src: "/img/hoodies/maroon-kilim-hood.jpg",
+        alt: "The maroon hoodie laid flat, showing the kilim panel down the hood and the Zargé script in gold on the chest",
+      },
+    ],
+    tagline: "A kilim panel down the hood, and the script in gold",
+    nameStory:
+      "Kor is Pashto for home. The pattern running down the hood is a kilim — the flat-woven rug that covers the floor of a house — so what the piece carries is a floor pattern from the home, taken out of it and worn.",
+    motifs: [
+      {
+        label: "The kilim panel",
+        meaning: "The floor of a home, carried out of it",
+      },
+      {
+        label: "The script in gold",
+        meaning: "The name, in the thread the drop is named for",
+      },
+    ],
+  },
+  {
+    slug: "khushaal",
+    name: "Khushaal",
+    nativeName: "خوشال",
+    style: HOODIE_STYLES.EMBROIDERED,
+    photos: [
+      {
+        src: "/img/hoodies/black-kite-runner-worn.jpg",
+        alt: "A man wearing the black oversized hoodie, the Kite Runner scene embroidered across the chest",
+      },
+      {
+        src: "/img/hoodies/black-kite-runner.jpg",
+        alt: "The black hoodie laid flat, showing the boy, the kite and the mountains embroidered across the chest",
+      },
+    ],
+    tagline: "The Kite Runner, stitched across the chest",
+    nameStory:
+      "Khushaal is Pashto for happy, and the scene across the chest is why: a boy, a kite and the mountains behind him. Freedom, childhood, and the bond that never fades.",
+    motifs: [
+      { label: "The kite", meaning: "Hope and freedom" },
+      { label: "Birds", meaning: "Dreams, and what lies beyond" },
+      { label: "The boy", meaning: "Innocence and courage" },
+      { label: "Mountains", meaning: "Home and roots" },
+      { label: "The land", meaning: "Where it all began" },
+    ],
+  },
+  {
+    slug: "burgundy",
+    name: "Burgundy",
+    style: HOODIE_STYLES.PLAIN,
+    photos: [
+      {
+        src: "/img/hoodies/maroon-tonal-worn.jpg",
+        alt: "A man wearing the maroon oversized hoodie, the Zargé script embroidered in the same maroon thread",
+      },
+      {
+        src: "/img/hoodies/maroon-tonal.jpg",
+        alt: "The maroon hoodie laid flat, the Zargé script raised in the same maroon thread",
+      },
+    ],
+    tagline: "The script in its own colour, read close up",
+    nameStory:
+      "No scene on this one. The Zargé script is embroidered in the same maroon as the cloth, so it is raised rather than printed — you see it in the light before you read it.",
+    motifs: [],
+  },
+  {
+    slug: "black",
+    name: "Black",
+    style: HOODIE_STYLES.PLAIN,
+    photos: [
+      {
+        src: "/img/hoodies/black-tonal-worn.jpg",
+        alt: "A man wearing the black oversized hoodie, the Zargé script embroidered in the same black thread",
+      },
+      {
+        src: "/img/hoodies/black-tonal.jpg",
+        alt: "The black hoodie laid flat, the Zargé script raised in the same black thread",
+      },
+    ],
+    tagline: "The script in its own colour, read close up",
+    nameStory:
+      "The plainest piece in the drop. Black thread on black cloth, so the script shows only where the light catches it.",
+    motifs: [],
+  },
+]
+
+/** One hoodie by the name in its address, or undefined when there is no such piece. */
+export function findHoodieBySlug(slug: string): Hoodie | undefined {
+  return HOODIES.find((hoodie) => hoodie.slug === slug)
+}
+
+/** The drop, narrowed to one style. `ALL` returns every piece. */
+export function hoodiesOfStyle(style: HoodieStyle | "all"): Hoodie[] {
+  if (style === "all") return HOODIES
+  return HOODIES.filter((hoodie) => hoodie.style === style)
+}
+
+/**
+ * One style, named and with its pieces under it — the shape the header menu
+ * lists hoodies in.
+ */
+export type HoodieStyleGroup = {
+  style: HoodieStyle
+  /** The heading shown above the pieces, e.g. "Embroidered". */
+  label: string
+  /** The listing page already filtered to this style. */
+  href: string
+  hoodies: Hoodie[]
+}
+
+/**
+ * The drop split into its styles, the way the shirts are split into their
+ * collections.
+ *
+ * The header menu lists shirts under "Still Becoming" and "Unspoken
+ * Resilience", and listing four hoodies in one flat run beside them made the
+ * hoodies look like the lesser half of the menu. Embroidered and plain is the
+ * real division between these four pieces — it is already the choice the
+ * listing page offers — so it is the one the menu heads them with.
+ *
+ * A style with nothing in it is left out rather than shown empty, so dropping
+ * the plain pieces from the drop needs no change here.
+ */
+export function groupHoodiesByStyle(): HoodieStyleGroup[] {
+  return HOODIE_STYLES_IN_ORDER.map((style) => ({
+    style,
+    label: HOODIE_STYLE_LABELS[style],
+    href: hoodiesHref(style),
+    hoodies: hoodiesOfStyle(style),
+  })).filter((group) => group.hoodies.length > 0)
+}
+
+/** How many pieces each filter button would show. */
+export function countHoodiesByStyle() {
+  return {
+    all: HOODIES.length,
+    embroidered: hoodiesOfStyle(HOODIE_STYLES.EMBROIDERED).length,
+    plain: hoodiesOfStyle(HOODIE_STYLES.PLAIN).length,
+  }
+}

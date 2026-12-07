@@ -9,6 +9,8 @@
  * Client-safe: plain data, no database code.
  */
 
+import { HOODIES_HREF } from "@/lib/hoodies/hoodie-filters"
+
 /** One of the two doors at the foot of the hero. */
 export type HeroDoor = {
   /** The words on the button, set in caps by the component. */
@@ -67,6 +69,9 @@ export const DISCOVER_HERO: DiscoverHero = {
   // The client's two named doors, in the order they were asked for.
   doors: [
     { label: "Sale", href: "/sale" },
-    { label: "Preorder Hoodie", href: "/tops?type=hoodies" },
+    // The hoodies' own page. This used to be the all-tops grid filtered to
+    // hoodies, which reads the catalogue — and the drop is not in it, so the
+    // button marked "Preorder Hoodie" led to an empty grid.
+    { label: "Preorder Hoodie", href: HOODIES_HREF },
   ],
 }

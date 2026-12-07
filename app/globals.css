@@ -196,6 +196,14 @@
   scrollbar-color: #d4d4d4 #f1f1f1;
 }
 
+/* The product gallery's swipe track on phones. The dots under the photographs
+   are the position indicator, so the browser's own scrollbar across the bottom
+   of the picture would be a second one saying the same thing. Firefox is told
+   the same in the component, through `scrollbar-width`. */
+.product-swipe-track::-webkit-scrollbar {
+  display: none;
+}
+
 .scrollbar-hide {
   scrollbar-width: none;
   -ms-overflow-style: none;

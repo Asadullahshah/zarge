@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { WHATSAPP_LINK_PROPS } from "@/lib/store/whatsapp"
 
 export function SiteFooter() {
   return (
@@ -25,9 +26,7 @@ export function SiteFooter() {
                 Need Support?
               </p>
               <a
-                href="https://wa.me/message/CUO35KYU5FHWK1?src=qr"
-                target="_blank"
-                rel="noopener noreferrer"
+                {...WHATSAPP_LINK_PROPS}
                 className="inline-flex items-center gap-2.5 border border-[#333] text-white text-xs tracking-widest uppercase px-6 py-3 rounded-full hover:border-white transition-colors duration-200"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
