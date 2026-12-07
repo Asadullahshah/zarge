@@ -49,8 +49,8 @@ export const HOODIE_STYLES_IN_ORDER: HoodieStyle[] = [
  * someone has bookmarked.
  */
 export const HOODIE_STYLE_LABELS: Record<HoodieStyle, string> = {
-  [HOODIE_STYLES.EMBROIDERED]: "Embroidered",
-  [HOODIE_STYLES.PLAIN]: "Plain",
+  [HOODIE_STYLES.EMBROIDERED]: "Mina (مینه)",
+  [HOODIE_STYLES.PLAIN]: " Khayst (ښایست)",
 }
 
 /** What the grid is showing. Appears in the address as `?style=`. */
