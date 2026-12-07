@@ -12,11 +12,17 @@ import { getSeasonCollectionProducts } from "@/lib/home/season-collection"
 import { getOurStory } from "@/lib/store/our-story"
 
 // Force dynamic rendering to show latest products
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+/**
+ * Served from a stored copy. The admin panel throws that copy away the moment
+ * a product, price or sale changes, so this timer is only a backstop for a
+ * change that somehow slips past it.
+ */
+export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: "Wearable narratives stitched through embroidery | Zargé",
+  // Absolute, so the root layout's "%s | Zargé" template does not append the
+  // brand a second time. The home page already carries it in the line itself.
+  title: { absolute: "Wearable narratives stitched through embroidery | Zargé" },
   description: "Zargé is embroidered essentials, not fast fashion. Oversized silhouettes in premium French Cotton Terry, where every stitch carries a story worn, not told.",
   keywords: [
     "premium clothing",

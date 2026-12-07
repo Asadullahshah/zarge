@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
+import { revalidatePromoBanner } from "@/lib/cache/storefront-cache"
 
 export async function GET() {
   try {
@@ -40,6 +41,7 @@ export async function PATCH(request: NextRequest) {
         updated_at = NOW()
     `
 
+    revalidatePromoBanner()
     return NextResponse.json({ success: true })
   } catch (error: any) {
     return NextResponse.json(

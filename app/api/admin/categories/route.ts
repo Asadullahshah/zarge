@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
 import { slugify } from "@/lib/utils"
+import { revalidateNavigation } from "@/lib/cache/storefront-cache"
 
 export async function GET() {
   try {
@@ -54,6 +55,7 @@ export async function POST(request: NextRequest) {
       RETURNING *
     `
 
+    revalidateNavigation()
     return NextResponse.json({ category: result[0] }, { status: 201 })
   } catch (error: any) {
     console.error("Error creating category:", error)

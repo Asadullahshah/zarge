@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db"
+import { sqlCacheable as sql } from "@/lib/db"
 import { getTopsProducts } from "@/lib/products/get-tops-products"
 import {
   NAVIGATION_CATEGORY_SLUGS,

@@ -2,12 +2,6 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { auth } from "@/lib/auth"
 
-function withPathnameHeader(request: NextRequest, pathname: string) {
-  const requestHeaders = new Headers(request.headers)
-  requestHeaders.set("x-pathname", pathname)
-  return NextResponse.next({ request: { headers: requestHeaders } })
-}
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
@@ -18,7 +12,7 @@ export async function middleware(request: NextRequest) {
 
   // Allow access to login page
   if (pathname === "/admin/login") {
-    return withPathnameHeader(request, pathname)
+    return NextResponse.next()
   }
 
   // Protect all /admin routes (including /admin API routes)
@@ -50,7 +44,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  return withPathnameHeader(request, pathname)
+  return NextResponse.next()
 }
 
 export const config = {

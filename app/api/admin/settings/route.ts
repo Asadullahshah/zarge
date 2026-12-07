@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
+import { revalidateEntireStorefront } from "@/lib/cache/storefront-cache"
 
 export async function GET() {
   try {
@@ -27,6 +28,7 @@ export async function POST(request: NextRequest) {
 
     const entries = Object.entries(body)
     if (entries.length === 0) {
+      revalidateEntireStorefront()
       return NextResponse.json({ success: true })
     }
 
@@ -48,6 +50,7 @@ export async function POST(request: NextRequest) {
             updated_at = NOW(),
             updated_by = EXCLUDED.updated_by
         `
+        revalidateEntireStorefront()
         return NextResponse.json({ success: true })
       } catch (err: any) {
         lastErr = err

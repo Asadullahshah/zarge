@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/lib/auth-helpers"
 import { sql } from "@/lib/db"
+import { revalidateCatalogue } from "@/lib/cache/storefront-cache"
 
 export const dynamic = "force-dynamic"
 
@@ -25,6 +26,7 @@ export async function DELETE(
       } else {
         await sql`UPDATE products SET sale_price = NULL WHERE sale_price IS NOT NULL`
       }
+      revalidateCatalogue()
       return NextResponse.json({ success: true })
     }
 
@@ -46,6 +48,7 @@ export async function DELETE(
 
     await sql`DELETE FROM sales WHERE id = ${params.id}`
 
+    revalidateCatalogue()
     return NextResponse.json({ success: true, revertedCount: productIds.length })
   } catch (error: any) {
     console.error("Error removing sale:", error)

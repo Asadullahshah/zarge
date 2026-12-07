@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db"
+import { sqlCacheable as sql } from "@/lib/db"
 import { notFound } from "next/navigation"
 import { Metadata } from "next"
 import { ProductSchema, BreadcrumbSchema } from "@/components/seo/schemas"
@@ -13,8 +13,38 @@ const RelatedProductsRow = dynamic(
   { ssr: false }
 )
 
-// Revalidate product pages every 5 seconds to show updated stock
-export const revalidate = 5
+/**
+ * Served from a stored copy. The admin panel throws that copy away the moment
+ * a product, price or sale changes, so this timer is only a backstop for a
+ * change that somehow slips past it.
+ */
+export const revalidate = 300
+
+/**
+ * Build a page for every published product up front, at deploy time, rather
+ * than waiting for the first shopper to ask for one.
+ *
+ * Without this each product page is still stored, but only after someone has
+ * paid for the slow first load that builds it. The catalogue is small enough
+ * that building them all costs the deploy a second or two.
+ *
+ * A product added later is not in this list and is simply built on first
+ * request, so nothing breaks if it goes stale between deploys.
+ *
+ * The stock figure on the page can be up to five minutes old, which cannot
+ * oversell anything: /api/cart re-checks stock against the live database when
+ * the item is actually added.
+ */
+export async function generateStaticParams() {
+  try {
+    const products = await sql`SELECT slug FROM products WHERE status = 'PUBLISHED'`
+    return products.map((product) => ({ slug: String(product.slug) }))
+  } catch {
+    // A database hiccup at build time should not fail the deploy; every page
+    // then builds on first request instead.
+    return []
+  }
+}
 
 async function getProduct(slug: string) {
   try {

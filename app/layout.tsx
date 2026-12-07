@@ -3,21 +3,12 @@ import { Inter, Playfair_Display, Montserrat, Poppins } from "next/font/google"
 // @ts-ignore
 import "./globals.css"
 import"./globals.css"
-import { SiteHeader } from "@/components/layout/site-header"
-import { sql } from "@/lib/db"
-import { EMPTY_NAVIGATION_TREE } from "@/lib/navigation/navigation-types"
-import { getNavigationTree } from "@/lib/navigation/get-navigation-tree"
-import { SiteFooter } from "@/components/layout/site-footer"
 import { AuthProvider } from "@/components/providers/session-provider"
 import { CartProvider } from "@/context/cart-context"
-import { MiniCart } from "@/components/cart/mini-cart"
 import { ErrorBoundaryWrapper } from "@/components/system/error-boundary-wrapper"
 import { NetworkStatus } from "@/components/system/network-status"
 import { OrganizationSchema } from "@/components/seo/organization-schema"
-import { ScrollToHash } from "@/components/system/scroll-to-hash"
-import { SmoothScroll } from "@/components/providers/smooth-scroll"
 import NextTopLoader from "nextjs-toploader"
-import { headers } from "next/headers"
 
 const inter = Inter({ 
   subsets: ["latin"],
@@ -137,32 +128,15 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const headersList = await headers()
-  const pathname = headersList.get("x-pathname") || ""
-  const isAdmin = pathname.startsWith("/admin")
-  const isCartPage = pathname.startsWith("/cart")
-  const isHomePage = pathname === "/"
-
-  let bannerEnabled = false
-  let bannerMessage = ""
-  let navigationTree = EMPTY_NAVIGATION_TREE
-  if (!isAdmin) {
-    // Built server-side so the mega menu renders with the first paint instead of
-    // popping in after a client fetch.
-    const [promoBannerRows, loadedNavigationTree] = await Promise.all([
-      sql`SELECT enabled, message FROM site_settings WHERE key = 'promo_banner'`,
-      getNavigationTree(),
-    ])
-    bannerEnabled = promoBannerRows[0]?.enabled ?? false
-    bannerMessage = promoBannerRows[0]?.message ?? ""
-    navigationTree = loadedNavigationTree
-  }
-
+  // Deliberately free of request-time APIs. Reading headers() here would opt
+  // every route in the app into per-request rendering, because this layout
+  // wraps all of them. Who gets the site chrome is decided by which route
+  // group a page lives in, not by inspecting the URL.
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${montserrat.variable} ${poppins.variable}`}>
       <body className={`${inter.className} bg-white`}>
@@ -175,20 +149,13 @@ export default async function RootLayout({
           zIndex={1600}
         />
 
-
         <div className="relative z-10 flex min-h-screen flex-col">
           <OrganizationSchema />
           <ErrorBoundaryWrapper>
             <AuthProvider>
               <CartProvider>
                 <NetworkStatus />
-                {!isAdmin && <SiteHeader bannerEnabled={bannerEnabled} bannerMessage={bannerMessage} navigationTree={navigationTree} />}
-                <ScrollToHash />
-                <SmoothScroll enabled={!isAdmin}>
-                  <main className={`flex flex-1 flex-col ${isHomePage ? "" : "bg-white"}`}>{children}</main>
-                </SmoothScroll>
-                {!isAdmin && <SiteFooter />}
-                <MiniCart />
+                {children}
               </CartProvider>
             </AuthProvider>
           </ErrorBoundaryWrapper>

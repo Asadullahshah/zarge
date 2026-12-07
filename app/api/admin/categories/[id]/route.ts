@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
 import { slugify } from "@/lib/utils"
+import { revalidateNavigation } from "@/lib/cache/storefront-cache"
 
 export async function PUT(
   request: NextRequest,
@@ -47,6 +48,7 @@ export async function PUT(
       SELECT * FROM categories WHERE id = ${params.id}
     `
 
+    revalidateNavigation()
     return NextResponse.json({ category: updated[0] })
   } catch (error: any) {
     console.error("Error updating category:", error)
@@ -77,6 +79,7 @@ export async function DELETE(
 
     await sql`DELETE FROM categories WHERE id = ${params.id}`
 
+    revalidateNavigation()
     return NextResponse.json({ success: true })
   } catch (error: any) {
     console.error("Error deleting category:", error)

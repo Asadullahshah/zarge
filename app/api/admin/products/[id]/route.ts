@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { sql, transaction } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
 import { slugify } from "@/lib/utils"
+import { revalidateCatalogue } from "@/lib/cache/storefront-cache"
 
 export async function GET(
   request: NextRequest,
@@ -439,6 +440,7 @@ export async function PUT(
       SELECT * FROM products WHERE id = ${params.id}
     `
 
+    revalidateCatalogue()
     return NextResponse.json({ product: updated[0] })
   } catch (error: any) {
     console.error("Error updating product:", error)
@@ -464,6 +466,7 @@ export async function DELETE(
       await client.query('DELETE FROM products WHERE id = $1', [params.id])
     })
 
+    revalidateCatalogue()
     return NextResponse.json({ success: true })
   } catch (error: any) {
     console.error("Error deleting product:", error)
