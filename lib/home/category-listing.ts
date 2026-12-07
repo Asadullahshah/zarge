@@ -57,7 +57,7 @@ export type CategoryTile = {
 
 /** Everything the category listing needs to render itself. */
 export type CategoryListing = {
-  /** The small letterspaced line above the tiles, e.g. "Explore Fitted". */
+  /** The small letterspaced line above the tiles, e.g. "Explore Zargé". */
   eyebrow: string
   /** The tiles, in reading order: two to a row, shirt then hoodie, so each
    *  row offers one of each. A plain list rather than a fixed pair, so a
@@ -66,7 +66,7 @@ export type CategoryListing = {
 }
 
 export const CATEGORY_LISTING: CategoryListing = {
-  eyebrow: "Explore Fitted",
+  eyebrow: "Explore Zargé",
   tiles: [
     {
       label: "Still Becoming",
