@@ -1,4 +1,3 @@
-import { SEASON_CAMPAIGN_BANNER } from "@/lib/home/campaign-banner"
 import { allTopsHref } from "@/lib/products/tops-filters"
 import { getTopsProducts } from "@/lib/products/get-tops-products"
 import { TOPS_FILTERS, TOPS_SORTS, type TopsProduct } from "@/lib/products/tops-filters"
@@ -17,13 +16,11 @@ export const SEASON_COLLECTION_COUNT = 4
 
 /** The heading over the row, and where "View all" leads. */
 export type SeasonCollectionHeading = {
-  /** Who the row is for — the first half of "Women — Fall Winter 2026". */
-  audience: string
   /**
-   * The season, taken from the campaign band above rather than written out
-   * again here. The band and this row are read one after the other, so they
-   * must never disagree about which season it is, and next season stays a
-   * single edit in `lib/home/campaign-banner.ts`.
+   * The whole heading over the row — the collection it is dropping. It used
+   * to be read off the campaign band above so the two could never disagree,
+   * but the row now drops a collection the band is not advertising, so it
+   * names its own.
    */
   seasonLabel: string
   /** Where the quiet link under the heading goes. */
@@ -31,8 +28,7 @@ export type SeasonCollectionHeading = {
 }
 
 export const SEASON_COLLECTION_HEADING: SeasonCollectionHeading = {
-  audience: "Women",
-  seasonLabel: SEASON_CAMPAIGN_BANNER.seasonLabel,
+  seasonLabel: "Summer Collection 2026",
   // TODO: placeholder, same as the campaign band's two doors. Zargé has no
   // gendered browsing yet, so this leads to the full tops listing until there
   // is a women's listing to point it at.
