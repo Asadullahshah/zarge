@@ -36,12 +36,12 @@ function CategoryTileLink({ tile }: { tile: CategoryTile }) {
       // it, including on the name underneath.
       className="group block w-full"
     >
-      {/* The same off-white the product cards and the product gallery stand
-          their shots on (#f0f0ed), rather than a black panel. These are
-          cut-out photographs with no background of their own, so whatever
-          colour is set here IS the background of the picture; black made two
-          dark garments disappear into two dark rectangles. The off-white also
-          follows the hero, where the same cut-outs stand on the white page. */}
+      {/* Every tile is now a close crop of the stitching that fills the frame
+          edge to edge, so this colour is only what sits behind the picture
+          while it loads. It stays the off-white the product cards and the
+          product gallery stand their shots on (#f0f0ed) rather than black,
+          which would flash dark on a white page — and it is still the right
+          backdrop if a cut-out photograph is ever put back in here. */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
         <Image
           src={tile.photo.src}
@@ -66,6 +66,19 @@ function CategoryTileLink({ tile }: { tile: CategoryTile }) {
           the line above the tiles, so the section reads as one piece. */}
       <span className="font-sans mt-4 block text-center text-[10px] uppercase leading-relaxed tracking-[0.3em] text-[#1a1a1a] transition-opacity duration-300 group-hover:opacity-60 sm:text-[11px] md:text-xs">
         {tile.label}
+        {/* The name in its own script, at normal letterspacing — see
+            `nativeLabel` in lib/home/category-listing.ts. `dir="rtl"` so a
+            right-to-left name and its brackets sit the way its readers write
+            them. */}
+        {tile.nativeLabel ? (
+          <>
+            {" ("}
+            <span dir="rtl" className="tracking-normal">
+              {tile.nativeLabel}
+            </span>
+            {")"}
+          </>
+        ) : null}
       </span>
     </Link>
   )
@@ -82,18 +95,26 @@ export function CategoryListingSection({
 
   return (
     <section data-theme="light" className="bg-white py-16 md:py-24">
-      <div className="mx-auto w-full max-w-6xl px-6 md:px-8">
+      {/* Wider than the rest of the page on purpose. The other sections are
+          held to max-w-7xl, but those put two or three cards in a row; four
+          portrait tiles inside the same width come out narrow enough that the
+          embroidery stops reading, so this one runs closer to the edges of a
+          large screen and keeps the tiles the size they were when there were
+          only two of them. */}
+      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10">
         {/* The line above the tiles. A heading rather than a paragraph: it
             names the section, so it belongs in the page's outline. */}
         <h2 className="font-sans text-center text-[10px] uppercase tracking-[0.35em] text-[#1a1a1a] sm:text-[11px] md:text-xs">
           {listing.eyebrow}
         </h2>
 
-        {/* Stacked on a phone, where two portrait tiles side by side would
-            each be too narrow for the figure to read; side by side from the
-            small breakpoint up, with the generous gutter the reference keeps
-            between them. */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:mt-12 md:gap-6">
+        {/* One row of tiles on a wide screen, so the whole collection is read
+            at a glance rather than scrolled past. It folds as the screen
+            narrows: four across from the large breakpoint, two to a row in
+            between, and stacked on a phone, where a portrait tile at a
+            quarter of the width would be too narrow for the figure to read.
+            The gutter stays the generous one the reference keeps. */}
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:mt-12 md:gap-6 lg:grid-cols-4">
           {listing.tiles.map((tile) => (
             <CategoryTileLink key={tile.label} tile={tile} />
           ))}

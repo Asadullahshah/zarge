@@ -1,38 +1,44 @@
+import Image from "next/image"
 import Link from "next/link"
-import ProductCard from "@/components/catalog/product-card"
-import { allTopsHref } from "@/lib/products/tops-filters"
-import type { TopsProduct } from "@/lib/products/tops-filters"
+import {
+  HOODIE_DROP_CARDS,
+  HOODIE_DROP_HEADING,
+} from "@/lib/home/hoodie-drop-cards"
+import { allTopsHref, TOPS_FILTERS } from "@/lib/products/tops-filters"
 
 /**
  * The section directly under the hero: one line about where Zargé came from,
- * then the newest tops.
+ * then the hoodies.
  *
- * Built to the approved reference. Two parts, read top to bottom:
+ * Two parts, read top to bottom:
  *
  *   1. The brand line — a single centred sentence, set in Poppins (the brand
  *      typeface from the font sheet), with the name itself picked out in bold.
  *      It is the first thing anyone reads after the photograph, so it is given
  *      a lot of empty space and nothing to compete with.
- *   2. The collection — a centred, letter-spaced heading with a quiet "View
- *      all" link under it, and a row of product cards beneath that.
+ *   2. The hoodies — a centred, letter-spaced heading with a quiet "View all"
+ *      link under it, and a row of four cards beneath that.
  *
- * The cards are the site's own `ProductCard`, the same component the all-tops
- * page uses. That is deliberate: the reference's card is exactly that card's
- * anatomy — photo, name, price with the sale price struck through, a row of
- * size buttons — so rendering a second, home-page-only card would mean fixing
- * every card change in two places. It also means the size buttons here really
- * do add to the cart.
+ * ── Why these are not product cards ────────────────────────────────────────
+ * This row used to be the four newest tops, read out of the catalogue and
+ * rendered with the site's own `ProductCard`. The section is the hoodie drop's
+ * now, and the hoodies are not in the catalogue yet: there is no price to
+ * print, no size to add to a cart and no product page to link to. So the cards
+ * are deliberately not `ProductCard`s — a product card with its price and
+ * sizes greyed out promises a purchase the site cannot complete. These cards
+ * carry the photograph and the name, and nothing they cannot honour.
  *
- * A server component. The brand line and the grid are static, and the only
- * interactive part, the size row, brings its own client component with it, so
- * nothing else needs to ship to the browser.
+ * When the hoodies are published, the honest version of this section is
+ * `ProductCard`s again. `getFeaturedTops` in `lib/home/get-featured-tops.ts`
+ * still knows how to read them and is kept on disk for that day, though
+ * nothing calls it today.
+ *
+ * A server component, and entirely static: no database query, no client
+ * JavaScript, four photographs.
  *
  * `data-theme="light"` is how the header knows to paint itself dark while this
  * section is the one under it — see `components/layout/site-header.tsx`.
  */
-
-/** The heading over the grid. Editorial copy, so it lives here, not in the catalogue. */
-const COLLECTION_HEADING = "New in — Embroidered tops"
 
 /**
  * The sentence under the hero.
@@ -59,11 +65,13 @@ function CollectionHeading() {
   return (
     <div className="text-center">
       <h2 className="font-poppins text-sm font-normal uppercase tracking-[0.3em] text-[#1a1a1a] md:text-base">
-        {COLLECTION_HEADING}
+        {HOODIE_DROP_HEADING}
       </h2>
 
       <Link
-        href={allTopsHref()}
+        // Straight to the hoodies rather than all tops: the heading above says
+        // hoodies, so landing on a grid of shirts would be a small betrayal.
+        href={allTopsHref(TOPS_FILTERS.HOODIES)}
         // Underlined rather than a pill: in the reference this is the quiet way
         // out of the section, not a call to action competing with the cards.
         className="font-poppins mt-3 inline-block border-b border-black/30 pb-0.5 text-[11px] uppercase tracking-[0.2em] text-[#1a1a1a] transition-colors duration-300 hover:border-[#B8960C] hover:text-[#B8960C]"
@@ -74,7 +82,7 @@ function CollectionHeading() {
   )
 }
 
-export function FeaturedTopsSection({ products }: { products: TopsProduct[] }) {
+export function FeaturedTopsSection() {
   return (
     <section data-theme="light" className="bg-white py-16 md:py-24">
       <div className="mx-auto w-full max-w-7xl px-4 md:px-8">
@@ -82,30 +90,50 @@ export function FeaturedTopsSection({ products }: { products: TopsProduct[] }) {
 
         {/* The reference leaves a deliberate gap here, so the sentence is read
             on its own before the collection starts. */}
-        {products.length > 0 && (
-          <div className="mt-20 md:mt-28">
-            <CollectionHeading />
+        <div className="mt-20 md:mt-28">
+          <CollectionHeading />
 
-            {/* Two across on a phone, the full row of four from the desktop up. */}
-            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-14 md:grid-cols-4">
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  productId={product.id}
-                  image={product.imageUrl}
-                  name={product.name}
-                  fit="Relaxed Fit"
-                  category="Zargé"
-                  price={product.price}
-                  salePrice={product.salePrice}
-                  slug={product.slug}
-                  sizes={product.sizes}
-                  isComingSoon={product.isComingSoon}
-                />
-              ))}
-            </div>
+          {/* Two across on a phone, the full row of four from the desktop up. */}
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-14 md:grid-cols-4">
+            {HOODIE_DROP_CARDS.map((hoodie) => (
+              <figure key={hoodie.id} className="m-0">
+                {/* 3:4, the shape the shots were taken in, so nothing is
+                    cropped away. The tee cards elsewhere on the site are
+                    square because catalogue photography is. */}
+                <div className="aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
+                  <Image
+                    src={hoodie.image}
+                    alt={hoodie.alt}
+                    width={1086}
+                    height={1448}
+                    // Two columns on a phone, four from `md` up. Telling Next
+                    // this is what stops it serving a desktop-width file to a
+                    // phone that only has room for half a screen.
+                    sizes="(max-width: 768px) 50vw, 25vw"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+
+                <figcaption className="font-poppins mt-3 text-center text-[11px] font-bold uppercase tracking-[0.14em] text-[#1a1a1a]">
+                  {hoodie.name}
+                  {/* The name in its own script, at normal letterspacing —
+                      see `nativeName` in lib/home/hoodie-drop-cards.ts.
+                      `dir="rtl"` so a right-to-left name and its brackets sit
+                      the way its readers write them. */}
+                  {hoodie.nativeName ? (
+                    <>
+                      {" ("}
+                      <span dir="rtl" className="tracking-normal">
+                        {hoodie.nativeName}
+                      </span>
+                      {")"}
+                    </>
+                  ) : null}
+                </figcaption>
+              </figure>
+            ))}
           </div>
-        )}
+        </div>
       </div>
     </section>
   )

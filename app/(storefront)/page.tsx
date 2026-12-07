@@ -7,7 +7,6 @@ import { SeasonCollectionSection } from "@/components/home/season-collection-sec
 import { EmbroideryFilmSection } from "@/components/home/embroidery-film-section"
 import { CategoryListingSection } from "@/components/home/category-listing-section"
 import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
-import { getFeaturedTops } from "@/lib/home/get-featured-tops"
 import { getSeasonCollectionProducts } from "@/lib/home/season-collection"
 import { getOurStory } from "@/lib/store/our-story"
 
@@ -64,14 +63,10 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const ourStoryText = await getOurStory()
 
-  // The two product rows: the newest tops in the grid under the hero, and the
-  // season collection in the row under the campaign band. Loaded together
-  // rather than one after the other, so the second row's query does not wait
-  // on the first one's.
-  const [featuredTops, seasonCollection] = await Promise.all([
-    getFeaturedTops(),
-    getSeasonCollectionProducts(),
-  ])
+  // One product row left on the page: the season collection under the campaign
+  // band. The row under the hero is the hoodie drop now, which is editorial
+  // rather than catalogue, so it asks the database for nothing.
+  const seasonCollection = await getSeasonCollectionProducts()
 
   return (
     <div className="relative min-h-screen">
@@ -84,11 +79,11 @@ export default async function HomePage() {
       <DiscoverHero daysUntilPreorder={daysUntilPreorderOpens()} />
 
       {/* Straight out of the photograph: one line about where Zargé came from,
-          then the newest tops. */}
-      <FeaturedTopsSection products={featuredTops} />
+          then the hoodie drop, each one a clip. */}
+      <FeaturedTopsSection />
 
-      {/* Then the campaign band: one wide photograph with the season on it
-          and two ways into the catalogue. */}
+      {/* Then the campaign band: one wide photograph with the season on it,
+          and nothing else. */}
       <CampaignBannerSection />
 
       {/* Straight under the band, read as the season it just named: the

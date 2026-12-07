@@ -2,21 +2,12 @@
  * The seasonal campaign band that sits under the featured tops.
  *
  * It is one wide photograph with almost nothing on it: the season it belongs
- * to, and two ways into the catalogue. Everything that changes from one
- * campaign to the next — the picture, the season line, where the two links go
- * — lives here, so next season is an edit to one object rather than a hunt
- * through JSX.
+ * to, and nothing else. Everything that changes from one campaign to the next
+ * — the picture, the season line — lives here, so next season is an edit to
+ * one object rather than a hunt through JSX.
  *
  * Client-safe: plain data, no database code.
  */
-
-/** One of the two text links under the season line. */
-export type CampaignDoor = {
-  /** The words, set in caps and letterspaced by the component. */
-  label: string
-  /** Where it leads. */
-  href: string
-}
 
 /** Everything the campaign band needs to render itself. */
 export type SeasonCampaignBanner = {
@@ -39,10 +30,8 @@ export type SeasonCampaignBanner = {
      */
     focalPoint?: string
   }
-  /** The small letterspaced line above the links, e.g. "Fall Winter 2026". */
+  /** The small letterspaced line on the photograph, e.g. "Fall Winter 2027". */
   seasonLabel: string
-  /** The two doors, left to right. */
-  doors: [CampaignDoor, CampaignDoor]
 }
 
 export const SEASON_CAMPAIGN_BANNER: SeasonCampaignBanner = {
@@ -59,12 +48,5 @@ export const SEASON_CAMPAIGN_BANNER: SeasonCampaignBanner = {
     // for the season line to breathe against.
     focalPoint: "center 22%",
   },
-  seasonLabel: "Fall Winter 2026",
-  // TODO: placeholders. The wording is the reference's; Zargé has no gendered
-  // browsing yet, so both lead to the full tops listing until there is
-  // something to point them at.
-  doors: [
-    { label: "For Him", href: "/tops" },
-    { label: "For Her", href: "/tops" },
-  ],
+  seasonLabel: "Fall Winter 2027",
 }

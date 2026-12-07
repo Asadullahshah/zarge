@@ -9,8 +9,8 @@ import type { TopsProduct } from "@/lib/products/tops-filters"
 /**
  * The season collection row, read straight after the campaign band.
  *
- * Built to the approved reference: a centred, letterspaced heading naming who
- * the row is for and the season it belongs to — "Women — Fall Winter 2026" —
+ * Built to the approved reference: a centred, letterspaced heading naming the
+ * collection the row belongs to — "Summer Collection 2026" —
  * a quiet underlined "View all" under it, and a row of four product cards
  * beneath that, with plenty of white around the lot.
  *
@@ -31,11 +31,10 @@ import type { TopsProduct } from "@/lib/products/tops-filters"
 function CollectionHeading({ heading }: { heading: SeasonCollectionHeading }) {
   return (
     <div className="text-center">
-      {/* An em dash between the two halves, as the reference sets it. The caps
-          are CSS rather than typed-out capitals, so the words stay readable
-          for a screen reader and for whoever edits them next. */}
+      {/* The caps are CSS rather than typed-out capitals, so the words stay
+          readable for a screen reader and for whoever edits them next. */}
       <h2 className="font-poppins text-sm font-normal uppercase tracking-[0.3em] text-[#1a1a1a] md:text-base">
-        {heading.audience} — {heading.seasonLabel}
+        {heading.seasonLabel}
       </h2>
 
       <Link

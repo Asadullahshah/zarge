@@ -18,6 +18,17 @@ export type CategoryTile = {
    *  whoever edits it next. Kept short — it is laid over a picture, and a
    *  long name wraps to a second line on a narrow tile. */
   label: string
+  /**
+   * The same name written in its own script, e.g. "ښایست" for Khayst, shown
+   * in brackets after the Latin one.
+   *
+   * Kept apart from `label` because the component sets the label in wide
+   * letterspaced caps, and letterspacing a joined script like Pashto prises
+   * its letters apart into something a reader of it would not recognise. The
+   * component renders this one at normal spacing for that reason. Leave it
+   * out for a name that has no second script.
+   */
+  nativeLabel?: string
   /** Where the tile leads. */
   href: string
   /** The photograph that fills the tile. */
@@ -48,8 +59,9 @@ export type CategoryTile = {
 export type CategoryListing = {
   /** The small letterspaced line above the tiles, e.g. "Explore Fitted". */
   eyebrow: string
-  /** The tiles, left to right. Two in the approved design; the layout holds
-   *  three or four just as well, so this is a plain list rather than a pair. */
+  /** The tiles, in reading order: two to a row, shirt then hoodie, so each
+   *  row offers one of each. A plain list rather than a fixed pair, so a
+   *  fifth and sixth tile need no change here. */
   tiles: CategoryTile[]
 }
 
@@ -64,20 +76,56 @@ export const CATEGORY_LISTING: CategoryListing = {
       // description of what the section shows.
       href: "/category/still-becoming",
       photo: {
-        // The Blooming tee — a flower opening a step at a time, which is the
-        // collection's whole idea said in one picture.
-        src: "/img/bloom.png",
-        alt: "The Blooming tee worn back-to-camera, its embroidered flowers across the shoulders",
+        // The Blooming tee's back print, cropped to the stitching the way
+        // the hoodie tiles are: a flower opening a step at a time, which is
+        // the collection's whole idea said in one picture.
+        src: "/img/still-becoming-bloom-embroidery.jpg",
+        alt: "Embroidered flowers and the word blooming stitched on brown cloth",
       },
     },
     {
-      label: "The Beloved Resilience",
+      label: "Khayst",
+      nativeLabel: "ښایست",
+      // The hoodies have no collection pages of their own, so both hoodie
+      // tiles lead to the hoodie category. Slug from
+      // lib/navigation/navigation-types.ts (NAVIGATION_CATEGORY_SLUGS).
+      href: "/category/hoodies",
+      photo: {
+        // The plain hoodies, which carry no scene on the back — only the
+        // Zargé name stitched small on the chest. Khayst is Pashto for
+        // beauty, and this is beauty with nothing added: one word on cloth.
+        src: "/img/khayst-zarge-chest.webp",
+        alt: "The Zargé name embroidered in cream thread on the chest of a maroon hoodie",
+        // No focal point: the file is already cut to the tile's own 3:4, so
+        // the browser crops nothing and the stitching stays where it was put.
+      },
+    },
+    {
+      label: "Unspoken Resilience",
       href: "/category/unspoken-resilience",
       photo: {
-        // The Beloved Silence tee — the sheathed sword wound with blossom,
-        // the quiet-strength half of the catalogue.
-        src: "/img/sword.png",
-        alt: "The Beloved Silence tee worn back-to-camera, its embroidered sword and blossom down the spine",
+        // The Beloved Silence tee's back print, cropped to the stitching —
+        // the sheathed sword wound with blossom, the quiet-strength half of
+        // the shirt catalogue.
+        src: "/img/unspoken-resilience-sword-embroidery.jpg",
+        alt: "Embroidered sword wound with cherry blossom stitched on black cloth",
+      },
+    },
+    {
+      label: "Mina",
+      nativeLabel: "مینه",
+      href: "/category/hoodies",
+      photo: {
+        // The kite-runner hoodie, shot close enough that only the embroidery
+        // fills the tile: a boy flying a kite under the mountains, stitched
+        // by hand. Mina is Pashto for love, and this is the piece that
+        // carries it.
+        src: "/img/mina-kite-embroidery.jpg",
+        alt: "Hand-embroidered scene on black cloth: a boy flying a red kite in front of snow-capped mountains",
+        // Hold the top of the shot: the kite is the highest thing in it, and
+        // a crop taken from the middle cuts it off and leaves the mountains
+        // doing the talking.
+        focalPoint: "center top",
       },
     },
   ],
