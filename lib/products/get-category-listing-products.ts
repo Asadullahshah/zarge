@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db"
+import { sqlCacheable as sql } from "@/lib/db"
 import { isProductComingSoon } from "@/lib/products/product-tags"
 import type { ListingProduct, ListingProductSize } from "@/lib/products/product-listing-filters"
 

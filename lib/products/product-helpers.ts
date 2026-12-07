@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db"
+import { sqlCacheable as sql } from "@/lib/db"
 
 /**
  * Processes products to calculate correct stock and filter available sizes based on variants

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/lib/auth-helpers"
 import { sql } from "@/lib/db"
+import { revalidateCatalogue } from "@/lib/cache/storefront-cache"
 
 export const dynamic = 'force-dynamic'
 
@@ -124,6 +125,7 @@ export async function POST(request: NextRequest) {
       )
     `
 
+    revalidateCatalogue()
     return NextResponse.json({
       success: true,
       updatedCount,

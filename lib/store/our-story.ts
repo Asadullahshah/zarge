@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db"
+import { sqlCacheable as sql } from "@/lib/db"
 
 export const OUR_STORY_KEY = "our_story_content"
 

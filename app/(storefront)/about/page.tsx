@@ -6,6 +6,12 @@ import { getOurStory } from "@/lib/store/our-story"
 import { parseStoryParagraphs } from "@/lib/home/our-story-lede"
 
 /**
+ * Served from a stored copy. Written in the admin panel, which throws the copy
+ * away on save, so this timer is only a backstop.
+ */
+export const revalidate = 3600
+
+/**
  * The story page: the whole of Our Story, in one reading column.
  *
  * The home page shows only an opening and links here, so this is where the
@@ -18,7 +24,6 @@ import { parseStoryParagraphs } from "@/lib/home/our-story-lede"
  * itself and could not be edited from the admin panel.
  */
 
-export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   // The root layout appends "| Zargé" — see the title template in

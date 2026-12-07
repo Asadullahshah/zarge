@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db"
+import { sqlCacheable as sql } from "@/lib/db"
 import { notFound } from "next/navigation"
 import { Metadata } from "next"
 import Link from "next/link"
@@ -15,8 +15,12 @@ import { getCategoryListingProducts } from "@/lib/products/get-category-listing-
  * browser.
  */
 
-export const dynamic = "force-dynamic"
-export const revalidate = 0
+/**
+ * Served from a stored copy. The admin panel throws that copy away the moment
+ * a product, price or sale changes, so this timer is only a backstop for a
+ * change that somehow slips past it.
+ */
+export const revalidate = 300
 
 async function getCategory(slug: string) {
   const category = await sql`

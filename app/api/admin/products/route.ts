@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
 import { slugify } from "@/lib/utils"
+import { revalidateCatalogue } from "@/lib/cache/storefront-cache"
 
 export async function GET(request: NextRequest) {
   try {
@@ -359,6 +360,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    revalidateCatalogue()
     return NextResponse.json({ product }, { status: 201 })
   } catch (error: any) {
     console.error("Error creating product:", error)

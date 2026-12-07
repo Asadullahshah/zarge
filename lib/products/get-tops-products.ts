@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db"
+import { sqlCacheable as sql } from "@/lib/db"
 import { isProductComingSoon } from "@/lib/products/product-tags"
 import { NAVIGATION_CATEGORY_SLUGS, SHIRT_COLLECTION_SLUGS } from "@/lib/navigation/navigation-types"
 import {

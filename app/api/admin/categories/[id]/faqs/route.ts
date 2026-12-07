@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
+import { revalidateCatalogue } from "@/lib/cache/storefront-cache"
 
 export async function GET(
   request: NextRequest,
@@ -54,6 +55,7 @@ export async function POST(
       ORDER BY "order" ASC
     `
 
+    revalidateCatalogue()
     return NextResponse.json({ faqs: updated })
   } catch (error: any) {
     return NextResponse.json(

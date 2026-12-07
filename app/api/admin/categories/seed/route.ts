@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
+import { revalidateNavigation } from "@/lib/cache/storefront-cache"
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,6 +21,7 @@ export async function POST(request: NextRequest) {
       `
     }
 
+    revalidateNavigation()
     return NextResponse.json({ success: true, message: 'Categories seeded successfully' })
   } catch (error: any) {
     console.error('Error seeding categories:', error)

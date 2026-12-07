@@ -1,10 +1,14 @@
-import { sql } from "@/lib/db"
+import { sqlCacheable as sql } from "@/lib/db"
 import { ProductGrid } from "@/components/catalog/product-grid"
 import { Metadata } from "next"
 import Link from "next/link"
 // Force dynamic rendering to show latest products
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+/**
+ * Served from a stored copy. The admin panel throws that copy away the moment
+ * a product, price or sale changes, so this timer is only a backstop for a
+ * change that somehow slips past it.
+ */
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: "Sale - Premium Fashion & Home Essentials | Zarge",

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { requireAuth } from "@/lib/auth-helpers"
+import { revalidateCatalogue } from "@/lib/cache/storefront-cache"
 
 export const dynamic = 'force-dynamic'
 
@@ -30,6 +31,7 @@ export async function DELETE(
       DELETE FROM reviews WHERE id = ${reviewId}
     `
 
+    revalidateCatalogue()
     return NextResponse.json({ success: true })
   } catch (error: any) {
     console.error("Error deleting review:", error)
@@ -79,6 +81,7 @@ export async function PATCH(
       )
     }
 
+    revalidateCatalogue()
     return NextResponse.json({ review: result[0] })
   } catch (error: any) {
     console.error("Error updating review:", error)
