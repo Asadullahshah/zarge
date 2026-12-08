@@ -9,6 +9,7 @@ import {
   HOODIE_PREORDER_NOTE,
   HOODIE_SPECIFICATION,
   findHoodieBySlug,
+  preorderMessageForHoodie,
 } from "@/lib/hoodies/hoodie-drop"
 import { HOODIES_HREF } from "@/lib/hoodies/hoodie-filters"
 import { ALL_TOPS_HREF } from "@/lib/navigation/navigation-types"
@@ -172,7 +173,9 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
             </div>
 
             <div className="mt-8 max-w-sm">
-              <PreorderOnWhatsappButton />
+              <PreorderOnWhatsappButton
+                message={preorderMessageForHoodie(hoodie)}
+              />
             </div>
 
             <dl className="mt-12">
