@@ -15,10 +15,19 @@ import { EMPTY_NAVIGATION_TREE, type NavigationTree } from "@/lib/navigation/nav
 import { headerFloatsOverHero } from "@/lib/navigation/header-overlay-routes"
 
 /**
+ * Search is hidden for now.
+ *
+ * The icon, its modal and the state behind them are all still here and still
+ * wired up — only the rendering is gated — so bringing search back is a change
+ * to this one flag rather than rebuilding the feature.
+ */
+const SEARCH_ENABLED = false
+
+/**
  * The site header, in two rows.
  *
- * The top row is search on the left, the logo centred, and the cart on the
- * right. The nav links sit on their own row underneath, centred — which is what
+ * The top row is search on the left (while SEARCH_ENABLED), the logo centred,
+ * and the cart on the right. The nav links sit on their own row underneath, centred — which is what
  * gives the brand its space, since a logo squeezed between links reads like a
  * utility bar rather than a shopfront.
  *
@@ -174,15 +183,17 @@ export function SiteHeader({
 
               {/* Left: search, plus the hamburger on phones */}
               <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Search products"
-                  onClick={() => setSearchOpen(true)}
-                  className={`transition-colors duration-300 ${iconClass}`}
-                >
-                  <Search className="h-5 w-5" />
-                </Button>
+                {SEARCH_ENABLED && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Search products"
+                    onClick={() => setSearchOpen(true)}
+                    className={`transition-colors duration-300 ${iconClass}`}
+                  >
+                    <Search className="h-5 w-5" />
+                  </Button>
+                )}
 
                 <Button
                   variant="ghost"
@@ -252,7 +263,9 @@ export function SiteHeader({
         </header>
       </div>
 
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      {SEARCH_ENABLED && (
+        <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      )}
 
       {/* ── Mobile menu ── */}
       {mounted && mobileMenuOpen && createPortal(

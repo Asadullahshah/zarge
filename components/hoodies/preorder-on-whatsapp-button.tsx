@@ -1,4 +1,4 @@
-import { WHATSAPP_LINK_PROPS } from "@/lib/store/whatsapp"
+import { whatsappLinkProps } from "@/lib/store/whatsapp"
 
 /**
  * The button that stands where Add to Cart stands on a shirt's page.
@@ -8,12 +8,23 @@ import { WHATSAPP_LINK_PROPS } from "@/lib/store/whatsapp"
  * about to be taken out of the shop and into a messaging app should be able to
  * see that coming before they press it.
  *
+ * `message` is what the chat opens with, already typed into the customer's
+ * box — each hoodie's page passes its own, so the shop knows which piece is
+ * meant from the first message. The caller supplies it rather than the button
+ * reading it, because the button does not know which page it is standing on.
+ *
  * A server component: it is a link, not a control.
  */
-export function PreorderOnWhatsappButton({ className = "" }: { className?: string }) {
+export function PreorderOnWhatsappButton({
+  message,
+  className = "",
+}: {
+  message?: string
+  className?: string
+}) {
   return (
     <a
-      {...WHATSAPP_LINK_PROPS}
+      {...whatsappLinkProps(message)}
       className={`inline-flex w-full items-center justify-center gap-3 bg-[#1a1a1a] px-8 py-4 text-[11px] uppercase tracking-[0.25em] text-white transition-colors duration-300 hover:bg-[#B8960C] ${className}`}
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
