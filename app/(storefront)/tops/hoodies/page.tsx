@@ -5,6 +5,7 @@ import { HoodieStyleFilter } from "@/components/hoodies/hoodie-style-filter"
 import { PreorderOnWhatsappButton } from "@/components/hoodies/preorder-on-whatsapp-button"
 import {
   HOODIE_PREORDER_NOTE,
+  PREORDER_MESSAGE_FOR_DROP,
   countHoodiesByStyle,
   hoodiesOfStyle,
 } from "@/lib/hoodies/hoodie-drop"
@@ -67,7 +68,9 @@ export default function HoodiesPage({
             {HOODIE_PREORDER_NOTE}
           </p>
           <div className="mx-auto mt-8 max-w-xs">
-            <PreorderOnWhatsappButton />
+            {/* No one piece has been chosen on this page, so the message
+                speaks for the drop rather than naming a hoodie. */}
+            <PreorderOnWhatsappButton message={PREORDER_MESSAGE_FOR_DROP} />
           </div>
         </section>
       </div>

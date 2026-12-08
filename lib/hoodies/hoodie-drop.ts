@@ -125,6 +125,32 @@ export const HOODIE_DROP_INTRO =
 export const HOODIE_PREORDER_NOTE =
   "This piece is made to order. Message us on WhatsApp with your size and we will confirm the price, the timeline and how to pay."
 
+/**
+ * The message a pre-order button opens WhatsApp with, already typed into the
+ * customer's box.
+ *
+ * Written in the customer's voice, because that is whose box it lands in — a
+ * message reading like shop copy is the first thing a person deletes. It names
+ * the hoodie so the shop knows which of the four is meant before anyone has
+ * typed a word, and it stops short of the size: that is the one thing only the
+ * customer can supply, so the message hands the conversation over by asking
+ * for it rather than guessing.
+ *
+ * It is a courtesy and not a form. WhatsApp puts the text in an editable box,
+ * so a customer may rewrite or clear it before sending and nothing downstream
+ * may rely on it arriving as written.
+ */
+export function preorderMessageForHoodie(hoodie: Hoodie): string {
+  return `Hi Zargé — I'd like to pre-order the ${hoodie.name} hoodie. Could you let me know the price and the sizes you have?`
+}
+
+/**
+ * The same message for someone who pressed pre-order on the listing page,
+ * where no one hoodie has been chosen yet.
+ */
+export const PREORDER_MESSAGE_FOR_DROP =
+  "Hi Zargé — I'm interested in pre-ordering one of the winter hoodies. Could you let me know the price and the sizes you have?"
+
 export const HOODIES: Hoodie[] = [
   {
     slug: "kor",
