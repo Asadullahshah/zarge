@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   // The root layout appends "| Zargé" through its title template.
   title: "Hoodies",
   description:
-    "The Zargé winter hoodie drop — four oversized pieces in premium French cotton terry, two embroidered and two plain, made to order.",
+    "The Zargé winter hoodie drop — four oversized pieces in 460 GSM fleece, two embroidered and two plain, made to order.",
 }
 
 export default function HoodiesPage({

@@ -99,7 +99,7 @@ export type Hoodie = {
  * the same cloth, so a correction here cannot reach three pages and miss one.
  */
 export const HOODIE_SPECIFICATION = {
-  fabric: "Premium French cotton terry",
+  fabric: "460 GSM fleece",
   fit: "Oversized, dropped shoulder",
   care: "Machine wash cold, tumble dry low, iron on low heat, do not bleach",
   countryOfOrigin: "Pakistan",
@@ -112,7 +112,7 @@ export const HOODIE_DROP_HEADING = "New in — Embroidered hoodies"
 
 /** The sentence under that heading on the listing page. */
 export const HOODIE_DROP_INTRO =
-  "Four oversized hoodies in premium French cotton terry. Two carry an embroidered scene, two carry the Zargé script in their own thread. Every piece is made to order."
+  "Four oversized hoodies in 460 GSM fleece. Two carry an embroidered scene, two carry the Zargé script in their own thread. Every piece is made to order."
 
 /**
  * What the pre-order amounts to, said once and shown wherever a customer is
