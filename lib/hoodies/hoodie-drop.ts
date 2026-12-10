@@ -93,6 +93,41 @@ export type Hoodie = {
 }
 
 /**
+ * The size chart artwork, as the brand drew it.
+ *
+ * The measurements are in the picture rather than in this file because the
+ * chart is a designed piece — the brushstrokes, the "Find your fit" lockup,
+ * the brand's own setting of the numbers — and redrawing it in HTML would
+ * keep the figures and throw the design away. Replacing it is dropping a new
+ * file at this path.
+ */
+export const HOODIE_SIZE_CHART_IMAGE = "/img/hoodies/size-chart.webp"
+
+/**
+ * What the chart says, for anyone who cannot see it.
+ *
+ * Every number in the artwork is repeated here on purpose. An `alt` reading
+ * "size chart" tells a customer using a screen reader that a chart exists and
+ * then withholds it, and the measurements are the one thing on this page that
+ * cannot be guessed from the rest of it.
+ */
+export const HOODIE_SIZE_CHART_IMAGE_ALT =
+  "Zargé size chart. All measurements in inches. Small: length 25.5 to 26, chest 24.5 to 25. " +
+  "Medium: length 27.5 to 28, chest 26.5 to 27. Large: length 28.5 to 29, chest 27.5 to 28. " +
+  "Due to fabric variance and composition, a plus or minus 0.5 inch tolerance is expected, " +
+  "as per industry standards."
+
+/**
+ * Every size the drop is cut in, smallest first.
+ *
+ * Three, and no extra large. The chart above is a picture, so this is the one
+ * place code can read the sizes from — the letters shown anywhere on the site
+ * come off this list, which is what stops an XL reappearing on a page after
+ * the chart stopped offering one.
+ */
+export const HOODIE_SIZES = ["S", "M", "L"] as const
+
+/**
  * The fabric and fit, which are the same across the drop.
  *
  * One object rather than four copies: every hoodie in this drop is cut from
@@ -104,7 +139,7 @@ export const HOODIE_SPECIFICATION = {
   care: "Machine wash cold, tumble dry low, iron on low heat, do not bleach",
   countryOfOrigin: "Pakistan",
   /** Every size the drop is made in, smallest first. */
-  sizes: ["S", "M", "L", "XL"],
+  sizes: HOODIE_SIZES,
 } as const
 
 /** The heading the drop is introduced by, wherever it is introduced. */
