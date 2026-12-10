@@ -60,8 +60,15 @@ const config = {
       },
       fontFamily: {
         serif: ['Playfair Display', 'serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        // The brand typeface from the Zargé font sheet, loaded in app/layout.tsx.
+        // The shop reads in one text face, the brand's own, loaded in
+        // app/layout.tsx. `sans` is what body text and every `font-sans`
+        // class resolve to, so pointing it at Poppins is what carries the home
+        // page's typography across the rest of the site in one move rather
+        // than in a hundred class names.
+        sans: ['var(--font-poppins)', 'system-ui', 'sans-serif'],
+        // The same face under its own name. Pages written before `sans` meant
+        // Poppins ask for it this way, and both now resolve to one font, so
+        // nothing has to be rewritten for them to agree.
         poppins: ['var(--font-poppins)', 'system-ui', 'sans-serif'],
       },
     },

@@ -540,7 +540,7 @@ function CheckoutForm() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-serif font-bold mb-8 text-black">Checkout</h1>
+      <h1 className="text-4xl font-sans font-bold mb-8 text-black">Checkout</h1>
 
       {error && (
         <div className="bg-destructive/10 text-destructive p-4 rounded-md mb-6 border border-destructive/20">
@@ -580,7 +580,7 @@ function CheckoutForm() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Shipping Information */}
           <div className="lg:col-span-2 space-y-6">
-            <h2 className="text-2xl font-serif font-bold text-black">Shipping Information</h2>
+            <h2 className="text-2xl font-sans font-bold text-black">Shipping Information</h2>
 
             <div className="bg-grey-50 border border-grey-50 p-6 rounded-lg space-y-4">
               <p className="text-sm text-gray-500">
@@ -736,7 +736,7 @@ function CheckoutForm() {
           {/* Order Summary */}
           <div>
             <div className="bg-grey-50 rounded-lg p-6 border border-grey-50 sticky top-24">
-              <h2 className="text-2xl font-serif font-bold mb-6">Order Summary</h2>
+              <h2 className="text-2xl font-sans font-bold mb-6">Order Summary</h2>
               
               {cartLoading ? (
                 <p className="text-gray-500 mb-6">Loading cart...</p>

@@ -53,7 +53,7 @@ export function ColorImageProvider({
 
       {/* Product Info */}
       <div>
-        <h1 className="text-4xl font-serif font-bold mb-3">{productName}</h1>
+        <h1 className="text-4xl font-sans font-bold mb-3">{productName}</h1>
         
         {/* Star Rating Display */}
         {averageRating > 0 && (

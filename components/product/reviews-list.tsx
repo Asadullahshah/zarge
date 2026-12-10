@@ -33,7 +33,7 @@ export function ReviewsList({ reviews, averageRating, totalReviews }: ReviewsLis
       {/* Reviews Summary */}
       <div className="flex items-start justify-between gap-8 pb-6 border-b border-gray-200">
         <div>
-          <h3 className="text-2xl font-serif font-bold mb-2">
+          <h3 className="text-2xl font-sans font-bold mb-2">
             Customer Reviews
           </h3>
           <StarRatingDisplay 

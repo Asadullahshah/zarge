@@ -9,7 +9,7 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl font-serif font-bold mb-8">Privacy Policy</h1>
+        <h1 className="text-4xl font-sans font-bold mb-8">Privacy Policy</h1>
         
         <div className="prose prose-invert max-w-none space-y-6 text-[#BDBDBD]">
           <p className="text-sm text-[#808080]">
@@ -17,7 +17,7 @@ export default function PrivacyPolicyPage() {
           </p>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">1. Introduction</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">1. Introduction</h2>
             <p>
               Zarge (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is committed to protecting your privacy. This Privacy Policy explains 
               how we collect, use, disclose, and safeguard your information when you visit our website.
@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">2. Information We Collect</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">2. Information We Collect</h2>
             <p>We collect information that you provide directly to us, including:</p>
             <ul className="list-disc list-inside space-y-2">
               <li><strong>Personal Information:</strong> Name, email address, phone number, shipping and billing addresses</li>
@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">3. How We Use Your Information</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">3. How We Use Your Information</h2>
             <p>We use the information we collect to:</p>
             <ul className="list-disc list-inside space-y-2">
               <li>Process and fulfill your orders</li>
@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">4. Information Sharing</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">4. Information Sharing</h2>
             <p>
               We do not sell your personal information. We may share your information with:
             </p>
@@ -61,7 +61,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">5. Payment Processing</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">5. Payment Processing</h2>
             <p>
               For card payments, we use Stripe, a secure payment processor. Your payment information is encrypted and processed securely. 
               We do not store your full card details on our servers.
@@ -69,7 +69,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">6. Data Security</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">6. Data Security</h2>
             <p>
               We implement appropriate technical and organizational measures to protect your personal information against unauthorized access, 
               alteration, disclosure, or destruction. However, no method of transmission over the internet is 100% secure.
@@ -77,7 +77,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">7. Cookies</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">7. Cookies</h2>
             <p>
               We use cookies to enhance your browsing experience, analyze site traffic, and personalize content. You can control cookies 
               through your browser settings.
@@ -85,7 +85,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">8. Your Rights</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">8. Your Rights</h2>
             <p>You have the right to:</p>
             <ul className="list-disc list-inside space-y-2">
               <li>Access your personal information</li>
@@ -96,14 +96,14 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">9. Children&apos;s Privacy</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">9. Children&apos;s Privacy</h2>
             <p>
               Our website is not intended for children under 18. We do not knowingly collect personal information from children.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">10. Changes to This Policy</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">10. Changes to This Policy</h2>
             <p>
               We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new policy on this page 
               and updating the &quot;Last updated&quot; date.
@@ -111,7 +111,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-serif font-bold text-[#F7F7F7] mt-8 mb-4">11. Contact Us</h2>
+            <h2 className="text-2xl font-sans font-bold text-[#F7F7F7] mt-8 mb-4">11. Contact Us</h2>
             <p>
               If you have questions about this Privacy Policy, please contact us through our <a href="/contact" className="text-primary hover:underline">contact page</a>.
             </p>

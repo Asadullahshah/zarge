@@ -60,7 +60,7 @@ export function ReviewsSection({ productSlug }: ReviewsSectionProps) {
   return (
     <div className="space-y-12">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-serif font-bold">Reviews</h2>
+        <h2 className="text-3xl font-sans font-bold">Reviews</h2>
         {!showForm && (
           <button
             onClick={() => setShowForm(true)}
@@ -74,7 +74,7 @@ export function ReviewsSection({ productSlug }: ReviewsSectionProps) {
       {showForm && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-8">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-serif font-bold">Write a Review</h3>
+            <h3 className="text-2xl font-sans font-bold">Write a Review</h3>
             <button
               onClick={() => setShowForm(false)}
               className="text-gray-500 hover:text-primary transition-colors"

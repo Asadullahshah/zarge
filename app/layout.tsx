@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Inter, Playfair_Display, Montserrat, Poppins } from "next/font/google"
+import { Playfair_Display, Montserrat, Poppins } from "next/font/google"
 // @ts-ignore
 import "./globals.css"
 import"./globals.css"
@@ -10,23 +10,26 @@ import { NetworkStatus } from "@/components/system/network-status"
 import { OrganizationSchema } from "@/components/seo/organization-schema"
 import NextTopLoader from "nextjs-toploader"
 
-const inter = Inter({ 
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-})
-
 const playfair = Playfair_Display({ 
   subsets: ["latin"],
   variable: "--font-playfair",
   display: "swap",
 })
 
-// The brand's own typeface, from the Zargé font sheet. The home page's brand
-// line is set in it; everything else still reads in Inter and Playfair.
+// The brand's own typeface, from the Zargé font sheet, and now the text face
+// of the whole shop: Tailwind's `sans` resolves to it, so the body, every
+// `font-sans` class and every unstyled run of text are set in it.
+//
+// It used to dress the home page's newest sections alone while the rest of the
+// shop read in Inter. That is what made a shirt's page look like a different
+// shop from the page that sent you to it.
+//
+// The weights are the ones the pages actually ask for — 200 for the extralight
+// heading in Our Story, 700 for the bold product names — because a weight that
+// is not loaded is one the browser smears on by hand.
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["200", "300", "400", "500", "600", "700"],
   variable: "--font-poppins",
   display: "swap",
 })
@@ -138,8 +141,8 @@ export default function RootLayout({
   // wraps all of them. Who gets the site chrome is decided by which route
   // group a page lives in, not by inspecting the URL.
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${montserrat.variable} ${poppins.variable}`}>
-      <body className={`${inter.className} bg-white`}>
+    <html lang="en" className={`${playfair.variable} ${montserrat.variable} ${poppins.variable}`}>
+      <body className={`${poppins.className} bg-white`}>
 
         <NextTopLoader
           color="#B8960C"

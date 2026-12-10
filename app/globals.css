@@ -1,4 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Inter is gone from this sheet along with the rest of the site: the text
+   face is Poppins now, and next/font loads it in app/layout.tsx. Playfair and
+   Montserrat still come from here, since `font-serif` and the `.font-brand`
+   classes below name them by family rather than by a next/font variable. */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap');
 
 
 @tailwind base;
@@ -301,15 +305,15 @@
 }
 
 .blog-content h1 {
-  @apply text-4xl md:text-5xl font-serif font-bold mt-12 mb-6 text-black;
+  @apply text-4xl md:text-5xl font-sans font-bold mt-12 mb-6 text-black;
 }
 
 .blog-content h2 {
-  @apply text-3xl md:text-4xl font-serif font-bold mt-10 mb-5 text-black border-b border-gray-200 pb-3;
+  @apply text-3xl md:text-4xl font-sans font-bold mt-10 mb-5 text-black border-b border-gray-200 pb-3;
 }
 
 .blog-content h3 {
-  @apply text-2xl md:text-3xl font-serif font-semibold mt-8 mb-4 text-black;
+  @apply text-2xl md:text-3xl font-sans font-semibold mt-8 mb-4 text-black;
 }
 
 .blog-content h4 {

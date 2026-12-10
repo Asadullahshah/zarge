@@ -483,7 +483,7 @@ export default async function SalePage({
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-4xl font-serif font-bold mb-2">Sale</h1>
+          <h1 className="text-4xl font-sans font-bold mb-2">Sale</h1>
           <p className="text-lg text-[#BDBDBD]">
             Exclusive discounts on premium fashion and home essentials
           </p>

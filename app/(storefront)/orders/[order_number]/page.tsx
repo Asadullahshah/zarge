@@ -94,7 +94,7 @@ export default async function OrderDetailPage({
           </Button>
         </Link>
         <div>
-          <h1 className="text-3xl font-serif font-bold">Order Details</h1>
+          <h1 className="text-3xl font-sans font-bold">Order Details</h1>
           <p className="text-gray-500 mt-1">Order #{order.order_number}</p>
         </div>
       </div>
