@@ -485,7 +485,7 @@ export default async function ProductPage({
         {/* Design Story */}
         {product.design_story && (
           <div className="mb-12">
-            <h2 className="text-2xl font-serif font-bold mb-4">Design Story</h2>
+            <h2 className="text-2xl font-sans font-bold mb-4">Design Story</h2>
             <div
               className="prose prose-neutral max-w-none text-gray-600"
               dangerouslySetInnerHTML={{ __html: product.design_story }}
@@ -496,7 +496,7 @@ export default async function ProductPage({
         {/* Full Description */}
         {product.description && (
           <div className="mb-12">
-            <h2 className="text-2xl font-serif font-bold mb-4">Product Description</h2>
+            <h2 className="text-2xl font-sans font-bold mb-4">Product Description</h2>
             <div
               className="prose prose-neutral max-w-none text-gray-600"
               dangerouslySetInnerHTML={{ __html: product.description }}
@@ -507,7 +507,7 @@ export default async function ProductPage({
         {/* Size Chart Image - Display after description */}
         {/* {sizeChartImage && (
           <div id="size-chart" className="mb-12 scroll-mt-20">
-            <h2 className="text-2xl font-serif font-bold mb-4">Size Chart</h2>
+            <h2 className="text-2xl font-sans font-bold mb-4">Size Chart</h2>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
               <div className="relative w-full max-w-4xl mx-auto">
                 <img
@@ -537,7 +537,7 @@ export default async function ProductPage({
 
         {/* Similar Products */}
         <div className="mt-16 pt-12 border-t border-gray-200">
-          <h2 className="text-3xl font-serif font-bold mb-8">Similar Products</h2>
+          <h2 className="text-3xl font-sans font-bold mb-8">Similar Products</h2>
           {similarProducts.length > 0 ? (
             <RelatedProductsRow
               products={similarProducts

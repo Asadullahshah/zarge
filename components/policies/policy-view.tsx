@@ -7,7 +7,7 @@ export function PolicyView({ title, content }: { title: string; content: string 
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-serif font-bold text-[#1a1a1a] mb-8">{title}</h1>
+        <h1 className="text-4xl font-sans font-bold text-[#1a1a1a] mb-8">{title}</h1>
         <div className="space-y-8">
           {blocks.map((block, i) => {
             const lines = block.split("\n").map((l) => l.trim()).filter(Boolean)
@@ -16,7 +16,7 @@ export function PolicyView({ title, content }: { title: string; content: string 
             const paras = rest.filter((l) => !l.startsWith("- "))
             return (
               <section key={i} className="space-y-3">
-                <h2 className="text-xl md:text-2xl font-serif font-semibold text-[#1a1a1a]">
+                <h2 className="text-xl md:text-2xl font-sans font-semibold text-[#1a1a1a]">
                   {head}
                 </h2>
                 {paras.map((p, j) => (

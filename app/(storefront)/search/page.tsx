@@ -79,7 +79,7 @@ export default async function SearchPage({
     return (
       <div className="container mx-auto px-4 py-16">
         <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-3xl font-serif font-bold mb-4">Search Products</h1>
+          <h1 className="text-3xl font-sans font-bold mb-4">Search Products</h1>
           <p className="text-[#BDBDBD]">Enter a search term to find products</p>
         </div>
       </div>
@@ -92,7 +92,7 @@ export default async function SearchPage({
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-serif font-bold mb-2">
+          <h1 className="text-3xl font-sans font-bold mb-2">
             Search Results for &quot;{query}&quot;
           </h1>
           {pagination.total > 0 ? (
@@ -115,7 +115,7 @@ export default async function SearchPage({
     return (
       <div className="container mx-auto px-4 py-16">
         <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-3xl font-serif font-bold mb-4 text-destructive">
+          <h1 className="text-3xl font-sans font-bold mb-4 text-destructive">
             Search Error
           </h1>
           <p className="text-[#BDBDBD] mb-4">

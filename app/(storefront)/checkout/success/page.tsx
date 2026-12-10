@@ -91,7 +91,7 @@ export default async function CheckoutSuccessPage({
       <div className="container mx-auto px-4 py-16">
         <div className="max-w-2xl mx-auto text-center">
           <CheckCircle className="w-16 h-16 mx-auto mb-6 text-primary animate-pulse" />
-          <h1 className="text-4xl font-serif font-bold mb-4">Processing Your Order</h1>
+          <h1 className="text-4xl font-sans font-bold mb-4">Processing Your Order</h1>
           <p className="text-lg text-gray-600 mb-2">
             Thank you for your purchase!
           </p>
@@ -118,7 +118,7 @@ export default async function CheckoutSuccessPage({
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-2xl mx-auto text-center">
         <CheckCircle className="w-16 h-16 mx-auto mb-6 text-primary" />
-        <h1 className="text-4xl font-serif font-bold mb-4">Order Confirmed!</h1>
+        <h1 className="text-4xl font-sans font-bold mb-4">Order Confirmed!</h1>
         <p className="text-lg text-gray-600 mb-2">
           Thank you for your purchase.
         </p>

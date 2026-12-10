@@ -128,7 +128,7 @@ export function MiniCart() {
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <h2 className="text-xl font-serif font-bold text-black">Your Cart</h2>
+          <h2 className="text-xl font-sans font-bold text-black">Your Cart</h2>
           <button
             type="button"
             onClick={closeCart}

@@ -132,7 +132,7 @@ export default async function CategoryPage({
       <div className="relative z-10 min-h-screen bg-white">
         <div className="mx-auto w-full max-w-[1600px] px-4 py-10 md:px-8">
           <header className="mb-8 max-w-3xl">
-            <h1 className="font-serif text-3xl font-bold md:text-4xl">
+            <h1 className="font-sans text-3xl font-bold md:text-4xl">
               {selectedSubcategory ? selectedSubcategory.name : category.name}
             </h1>
             {category.description && (
@@ -185,7 +185,7 @@ export default async function CategoryPage({
               and to read second. */}
           {faqs.length > 0 && (
             <section className="mt-20 border-t border-gray-200 pt-12">
-              <h2 className="mb-8 font-serif text-2xl font-bold">
+              <h2 className="mb-8 font-sans text-2xl font-bold">
                 Frequently asked questions
               </h2>
               <div className="max-w-3xl space-y-6">

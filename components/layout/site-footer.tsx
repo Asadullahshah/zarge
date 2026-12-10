@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { WHATSAPP_LINK_PROPS } from "@/lib/store/whatsapp"
+import { ZARGE_INSTAGRAM_URL } from "@/lib/store/contact-details"
 
 export function SiteFooter() {
   return (
@@ -52,7 +53,7 @@ export function SiteFooter() {
                 <span>&#8599;</span>
                 </Link>
                 <a
-                href="https://www.instagram.com/zargeofficial/"
+                href={ZARGE_INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between py-4 text-white text-sm hover:opacity-60 transition-opacity"

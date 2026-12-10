@@ -339,7 +339,7 @@ export default async function ProductsPage({
     <div className="container mx-auto px-4 py-8">
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold mb-2">
+          <h1 className="text-3xl md:text-4xl font-sans font-bold mb-2">
             {isFeatured ? "Featured Products" : "All Products"}
           </h1>
           <p className="text-base md:text-lg text-[#BDBDBD]">

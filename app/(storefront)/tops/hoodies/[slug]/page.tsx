@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { ImageGallery } from "@/components/product/image-gallery"
 import { HoodieCard } from "@/components/hoodies/hoodie-card"
 import { PreorderOnWhatsappButton } from "@/components/hoodies/preorder-on-whatsapp-button"
+import { HoodieSizeChart } from "@/components/hoodies/hoodie-size-chart"
 import {
   HOODIES,
   HOODIE_PREORDER_NOTE,
@@ -123,7 +124,7 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
           />
 
           <div>
-            <h1 className="font-serif text-3xl font-bold text-[#1a1a1a] md:text-4xl">
+            <h1 className="font-sans text-3xl font-bold text-[#1a1a1a] md:text-4xl">
               {hoodie.name}
               {/* The name in its own script, at normal letterspacing. `dir`
                   so a right-to-left name and its brackets sit the way its
@@ -154,7 +155,7 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
             </p>
 
             {/* Sizes stated, not offered. There is no variant to add to a
-                cart, so a row of buttons here would be four things to press
+                cart, so a row of buttons here would be three things to press
                 that do nothing. */}
             <div className="mt-8">
               <p className="text-[10px] uppercase tracking-[0.2em] text-gray-500">
@@ -170,6 +171,15 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
                   </span>
                 ))}
               </div>
+            </div>
+
+            {/* The measurements, right under the letters they belong to.
+                Nobody buys a hoodie this oversized off the letter alone, and
+                a pre-order is agreed over WhatsApp — so the size has to be
+                settled here, before the customer starts typing, rather than
+                in a chart further down the page or in a reply from the shop. */}
+            <div className="mt-10 border-t border-black/10 pt-8">
+              <HoodieSizeChart />
             </div>
 
             <div className="mt-8 max-w-sm">
@@ -194,7 +204,7 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
             pieces — what each part of the scene stands for. The plain hoodies
             carry no scene, so they show the first half alone. */}
         <section className="mt-20 max-w-3xl border-t border-black/10 pt-12 md:mt-28">
-          <h2 className="font-serif text-2xl font-bold text-[#1a1a1a]">
+          <h2 className="font-sans text-2xl font-bold text-[#1a1a1a]">
             The name
           </h2>
           <p className="font-poppins mt-4 text-[13px] font-light leading-relaxed text-gray-600 md:text-sm">
@@ -230,7 +240,7 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
             other one rather than guessing at a selection. */}
         <section className="mt-20 border-t border-black/10 pt-12 md:mt-28">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <h2 className="font-serif text-2xl font-bold text-[#1a1a1a]">
+            <h2 className="font-sans text-2xl font-bold text-[#1a1a1a]">
               The rest of the drop
             </h2>
             <Link
