@@ -1,3 +1,8 @@
+import {
+  ZARGE_CUSTOMER_SERVICE_EMAIL,
+  ZARGE_INSTAGRAM_URL,
+} from "@/lib/store/contact-details"
+
 export function OrganizationSchema() {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.zargeofficial.com'
   
@@ -8,14 +13,12 @@ export function OrganizationSchema() {
     "url": baseUrl,
     "logo": `${baseUrl}/favicon/android-chrome-192x192.png`,
     "description": "Premium luxury fashion and home essentials. Discover elegant formal wear, semi-formal apparel, and curated home textiles.",
-    "email": "customerservice@zargeofficial.com",
-    "sameAs": [
-      "https://instagram.com/zargeofficial"
-    ],
+    "email": ZARGE_CUSTOMER_SERVICE_EMAIL,
+    "sameAs": [ZARGE_INSTAGRAM_URL],
     "contactPoint": {
       "@type": "ContactPoint",
       "contactType": "Customer Service",
-      "email": "customerservice@zargeofficial.com",
+      "email": ZARGE_CUSTOMER_SERVICE_EMAIL,
       "url": `${baseUrl}/contact`
     },
     "areaServed": {
