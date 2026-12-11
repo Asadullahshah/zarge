@@ -204,7 +204,7 @@ export const HOODIES: Hoodie[] = [
     ],
     tagline: "A kilim panel down the hood, and the script in gold",
     nameStory:
-      "Kor is Pashto for home. The pattern running down the hood is a kilim — the flat-woven rug that covers the floor of a house — so what the piece carries is a floor pattern from the home, taken out of it and worn.",
+      "A Kor (home) is more than four walls. It's cold winter nights spent around familiar carpets, the comfort of a mother's call, the laughter that filled every corner, and the little moments we never knew we'd miss. Inspired by traditional Afghan carpet patterns, this piece is a tribute to the homes we grew up in, the memories woven into us, and a warmth no distance can take away.",
     motifs: [
       {
         label: "The kilim panel",
@@ -233,7 +233,7 @@ export const HOODIES: Hoodie[] = [
     ],
     tagline: "The Kite Runner, stitched across the chest",
     nameStory:
-      "Khushaal is Pashto for happy, and the scene across the chest is why: a boy, a kite and the mountains behind him. Freedom, childhood, and the bond that never fades.",
+      "Once, happiness was a kite dancing in the sky, a rooftop full of laughter, and a day that never seemed long enough. Somewhere along the way, we grew up, traded kites for ambitions, and forgot the little things that made us feel alive. Khushaal (joyful) is a reminder that no matter how far we go, a part of us will always belong to those carefree days.",
     motifs: [
       { label: "The kite", meaning: "Hope and freedom" },
       { label: "Birds", meaning: "Dreams, and what lies beyond" },
@@ -286,6 +286,49 @@ export const HOODIES: Hoodie[] = [
 export function findHoodieBySlug(slug: string): Hoodie | undefined {
   return HOODIES.find((hoodie) => hoodie.slug === slug)
 }
+
+/**
+ * One hoodie collection — a style (embroidered or plain) given a name, a native
+ * spelling and a story of its own.
+ *
+ * The drop divides into two collections: Meena, the embroidered pieces, and
+ * Khayst, the plain ones. Each is shown as its own titled section on the
+ * hoodies listing page — its story above its pieces — and the All / Embroidered
+ * / Plain filter narrows the page to one collection at a time. The pieces are
+ * read from `HOODIES` by `style`, so a hoodie only ever lists its style once
+ * and never appears in both collections.
+ */
+export type HoodieCollection = {
+  /** A stable key, and the `?style=` the home tile links to. */
+  slug: string
+  /** The name in sentence case; headings letterspace it themselves. */
+  name: string
+  /** The same name in its own script, set at normal spacing. */
+  nativeName: string
+  /** Which pieces belong to it. */
+  style: HoodieStyle
+  /** The collection's story, shown in its section. Blank line = new paragraph. */
+  story: string
+}
+
+export const HOODIE_COLLECTIONS: HoodieCollection[] = [
+  {
+    slug: "meena",
+    name: "Meena",
+    nativeName: "مینه",
+    style: HOODIE_STYLES.EMBROIDERED,
+    story:
+      "Some things never really leave us. The warmth of home, the innocence of childhood, the people who shaped us, and the memories we carry long after those moments have passed. Meena (love) is a celebration of everything our hearts hold on to, even as life takes us further away. Because in the end, we are all made of the things we have loved.",
+  },
+  {
+    slug: "khayst",
+    name: "Khayst",
+    nativeName: "ښایست",
+    style: HOODIE_STYLES.PLAIN,
+    story:
+      "In a world that never stops asking us to be more, perhaps there's beauty in simply being. In quiet moments, effortless comfort, and the things that don't ask for attention to be remembered. Khayst (beauty) is a reminder that not all beauty needs to be seen to be felt, and not everything meaningful needs to be loud.",
+  },
+]
 
 /** The drop, narrowed to one style. `ALL` returns every piece. */
 export function hoodiesOfStyle(style: HoodieStyle | "all"): Hoodie[] {

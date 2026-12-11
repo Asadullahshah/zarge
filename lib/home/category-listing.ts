@@ -10,7 +10,7 @@
  * Client-safe: plain data, no database code.
  */
 
-import { HOODIES_HREF } from "@/lib/hoodies/hoodie-filters"
+import { HOODIE_FILTERS, hoodiesHref } from "@/lib/hoodies/hoodie-filters"
 
 /** One of the photographed doors in the listing. */
 export type CategoryTile = {
@@ -88,11 +88,12 @@ export const CATEGORY_LISTING: CategoryListing = {
     {
       label: "Khayst",
       nativeLabel: "ښایست",
-      // Both hoodie tiles lead to the drop's own page. They used to point at
-      // the `hoodies` category, which reads the catalogue — and the drop is
-      // sold on pre-order and is not in it, so the tile landed on an empty
-      // collection saying no products were found.
-      href: HOODIES_HREF,
+      // Each hoodie tile leads to the hoodies page filtered to that
+      // collection, where the collection's story is told above its pieces.
+      // They used to point at the `hoodies` category, which reads the
+      // catalogue — and the drop is sold on pre-order and is not in it, so the
+      // tile landed on an empty collection saying no products were found.
+      href: hoodiesHref(HOODIE_FILTERS.PLAIN),
       photo: {
         // The plain hoodies, which carry no scene on the back — only the
         // Zargé name stitched small on the chest. Khayst is Pashto for
@@ -115,13 +116,13 @@ export const CATEGORY_LISTING: CategoryListing = {
       },
     },
     {
-      label: "Mina",
+      label: "Meena",
       nativeLabel: "مینه",
-      href: HOODIES_HREF,
+      href: hoodiesHref(HOODIE_FILTERS.EMBROIDERED),
       photo: {
         // The kite-runner hoodie, shot close enough that only the embroidery
         // fills the tile: a boy flying a kite under the mountains, stitched
-        // by hand. Mina is Pashto for love, and this is the piece that
+        // by hand. Meena is Pashto for love, and this is the piece that
         // carries it.
         src: "/img/mina-kite-embroidery.jpg",
         alt: "Hand-embroidered scene on black cloth: a boy flying a red kite in front of snow-capped mountains",
