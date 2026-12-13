@@ -71,6 +71,17 @@ const config = {
         // nothing has to be rewritten for them to agree.
         poppins: ['var(--font-poppins)', 'system-ui', 'sans-serif'],
       },
+      // The page loader's bar — see components/ui/page-loader.tsx.
+      keyframes: {
+        "line-loader": {
+          "0%": { transform: "translateX(-100%)" },
+          "65%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(100%)" },
+        },
+      },
+      animation: {
+        "line-loader": "line-loader 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite",
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

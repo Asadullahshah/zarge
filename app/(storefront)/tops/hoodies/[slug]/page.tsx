@@ -4,13 +4,13 @@ import { notFound } from "next/navigation"
 import { ImageGallery } from "@/components/product/image-gallery"
 import { HoodieCard } from "@/components/hoodies/hoodie-card"
 import { PreorderOnWhatsappButton } from "@/components/hoodies/preorder-on-whatsapp-button"
+import { HoodiePrice } from "@/components/hoodies/hoodie-price"
 import { HoodieSizeChart } from "@/components/hoodies/hoodie-size-chart"
 import {
   HOODIES,
   HOODIE_PREORDER_NOTE,
   HOODIE_SPECIFICATION,
   findHoodieBySlug,
-  galleryPhotosOf,
   preorderMessageForHoodie,
 } from "@/lib/hoodies/hoodie-drop"
 import { HOODIES_HREF } from "@/lib/hoodies/hoodie-filters"
@@ -24,15 +24,20 @@ import { ALL_TOPS_HREF } from "@/lib/navigation/navigation-types"
  * collection — so that moving between a shirt and a hoodie does not feel like
  * moving between two shops.
  *
- * Where it differs is the one place it has to. A shirt has a price, a size to
- * pick and an Add to Cart button. This drop has none of those yet: it is made
- * to order and sold by conversation. So the sizes are stated rather than
- * offered, and the button opens WhatsApp instead of filling a cart.
+ * Where it differs is the one place it has to. A shirt has a size to pick and
+ * an Add to Cart button. This drop has neither yet: it is made to order and
+ * sold by conversation. So the sizes are stated rather than offered, and the
+ * button opens WhatsApp instead of filling a cart.
  *
- * Entirely static. Every piece is known at build time, so
- * `generateStaticParams` has Next build all four pages once rather than
- * rendering them per request.
+ * Every piece is known at build time, so `generateStaticParams` has Next build
+ * all four pages ahead rather than rendering them per request.
  */
+
+/**
+ * Rebuilt at most every five minutes, because the price depends on the date: a
+ * page built once would go on offering the pre-order price after it has ended.
+ */
+export const revalidate = 300
 
 export function generateStaticParams() {
   return HOODIES.map((hoodie) => ({ slug: hoodie.slug }))
@@ -65,8 +70,8 @@ export function generateMetadata({
     openGraph: {
       title: `${hoodie.name} | Zargé`,
       description: hoodie.tagline,
-      // The worn shot: this is the picture that shows up when the page is
-      // pasted into a chat, so it should be the one a person recognises.
+      // The same photograph as the card and the top of this page: this is the
+      // picture that shows up when the page is pasted into a chat.
       images: [{ url: hoodie.photos[0].src, alt: hoodie.photos[0].alt }],
     },
   }
@@ -115,7 +120,7 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
               portrait rather than square because these were shot on a model,
               and a square crop of a person takes the head off. */}
           <ImageGallery
-            images={galleryPhotosOf(hoodie).map((photo, index) => ({
+            images={hoodie.photos.map((photo, index) => ({
               id: `${hoodie.slug}-${index}`,
               url: photo.src,
               alt: photo.alt,
@@ -145,9 +150,7 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
               {hoodie.tagline}
             </p>
 
-            {/* Where a price would be. Saying "pre-order" in the price's own
-                place is clearer than leaving a gap and hoping the button
-                further down explains it. */}
+            {/* How this one is bought, said before the sizes and the price. */}
             <p className="font-poppins mt-8 text-[11px] uppercase tracking-[0.25em] text-[#B8960C]">
               Pre-order
             </p>
@@ -174,13 +177,8 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
               </div>
             </div>
 
-            {/* The measurements, right under the letters they belong to.
-                Nobody buys a hoodie this oversized off the letter alone, and
-                a pre-order is agreed over WhatsApp — so the size has to be
-                settled here, before the customer starts typing, rather than
-                in a chart further down the page or in a reply from the shop. */}
-            <div className="mt-10 border-t border-black/10 pt-8">
-              <HoodieSizeChart />
+            <div className="mt-8">
+              <HoodiePrice style={hoodie.style} />
             </div>
 
             <div className="mt-8 max-w-sm">
@@ -198,6 +196,14 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
                 value={HOODIE_SPECIFICATION.countryOfOrigin}
               />
             </dl>
+
+            {/* The measurements, for anyone settling between two sizes before
+                they message the shop. Below the button and the details, so
+                those are read straight after the sizes instead of under a
+                tall picture. */}
+            <div className="mt-12 border-t border-black/10 pt-8">
+              <HoodieSizeChart />
+            </div>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { HOODIES, HOODIE_DROP_HEADING } from "@/lib/hoodies/hoodie-drop"
+import { HOODIES, HOODIE_DROP_HEADING, homeRowPhotoOf } from "@/lib/hoodies/hoodie-drop"
 import { HOODIES_HREF, hoodieHref } from "@/lib/hoodies/hoodie-filters"
 
 /**
@@ -104,12 +104,11 @@ export function FeaturedTopsSection() {
                     square because catalogue photography is. */}
                 <div className="aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
                   <Image
-                    // The second in `photos`, the one the embroidery reads
-                    // best in — see lib/hoodies/hoodie-drop.ts. The full worn
-                    // photograph stays first for the listing cards; this row
-                    // is where the embroidery has to be readable at a glance.
-                    src={hoodie.photos[1].src}
-                    alt={hoodie.photos[1].alt}
+                    // Usually the first photograph; the plain hoodies show
+                    // their studio shot here instead — see `showOnHomeRow`
+                    // in lib/hoodies/hoodie-drop.ts.
+                    src={homeRowPhotoOf(hoodie).src}
+                    alt={homeRowPhotoOf(hoodie).alt}
                     width={1086}
                     height={1448}
                     // Two columns on a phone, four from `md` up. Telling Next

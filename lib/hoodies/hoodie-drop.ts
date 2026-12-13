@@ -3,12 +3,10 @@
  * them.
  *
  * ── Why this is a file and not a database table ────────────────────────────
- * The hoodies are sold on pre-order, by conversation. There is no price yet,
- * nothing to add to a cart and no order to place, so the three things a
- * product row exists to carry — a price, a stock count and a buyable variant —
- * would all be invented. A product card with its price greyed out promises a
- * purchase the site cannot complete, which is the same reason the home page's
- * hoodie row was built this way in the first place.
+ * The hoodies are sold on pre-order, by conversation. There is nothing to add
+ * to a cart and no order to place, so the stock count and the buyable variant
+ * a product row exists to carry would both be invented. What they cost is in
+ * `hoodie-pricing.ts`.
  *
  * When the drop opens properly and the hoodies are entered in the admin panel,
  * this file is what the catalogue replaces, and the pages that read it move
@@ -44,18 +42,13 @@ export type HoodiePhoto = {
   /** What the photograph shows, for anyone who cannot see it. */
   alt: string
   /**
-   * Which part of the photograph the wide band on the hoodies page keeps, as a
-   * CSS `object-position` value. Only the first photograph of an embroidered
-   * piece is ever shown there. Left out, the band keeps the top of the shot.
+   * Set on the photograph the wide band on the hoodies page shows, as a CSS
+   * `object-position` value naming the part of it to keep. Without one on any
+   * photograph, the band shows the top of the first.
    */
   bannerFocalPoint?: string
-  /**
-   * Where this photograph comes in the gallery on the hoodie's own page, 1
-   * being first. Only needed on the ones that should lead it; the rest follow
-   * in list order. The cards, the banner and the home row go by list order
-   * alone and are not affected.
-   */
-  galleryPosition?: number
+  /** Set on the photograph the home row shows, when it is not the first. */
+  showOnHomeRow?: boolean
 }
 
 /** One hoodie in the drop. */
@@ -86,13 +79,10 @@ export type Hoodie = {
   /**
    * The photographs, in the order they are shown.
    *
-   * At least two per piece, and the order of the first two matters. First the
-   * whole hoodie worn, because a garment on a body is what tells someone how
-   * it falls and how oversized "oversized" is; second the shot where the
-   * embroidery can actually be read. A card or the banner that has room for
-   * one photograph uses the first. The home row uses the second, so the
-   * embroidery reads at card size. Any after that are only shown in the
-   * gallery on the hoodie's own page.
+   * This is the order of the gallery on the hoodie's own page, and the first
+   * is also the piece's card everywhere it is listed. The home row and the
+   * band on the hoodies page use the first too, unless another photograph is
+   * marked for them — see `showOnHomeRow` and `bannerFocalPoint`.
    */
   photos: HoodiePhoto[]
   /** One line under the name on a card and at the top of its own page. */
@@ -150,7 +140,7 @@ export const HOODIE_SIZES = ["S", "M", "L"] as const
 export const HOODIE_SPECIFICATION = {
   fabric: "460 GSM fleece",
   fit: "Oversized, dropped shoulder",
-  care: "Machine wash cold, tumble dry low, iron on low heat, do not bleach",
+  care: "Machine Wash Cold, Do Not Bleach, Tumble Dry Low Heat, Iron Cool Heat Reverse Side, Do Not Dry Clean",
   countryOfOrigin: "Pakistan",
   /** Every size the drop is made in, smallest first. */
   sizes: HOODIE_SIZES,
@@ -169,10 +159,10 @@ export const HOODIE_DROP_INTRO =
  *
  * Written plainly on purpose. A customer is being asked to message a shop
  * rather than press a button, which is unusual enough that it should be said
- * in words rather than implied by a missing price.
+ * in words.
  */
 export const HOODIE_PREORDER_NOTE =
-  "This piece is made to order. Message us on WhatsApp with your size and we will confirm the price, the timeline and how to pay."
+  "This piece is made to order. Message us on WhatsApp with your size and we will confirm the timeline and how to pay."
 
 /**
  * The message a pre-order button opens WhatsApp with, already typed into the
@@ -190,7 +180,7 @@ export const HOODIE_PREORDER_NOTE =
  * may rely on it arriving as written.
  */
 export function preorderMessageForHoodie(hoodie: Hoodie): string {
-  return `Hi Zargé — I'd like to pre-order the ${hoodie.name} hoodie. Could you let me know the price and the sizes you have?`
+  return `Hi Zargé — I'd like to pre-order the ${hoodie.name} hoodie. Could you let me know the sizes you have?`
 }
 
 /**
@@ -208,19 +198,17 @@ export const HOODIES: Hoodie[] = [
     style: HOODIE_STYLES.EMBROIDERED,
     photos: [
       {
-        src: "/img/hoodies/kor-profile.jpg",
-        alt: "The maroon Kor hoodie worn and seen at an angle, the Zargé script on the chest",
-        bannerFocalPoint: "center 8%",
-      },
-      {
         src: "/img/hoodies/kor-hood-up.jpg",
         alt: "The maroon Kor hoodie worn with the hood up, showing the kilim panel down the hood and the Zargé script on the chest",
-        galleryPosition: 1,
       },
       {
         src: "/img/hoodies/kor-front-worn.jpg",
         alt: "A man leaning against a carved wooden door in the maroon Kor hoodie, the Zargé script embroidered across the chest",
-        galleryPosition: 2,
+      },
+      {
+        src: "/img/hoodies/kor-profile.jpg",
+        alt: "The maroon Kor hoodie worn and seen at an angle, the Zargé script on the chest",
+        bannerFocalPoint: "center 8%",
       },
       {
         src: "/img/hoodies/kor-front-leaning.jpg",
@@ -281,14 +269,12 @@ export const HOODIES: Hoodie[] = [
         bannerFocalPoint: "center 22%",
       },
       {
-        src: "/img/hoodies/khushaal-embroidery-worn.jpg",
-        alt: "The black Khushaal hoodie worn, framed on the boy, the kite and the mountains embroidered across the chest",
-        galleryPosition: 2,
-      },
-      {
         src: "/img/hoodies/khushaal-embroidery-close-up.jpg",
         alt: "Close-up of the Khushaal embroidery: a boy flying a red kite in front of snow-capped mountains, with the Zargé script on the sleeve",
-        galleryPosition: 1,
+      },
+      {
+        src: "/img/hoodies/khushaal-embroidery-worn.jpg",
+        alt: "The black Khushaal hoodie worn, framed on the boy, the kite and the mountains embroidered across the chest",
       },
       {
         src: "/img/hoodies/khushaal-side.jpg",
@@ -334,6 +320,7 @@ export const HOODIES: Hoodie[] = [
       {
         src: "/img/hoodies/maroon-tonal.jpg",
         alt: "The maroon hoodie laid flat, the Zargé script raised in the same maroon thread",
+        showOnHomeRow: true,
       },
     ],
     tagline: "The script in its own colour, read close up",
@@ -353,6 +340,7 @@ export const HOODIES: Hoodie[] = [
       {
         src: "/img/hoodies/black-tonal.jpg",
         alt: "The black hoodie laid flat, the Zargé script raised in the same black thread",
+        showOnHomeRow: true,
       },
     ],
     tagline: "The script in its own colour, read close up",
@@ -367,12 +355,14 @@ export function findHoodieBySlug(slug: string): Hoodie | undefined {
   return HOODIES.find((hoodie) => hoodie.slug === slug)
 }
 
-/** A hoodie's photographs in the order its own page shows them. */
-export function galleryPhotosOf(hoodie: Hoodie): HoodiePhoto[] {
-  const positionOf = (photo: HoodiePhoto) => photo.galleryPosition ?? Number.MAX_SAFE_INTEGER
-  // Copied first because `sort` reorders in place. Equal positions keep their
-  // list order.
-  return [...hoodie.photos].sort((a, b) => positionOf(a) - positionOf(b))
+/** The photograph of a hoodie the home row shows. */
+export function homeRowPhotoOf(hoodie: Hoodie): HoodiePhoto {
+  return hoodie.photos.find((photo) => photo.showOnHomeRow) ?? hoodie.photos[0]
+}
+
+/** The photograph of a hoodie the band on the hoodies page shows. */
+export function bannerPhotoOf(hoodie: Hoodie): HoodiePhoto {
+  return hoodie.photos.find((photo) => photo.bannerFocalPoint) ?? hoodie.photos[0]
 }
 
 /**

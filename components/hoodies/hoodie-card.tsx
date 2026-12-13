@@ -23,7 +23,7 @@ export function HoodieCard({ hoodie }: { hoodie: Hoodie }) {
           photography is. */}
       <div className="aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
         <Image
-          // The first photograph is the hoodie worn — see `photos` in
+          // The first photograph is the piece's card — see `photos` in
           // lib/hoodies/hoodie-drop.ts.
           src={hoodie.photos[0].src}
           alt={hoodie.photos[0].alt}
