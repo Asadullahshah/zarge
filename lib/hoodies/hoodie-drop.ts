@@ -3,12 +3,10 @@
  * them.
  *
  * ── Why this is a file and not a database table ────────────────────────────
- * The hoodies are sold on pre-order, by conversation. There is no price yet,
- * nothing to add to a cart and no order to place, so the three things a
- * product row exists to carry — a price, a stock count and a buyable variant —
- * would all be invented. A product card with its price greyed out promises a
- * purchase the site cannot complete, which is the same reason the home page's
- * hoodie row was built this way in the first place.
+ * The hoodies are sold on pre-order, by conversation. There is nothing to add
+ * to a cart and no order to place, so the stock count and the buyable variant
+ * a product row exists to carry would both be invented. What they cost is in
+ * `hoodie-pricing.ts`.
  *
  * When the drop opens properly and the hoodies are entered in the admin panel,
  * this file is what the catalogue replaces, and the pages that read it move
@@ -161,10 +159,10 @@ export const HOODIE_DROP_INTRO =
  *
  * Written plainly on purpose. A customer is being asked to message a shop
  * rather than press a button, which is unusual enough that it should be said
- * in words rather than implied by a missing price.
+ * in words.
  */
 export const HOODIE_PREORDER_NOTE =
-  "This piece is made to order. Message us on WhatsApp with your size and we will confirm the price, the timeline and how to pay."
+  "This piece is made to order. Message us on WhatsApp with your size and we will confirm the timeline and how to pay."
 
 /**
  * The message a pre-order button opens WhatsApp with, already typed into the
@@ -182,7 +180,7 @@ export const HOODIE_PREORDER_NOTE =
  * may rely on it arriving as written.
  */
 export function preorderMessageForHoodie(hoodie: Hoodie): string {
-  return `Hi Zargé — I'd like to pre-order the ${hoodie.name} hoodie. Could you let me know the price and the sizes you have?`
+  return `Hi Zargé — I'd like to pre-order the ${hoodie.name} hoodie. Could you let me know the sizes you have?`
 }
 
 /**
