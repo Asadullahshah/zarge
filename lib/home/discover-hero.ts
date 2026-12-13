@@ -57,7 +57,7 @@ export const DISCOVER_HERO: DiscoverHero = {
     // The campaign shot: the black hoodie from behind, on a near-white
     // studio background. It replaces the Blooming tee that was standing in
     // here until a real campaign image existed.
-    src: "/img/hero-black-hoodie-back.jpg",
+    src: "/img/hero-black-hoodie-back-centered.jpg",
     // Not decorative — it is the one picture the page opens on, and the
     // garment in it is the thing the two buttons below lead to.
     alt: "The Zargé oversized black hoodie, worn with the hood down and seen from behind",

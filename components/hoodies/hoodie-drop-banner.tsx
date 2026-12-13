@@ -3,6 +3,7 @@ import {
   HOODIE_DROP_HEADING,
   HOODIE_DROP_INTRO,
   HOODIES,
+  bannerPhotoOf,
 } from "@/lib/hoodies/hoodie-drop"
 
 /**
@@ -18,21 +19,23 @@ import {
  * A server component, and entirely static.
  */
 export function HoodieDropBanner() {
-  const embroideredHoodies = HOODIES.filter((hoodie) => hoodie.motifs.length > 0)
+  const embroideredHoodies = HOODIES.filter((hoodie) => hoodie.motifs.length > 0).map(
+    (hoodie) => ({ slug: hoodie.slug, photo: bannerPhotoOf(hoodie) })
+  )
 
   return (
     <section className="relative isolate overflow-hidden bg-[#1a1a1a]">
       <div className="absolute inset-0 grid grid-cols-1 md:grid-cols-2">
-        {embroideredHoodies.map((hoodie, index) => (
+        {embroideredHoodies.map(({ slug, photo }, index) => (
           <div
-            key={hoodie.slug}
+            key={slug}
             // Only the first photograph is shown on a phone; the second joins
             // it once there is room for both.
             className={index === 0 ? "relative" : "relative hidden md:block"}
           >
             <Image
-              src={hoodie.photos[0].src}
-              alt={hoodie.photos[0].alt}
+              src={photo.src}
+              alt={photo.alt}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover"
@@ -40,7 +43,7 @@ export function HoodieDropBanner() {
               // middle can take the head off. Each photograph names the part
               // to keep — see `bannerFocalPoint` in
               // lib/hoodies/hoodie-drop.ts. Falls back to the top.
-              style={{ objectPosition: hoodie.photos[0].bannerFocalPoint ?? "top" }}
+              style={{ objectPosition: photo.bannerFocalPoint ?? "top" }}
               priority={index === 0}
             />
           </div>

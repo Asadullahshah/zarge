@@ -10,7 +10,6 @@ import {
   HOODIE_PREORDER_NOTE,
   HOODIE_SPECIFICATION,
   findHoodieBySlug,
-  galleryPhotosOf,
   preorderMessageForHoodie,
 } from "@/lib/hoodies/hoodie-drop"
 import { HOODIES_HREF } from "@/lib/hoodies/hoodie-filters"
@@ -65,8 +64,8 @@ export function generateMetadata({
     openGraph: {
       title: `${hoodie.name} | Zargé`,
       description: hoodie.tagline,
-      // The worn shot: this is the picture that shows up when the page is
-      // pasted into a chat, so it should be the one a person recognises.
+      // The same photograph as the card and the top of this page: this is the
+      // picture that shows up when the page is pasted into a chat.
       images: [{ url: hoodie.photos[0].src, alt: hoodie.photos[0].alt }],
     },
   }
@@ -115,7 +114,7 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
               portrait rather than square because these were shot on a model,
               and a square crop of a person takes the head off. */}
           <ImageGallery
-            images={galleryPhotosOf(hoodie).map((photo, index) => ({
+            images={hoodie.photos.map((photo, index) => ({
               id: `${hoodie.slug}-${index}`,
               url: photo.src,
               alt: photo.alt,
@@ -174,15 +173,6 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
               </div>
             </div>
 
-            {/* The measurements, right under the letters they belong to.
-                Nobody buys a hoodie this oversized off the letter alone, and
-                a pre-order is agreed over WhatsApp — so the size has to be
-                settled here, before the customer starts typing, rather than
-                in a chart further down the page or in a reply from the shop. */}
-            <div className="mt-10 border-t border-black/10 pt-8">
-              <HoodieSizeChart />
-            </div>
-
             <div className="mt-8 max-w-sm">
               <PreorderOnWhatsappButton
                 message={preorderMessageForHoodie(hoodie)}
@@ -198,6 +188,14 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
                 value={HOODIE_SPECIFICATION.countryOfOrigin}
               />
             </dl>
+
+            {/* The measurements, for anyone settling between two sizes before
+                they message the shop. Below the button and the details, so
+                those are read straight after the sizes instead of under a
+                tall picture. */}
+            <div className="mt-12 border-t border-black/10 pt-8">
+              <HoodieSizeChart />
+            </div>
           </div>
         </div>
 
