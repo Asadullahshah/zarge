@@ -104,10 +104,10 @@ export function FeaturedTopsSection() {
                     square because catalogue photography is. */}
                 <div className="aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
                   <Image
-                    // The studio shot, second in `photos` — see
-                    // lib/hoodies/hoodie-drop.ts. The worn photograph stays
-                    // first for the listing cards; this row is where the
-                    // embroidery has to be readable at a glance.
+                    // The second in `photos`, the one the embroidery reads
+                    // best in — see lib/hoodies/hoodie-drop.ts. The full worn
+                    // photograph stays first for the listing cards; this row
+                    // is where the embroidery has to be readable at a glance.
                     src={hoodie.photos[1].src}
                     alt={hoodie.photos[1].alt}
                     width={1086}

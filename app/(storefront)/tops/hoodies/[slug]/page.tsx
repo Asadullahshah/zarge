@@ -10,6 +10,7 @@ import {
   HOODIE_PREORDER_NOTE,
   HOODIE_SPECIFICATION,
   findHoodieBySlug,
+  galleryPhotosOf,
   preorderMessageForHoodie,
 } from "@/lib/hoodies/hoodie-drop"
 import { HOODIES_HREF } from "@/lib/hoodies/hoodie-filters"
@@ -114,7 +115,7 @@ export default function HoodiePage({ params }: { params: { slug: string } }) {
               portrait rather than square because these were shot on a model,
               and a square crop of a person takes the head off. */}
           <ImageGallery
-            images={hoodie.photos.map((photo, index) => ({
+            images={galleryPhotosOf(hoodie).map((photo, index) => ({
               id: `${hoodie.slug}-${index}`,
               url: photo.src,
               alt: photo.alt,

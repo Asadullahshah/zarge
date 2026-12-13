@@ -35,9 +35,12 @@ export function HoodieDropBanner() {
               alt={hoodie.photos[0].alt}
               fill
               sizes="(max-width: 768px) 100vw, 50vw"
-              // `object-top` because these are portraits of a person: cropping
-              // a wide band out of the middle would take the head off.
-              className="object-cover object-top"
+              className="object-cover"
+              // These are portraits of a person, so a wide band cut from the
+              // middle can take the head off. Each photograph names the part
+              // to keep — see `bannerFocalPoint` in
+              // lib/hoodies/hoodie-drop.ts. Falls back to the top.
+              style={{ objectPosition: hoodie.photos[0].bannerFocalPoint ?? "top" }}
               priority={index === 0}
             />
           </div>

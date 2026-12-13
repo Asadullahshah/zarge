@@ -43,6 +43,19 @@ export type HoodiePhoto = {
   src: string
   /** What the photograph shows, for anyone who cannot see it. */
   alt: string
+  /**
+   * Which part of the photograph the wide band on the hoodies page keeps, as a
+   * CSS `object-position` value. Only the first photograph of an embroidered
+   * piece is ever shown there. Left out, the band keeps the top of the shot.
+   */
+  bannerFocalPoint?: string
+  /**
+   * Where this photograph comes in the gallery on the hoodie's own page, 1
+   * being first. Only needed on the ones that should lead it; the rest follow
+   * in list order. The cards, the banner and the home row go by list order
+   * alone and are not affected.
+   */
+  galleryPosition?: number
 }
 
 /** One hoodie in the drop. */
@@ -73,12 +86,13 @@ export type Hoodie = {
   /**
    * The photographs, in the order they are shown.
    *
-   * Two per piece, and the order matters. First the hoodie worn, because a
-   * garment on a body is what tells someone how it falls and how oversized
-   * "oversized" is; second the studio shot against a plain ground, which is
-   * where the embroidery can actually be read. A card or the banner that
-   * has room for one photograph uses the first. The home row uses the
-   * second, so the embroidery reads at card size.
+   * At least two per piece, and the order of the first two matters. First the
+   * whole hoodie worn, because a garment on a body is what tells someone how
+   * it falls and how oversized "oversized" is; second the shot where the
+   * embroidery can actually be read. A card or the banner that has room for
+   * one photograph uses the first. The home row uses the second, so the
+   * embroidery reads at card size. Any after that are only shown in the
+   * gallery on the hoodie's own page.
    */
   photos: HoodiePhoto[]
   /** One line under the name on a card and at the top of its own page. */
@@ -194,12 +208,51 @@ export const HOODIES: Hoodie[] = [
     style: HOODIE_STYLES.EMBROIDERED,
     photos: [
       {
-        src: "/img/hoodies/maroon-kilim-hood-worn.jpg",
-        alt: "A man wearing the maroon oversized hoodie, the Zargé script embroidered in gold across the chest",
+        src: "/img/hoodies/kor-profile.jpg",
+        alt: "The maroon Kor hoodie worn and seen at an angle, the Zargé script on the chest",
+        bannerFocalPoint: "center 8%",
       },
       {
-        src: "/img/hoodies/maroon-kilim-hood.jpg",
-        alt: "The maroon hoodie laid flat, showing the kilim panel down the hood and the Zargé script in gold on the chest",
+        src: "/img/hoodies/kor-hood-up.jpg",
+        alt: "The maroon Kor hoodie worn with the hood up, showing the kilim panel down the hood and the Zargé script on the chest",
+        galleryPosition: 1,
+      },
+      {
+        src: "/img/hoodies/kor-front-worn.jpg",
+        alt: "A man leaning against a carved wooden door in the maroon Kor hoodie, the Zargé script embroidered across the chest",
+        galleryPosition: 2,
+      },
+      {
+        src: "/img/hoodies/kor-front-leaning.jpg",
+        alt: "The maroon Kor hoodie worn with both hands in the front pockets",
+      },
+      {
+        src: "/img/hoodies/kor-side.jpg",
+        alt: "The maroon Kor hoodie from the side, with the side pocket and a kilim diamond near the hem",
+      },
+      {
+        src: "/img/hoodies/kor-back.jpg",
+        alt: "The maroon Kor hoodie from behind, the kilim panel down the hood and a kilim diamond at each side of the hem",
+      },
+      {
+        src: "/img/hoodies/kor-hood-kilim-close-up.jpg",
+        alt: "Close-up of the kilim panel embroidered in cream and black down the back of the Kor hood",
+      },
+      {
+        src: "/img/hoodies/kor-back-arms-out.jpg",
+        alt: "The maroon Kor hoodie from behind with the arms held out, showing the oversized cut",
+      },
+      {
+        src: "/img/hoodies/kor-back-hem.jpg",
+        alt: "The lower back of the maroon Kor hoodie, with a kilim diamond at each side above the ribbed hem",
+      },
+      {
+        src: "/img/hoodies/kor-hem-motif-right.jpg",
+        alt: "Close-up of the kilim diamond embroidered above the right side of the Kor hem",
+      },
+      {
+        src: "/img/hoodies/kor-hem-motif-left.jpg",
+        alt: "Close-up of the kilim diamond embroidered above the left side of the Kor hem",
       },
     ],
     tagline: "A kilim panel down the hood, and the script in gold",
@@ -223,12 +276,39 @@ export const HOODIES: Hoodie[] = [
     style: HOODIE_STYLES.EMBROIDERED,
     photos: [
       {
-        src: "/img/hoodies/black-kite-runner-worn.jpg",
-        alt: "A man wearing the black oversized hoodie, the Kite Runner scene embroidered across the chest",
+        src: "/img/hoodies/khushaal-front-worn.jpg",
+        alt: "A man wearing the black Khushaal hoodie, the Kite Runner scene embroidered across the chest and the Zargé script on the sleeve",
+        bannerFocalPoint: "center 22%",
       },
       {
-        src: "/img/hoodies/black-kite-runner.jpg",
-        alt: "The black hoodie laid flat, showing the boy, the kite and the mountains embroidered across the chest",
+        src: "/img/hoodies/khushaal-embroidery-worn.jpg",
+        alt: "The black Khushaal hoodie worn, framed on the boy, the kite and the mountains embroidered across the chest",
+        galleryPosition: 2,
+      },
+      {
+        src: "/img/hoodies/khushaal-embroidery-close-up.jpg",
+        alt: "Close-up of the Khushaal embroidery: a boy flying a red kite in front of snow-capped mountains, with the Zargé script on the sleeve",
+        galleryPosition: 1,
+      },
+      {
+        src: "/img/hoodies/khushaal-side.jpg",
+        alt: "The black Khushaal hoodie from the side, showing the dropped shoulder, the side pocket and the embroidered chest",
+      },
+      {
+        src: "/img/hoodies/khushaal-back.jpg",
+        alt: "The black Khushaal hoodie from behind, plain across the back",
+      },
+      {
+        src: "/img/hoodies/khushaal-hood-back.jpg",
+        alt: "Close-up of the hood of the black Khushaal hoodie from behind",
+      },
+      {
+        src: "/img/hoodies/khushaal-back-arms-out.jpg",
+        alt: "The black Khushaal hoodie from behind with the arms held out, showing the oversized cut",
+      },
+      {
+        src: "/img/hoodies/khushaal-back-looking-aside.jpg",
+        alt: "The black Khushaal hoodie from behind with the arms held out, the wearer looking to one side",
       },
     ],
     tagline: "The Kite Runner, stitched across the chest",
@@ -285,6 +365,14 @@ export const HOODIES: Hoodie[] = [
 /** One hoodie by the name in its address, or undefined when there is no such piece. */
 export function findHoodieBySlug(slug: string): Hoodie | undefined {
   return HOODIES.find((hoodie) => hoodie.slug === slug)
+}
+
+/** A hoodie's photographs in the order its own page shows them. */
+export function galleryPhotosOf(hoodie: Hoodie): HoodiePhoto[] {
+  const positionOf = (photo: HoodiePhoto) => photo.galleryPosition ?? Number.MAX_SAFE_INTEGER
+  // Copied first because `sort` reorders in place. Equal positions keep their
+  // list order.
+  return [...hoodie.photos].sort((a, b) => positionOf(a) - positionOf(b))
 }
 
 /**

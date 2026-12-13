@@ -120,16 +120,13 @@ export const CATEGORY_LISTING: CategoryListing = {
       nativeLabel: "مینه",
       href: hoodiesHref(HOODIE_FILTERS.EMBROIDERED),
       photo: {
-        // The kite-runner hoodie, shot close enough that only the embroidery
-        // fills the tile: a boy flying a kite under the mountains, stitched
-        // by hand. Meena is Pashto for love, and this is the piece that
-        // carries it.
-        src: "/img/mina-kite-embroidery.jpg",
-        alt: "Hand-embroidered scene on black cloth: a boy flying a red kite in front of snow-capped mountains",
-        // Hold the top of the shot: the kite is the highest thing in it, and
-        // a crop taken from the middle cuts it off and leaves the mountains
-        // doing the talking.
-        focalPoint: "center top",
+        // Khushaal, the kite-runner hoodie, worn and shot close on the
+        // embroidery: a boy flying a kite under the mountains. Meena is
+        // Pashto for love, and this is the piece that carries it.
+        src: "/img/hoodies/khushaal-embroidery-close-up.jpg",
+        alt: "Embroidered scene on a black hoodie: a boy flying a red kite in front of snow-capped mountains",
+        // No focal point: the file is already the tile's own 3:4, so the
+        // browser crops nothing.
       },
     },
   ],
