@@ -37,10 +37,12 @@ export function daysUntilPreorderOpens(now: Date = new Date()): number {
  * The countdown as the hero prints it, e.g. "10 Days To Preorder".
  *
  * The wording changes at the edges so it always reads like English: one day
- * left is singular, and once the window is open it stops counting altogether.
+ * left is singular, and once the window is open it says when it ends instead.
+ * That last day is typed in here, so change it by hand together with
+ * `HOODIE_PREORDER_ENDS_AT` in `lib/hoodies/hoodie-pricing.ts`.
  */
 export function preorderCountdownLabel(daysLeft: number): string {
-  if (daysLeft <= 0) return "Preorder Open Now"
+  if (daysLeft <= 0) return "Preorder Till Friday (18th December)"
   if (daysLeft === 1) return "1 Day To Preorder"
   return `${daysLeft} Days To Preorder`
 }

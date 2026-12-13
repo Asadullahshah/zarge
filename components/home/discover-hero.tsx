@@ -75,7 +75,7 @@ export function DiscoverHero({
 
       {/* ── The countdown and the two doors ── */}
       <div className="relative mx-auto w-full max-w-6xl px-6 pb-16 text-center md:pb-24">
-        <p className="font-sans text-[11px] uppercase tracking-[0.35em] text-white/90 md:text-xs">
+        <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-white/90 sm:tracking-[0.35em] md:text-xs">
           {preorderCountdownLabel(daysUntilPreorder)}
         </p>
 
