@@ -43,6 +43,19 @@ export type HoodiePhoto = {
   src: string
   /** What the photograph shows, for anyone who cannot see it. */
   alt: string
+  /**
+   * Which part of the photograph the wide band on the hoodies page keeps, as a
+   * CSS `object-position` value. Only the first photograph of an embroidered
+   * piece is ever shown there. Left out, the band keeps the top of the shot.
+   */
+  bannerFocalPoint?: string
+  /**
+   * Where this photograph comes in the gallery on the hoodie's own page, 1
+   * being first. Only needed on the ones that should lead it; the rest follow
+   * in list order. The cards, the banner and the home row go by list order
+   * alone and are not affected.
+   */
+  galleryPosition?: number
 }
 
 /** One hoodie in the drop. */
@@ -73,12 +86,13 @@ export type Hoodie = {
   /**
    * The photographs, in the order they are shown.
    *
-   * Two per piece, and the order matters. First the hoodie worn, because a
-   * garment on a body is what tells someone how it falls and how oversized
-   * "oversized" is; second the studio shot against a plain ground, which is
-   * where the embroidery can actually be read. A card or the banner that
-   * has room for one photograph uses the first. The home row uses the
-   * second, so the embroidery reads at card size.
+   * At least two per piece, and the order of the first two matters. First the
+   * whole hoodie worn, because a garment on a body is what tells someone how
+   * it falls and how oversized "oversized" is; second the shot where the
+   * embroidery can actually be read. A card or the banner that has room for
+   * one photograph uses the first. The home row uses the second, so the
+   * embroidery reads at card size. Any after that are only shown in the
+   * gallery on the hoodie's own page.
    */
   photos: HoodiePhoto[]
   /** One line under the name on a card and at the top of its own page. */
@@ -194,17 +208,56 @@ export const HOODIES: Hoodie[] = [
     style: HOODIE_STYLES.EMBROIDERED,
     photos: [
       {
-        src: "/img/hoodies/maroon-kilim-hood-worn.jpg",
-        alt: "A man wearing the maroon oversized hoodie, the Zargé script embroidered in gold across the chest",
+        src: "/img/hoodies/kor-profile.jpg",
+        alt: "The maroon Kor hoodie worn and seen at an angle, the Zargé script on the chest",
+        bannerFocalPoint: "center 8%",
       },
       {
-        src: "/img/hoodies/maroon-kilim-hood.jpg",
-        alt: "The maroon hoodie laid flat, showing the kilim panel down the hood and the Zargé script in gold on the chest",
+        src: "/img/hoodies/kor-hood-up.jpg",
+        alt: "The maroon Kor hoodie worn with the hood up, showing the kilim panel down the hood and the Zargé script on the chest",
+        galleryPosition: 1,
+      },
+      {
+        src: "/img/hoodies/kor-front-worn.jpg",
+        alt: "A man leaning against a carved wooden door in the maroon Kor hoodie, the Zargé script embroidered across the chest",
+        galleryPosition: 2,
+      },
+      {
+        src: "/img/hoodies/kor-front-leaning.jpg",
+        alt: "The maroon Kor hoodie worn with both hands in the front pockets",
+      },
+      {
+        src: "/img/hoodies/kor-side.jpg",
+        alt: "The maroon Kor hoodie from the side, with the side pocket and a kilim diamond near the hem",
+      },
+      {
+        src: "/img/hoodies/kor-back.jpg",
+        alt: "The maroon Kor hoodie from behind, the kilim panel down the hood and a kilim diamond at each side of the hem",
+      },
+      {
+        src: "/img/hoodies/kor-hood-kilim-close-up.jpg",
+        alt: "Close-up of the kilim panel embroidered in cream and black down the back of the Kor hood",
+      },
+      {
+        src: "/img/hoodies/kor-back-arms-out.jpg",
+        alt: "The maroon Kor hoodie from behind with the arms held out, showing the oversized cut",
+      },
+      {
+        src: "/img/hoodies/kor-back-hem.jpg",
+        alt: "The lower back of the maroon Kor hoodie, with a kilim diamond at each side above the ribbed hem",
+      },
+      {
+        src: "/img/hoodies/kor-hem-motif-right.jpg",
+        alt: "Close-up of the kilim diamond embroidered above the right side of the Kor hem",
+      },
+      {
+        src: "/img/hoodies/kor-hem-motif-left.jpg",
+        alt: "Close-up of the kilim diamond embroidered above the left side of the Kor hem",
       },
     ],
     tagline: "A kilim panel down the hood, and the script in gold",
     nameStory:
-      "Kor is Pashto for home. The pattern running down the hood is a kilim — the flat-woven rug that covers the floor of a house — so what the piece carries is a floor pattern from the home, taken out of it and worn.",
+      "A Kor (home) is more than four walls. It's cold winter nights spent around familiar carpets, the comfort of a mother's call, the laughter that filled every corner, and the little moments we never knew we'd miss. Inspired by traditional Afghan carpet patterns, this piece is a tribute to the homes we grew up in, the memories woven into us, and a warmth no distance can take away.",
     motifs: [
       {
         label: "The kilim panel",
@@ -223,17 +276,44 @@ export const HOODIES: Hoodie[] = [
     style: HOODIE_STYLES.EMBROIDERED,
     photos: [
       {
-        src: "/img/hoodies/black-kite-runner-worn.jpg",
-        alt: "A man wearing the black oversized hoodie, the Kite Runner scene embroidered across the chest",
+        src: "/img/hoodies/khushaal-front-worn.jpg",
+        alt: "A man wearing the black Khushaal hoodie, the Kite Runner scene embroidered across the chest and the Zargé script on the sleeve",
+        bannerFocalPoint: "center 22%",
       },
       {
-        src: "/img/hoodies/black-kite-runner.jpg",
-        alt: "The black hoodie laid flat, showing the boy, the kite and the mountains embroidered across the chest",
+        src: "/img/hoodies/khushaal-embroidery-worn.jpg",
+        alt: "The black Khushaal hoodie worn, framed on the boy, the kite and the mountains embroidered across the chest",
+        galleryPosition: 2,
+      },
+      {
+        src: "/img/hoodies/khushaal-embroidery-close-up.jpg",
+        alt: "Close-up of the Khushaal embroidery: a boy flying a red kite in front of snow-capped mountains, with the Zargé script on the sleeve",
+        galleryPosition: 1,
+      },
+      {
+        src: "/img/hoodies/khushaal-side.jpg",
+        alt: "The black Khushaal hoodie from the side, showing the dropped shoulder, the side pocket and the embroidered chest",
+      },
+      {
+        src: "/img/hoodies/khushaal-back.jpg",
+        alt: "The black Khushaal hoodie from behind, plain across the back",
+      },
+      {
+        src: "/img/hoodies/khushaal-hood-back.jpg",
+        alt: "Close-up of the hood of the black Khushaal hoodie from behind",
+      },
+      {
+        src: "/img/hoodies/khushaal-back-arms-out.jpg",
+        alt: "The black Khushaal hoodie from behind with the arms held out, showing the oversized cut",
+      },
+      {
+        src: "/img/hoodies/khushaal-back-looking-aside.jpg",
+        alt: "The black Khushaal hoodie from behind with the arms held out, the wearer looking to one side",
       },
     ],
     tagline: "The Kite Runner, stitched across the chest",
     nameStory:
-      "Khushaal is Pashto for happy, and the scene across the chest is why: a boy, a kite and the mountains behind him. Freedom, childhood, and the bond that never fades.",
+      "Once, happiness was a kite dancing in the sky, a rooftop full of laughter, and a day that never seemed long enough. Somewhere along the way, we grew up, traded kites for ambitions, and forgot the little things that made us feel alive. Khushaal (joyful) is a reminder that no matter how far we go, a part of us will always belong to those carefree days.",
     motifs: [
       { label: "The kite", meaning: "Hope and freedom" },
       { label: "Birds", meaning: "Dreams, and what lies beyond" },
@@ -286,6 +366,57 @@ export const HOODIES: Hoodie[] = [
 export function findHoodieBySlug(slug: string): Hoodie | undefined {
   return HOODIES.find((hoodie) => hoodie.slug === slug)
 }
+
+/** A hoodie's photographs in the order its own page shows them. */
+export function galleryPhotosOf(hoodie: Hoodie): HoodiePhoto[] {
+  const positionOf = (photo: HoodiePhoto) => photo.galleryPosition ?? Number.MAX_SAFE_INTEGER
+  // Copied first because `sort` reorders in place. Equal positions keep their
+  // list order.
+  return [...hoodie.photos].sort((a, b) => positionOf(a) - positionOf(b))
+}
+
+/**
+ * One hoodie collection — a style (embroidered or plain) given a name, a native
+ * spelling and a story of its own.
+ *
+ * The drop divides into two collections: Meena, the embroidered pieces, and
+ * Khayst, the plain ones. Each is shown as its own titled section on the
+ * hoodies listing page — its story above its pieces — and the All / Embroidered
+ * / Plain filter narrows the page to one collection at a time. The pieces are
+ * read from `HOODIES` by `style`, so a hoodie only ever lists its style once
+ * and never appears in both collections.
+ */
+export type HoodieCollection = {
+  /** A stable key, and the `?style=` the home tile links to. */
+  slug: string
+  /** The name in sentence case; headings letterspace it themselves. */
+  name: string
+  /** The same name in its own script, set at normal spacing. */
+  nativeName: string
+  /** Which pieces belong to it. */
+  style: HoodieStyle
+  /** The collection's story, shown in its section. Blank line = new paragraph. */
+  story: string
+}
+
+export const HOODIE_COLLECTIONS: HoodieCollection[] = [
+  {
+    slug: "meena",
+    name: "Meena",
+    nativeName: "مینه",
+    style: HOODIE_STYLES.EMBROIDERED,
+    story:
+      "Some things never really leave us. The warmth of home, the innocence of childhood, the people who shaped us, and the memories we carry long after those moments have passed. Meena (love) is a celebration of everything our hearts hold on to, even as life takes us further away. Because in the end, we are all made of the things we have loved.",
+  },
+  {
+    slug: "khayst",
+    name: "Khayst",
+    nativeName: "ښایست",
+    style: HOODIE_STYLES.PLAIN,
+    story:
+      "In a world that never stops asking us to be more, perhaps there's beauty in simply being. In quiet moments, effortless comfort, and the things that don't ask for attention to be remembered. Khayst (beauty) is a reminder that not all beauty needs to be seen to be felt, and not everything meaningful needs to be loud.",
+  },
+]
 
 /** The drop, narrowed to one style. `ALL` returns every piece. */
 export function hoodiesOfStyle(style: HoodieStyle | "all"): Hoodie[] {

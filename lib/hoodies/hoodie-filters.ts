@@ -49,7 +49,7 @@ export const HOODIE_STYLES_IN_ORDER: HoodieStyle[] = [
  * someone has bookmarked.
  */
 export const HOODIE_STYLE_LABELS: Record<HoodieStyle, string> = {
-  [HOODIE_STYLES.EMBROIDERED]: "Mina (مینه)",
+  [HOODIE_STYLES.EMBROIDERED]: "Meena (مینه)",
   [HOODIE_STYLES.PLAIN]: " Khayst (ښایست)",
 }
 
