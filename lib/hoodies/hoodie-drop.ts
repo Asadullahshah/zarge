@@ -200,6 +200,7 @@ export const HOODIES: Hoodie[] = [
       {
         src: "/img/hoodies/kor-hood-up.jpg",
         alt: "The maroon Kor hoodie worn with the hood up, showing the kilim panel down the hood and the Zargé script on the chest",
+        bannerFocalPoint: "center 23%",
       },
       {
         src: "/img/hoodies/kor-front-worn.jpg",
@@ -208,7 +209,6 @@ export const HOODIES: Hoodie[] = [
       {
         src: "/img/hoodies/kor-profile.jpg",
         alt: "The maroon Kor hoodie worn and seen at an angle, the Zargé script on the chest",
-        bannerFocalPoint: "center 8%",
       },
       {
         src: "/img/hoodies/kor-front-leaning.jpg",
