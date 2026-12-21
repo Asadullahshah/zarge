@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { HOODIES, HOODIE_DROP_HEADING, homeRowPhotoOf } from "@/lib/hoodies/hoodie-drop"
+import { HOODIES, HOODIE_DROP_HEADING, cardPhotoOf } from "@/lib/hoodies/hoodie-drop"
 import { HOODIES_HREF, hoodieHref } from "@/lib/hoodies/hoodie-filters"
 
 /**
@@ -104,11 +104,11 @@ export function FeaturedTopsSection() {
                     square because catalogue photography is. */}
                 <div className="aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
                   <Image
-                    // Usually the first photograph; the plain hoodies show
-                    // their studio shot here instead — see `showOnHomeRow`
-                    // in lib/hoodies/hoodie-drop.ts.
-                    src={homeRowPhotoOf(hoodie).src}
-                    alt={homeRowPhotoOf(hoodie).alt}
+                    // The same photograph this piece's card shows on the
+                    // hoodies page: usually the first, unless one is marked
+                    // `showOnCards` in lib/hoodies/hoodie-drop.ts.
+                    src={cardPhotoOf(hoodie).src}
+                    alt={cardPhotoOf(hoodie).alt}
                     width={1086}
                     height={1448}
                     // Two columns on a phone, four from `md` up. Telling Next

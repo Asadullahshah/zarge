@@ -1,7 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { hoodieHref } from "@/lib/hoodies/hoodie-filters"
-import type { Hoodie } from "@/lib/hoodies/hoodie-drop"
+import { cardPhotoOf, type Hoodie } from "@/lib/hoodies/hoodie-drop"
 
 /**
  * One hoodie in a grid: the photograph, the name, and what it is.
@@ -23,10 +23,11 @@ export function HoodieCard({ hoodie }: { hoodie: Hoodie }) {
           photography is. */}
       <div className="aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
         <Image
-          // The first photograph is the piece's card — see `photos` in
-          // lib/hoodies/hoodie-drop.ts.
-          src={hoodie.photos[0].src}
-          alt={hoodie.photos[0].alt}
+          // Usually the first photograph, unless one is marked `showOnCards`
+          // in lib/hoodies/hoodie-drop.ts. The home row reads the same one,
+          // so a piece looks the same in both lists.
+          src={cardPhotoOf(hoodie).src}
+          alt={cardPhotoOf(hoodie).alt}
           width={1086}
           height={1448}
           // Two columns on a phone, four from `md` up. Telling Next this is

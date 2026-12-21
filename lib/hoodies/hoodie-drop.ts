@@ -47,8 +47,15 @@ export type HoodiePhoto = {
    * photograph, the band shows the top of the first.
    */
   bannerFocalPoint?: string
-  /** Set on the photograph the home row shows, when it is not the first. */
-  showOnHomeRow?: boolean
+  /**
+   * Set on the photograph that stands for the piece wherever it is listed —
+   * its card on the hoodies page and its tile in the home row — when that is
+   * not the first photograph.
+   *
+   * One flag for both on purpose: a piece shown by two different photographs
+   * in two different lists reads as two different pieces.
+   */
+  showOnCards?: boolean
 }
 
 /** One hoodie in the drop. */
@@ -80,9 +87,9 @@ export type Hoodie = {
    * The photographs, in the order they are shown.
    *
    * This is the order of the gallery on the hoodie's own page, and the first
-   * is also the piece's card everywhere it is listed. The home row and the
-   * band on the hoodies page use the first too, unless another photograph is
-   * marked for them — see `showOnHomeRow` and `bannerFocalPoint`.
+   * is also the piece's card everywhere it is listed. The cards and the band
+   * on the hoodies page use the first too, unless another photograph is
+   * marked for them — see `showOnCards` and `bannerFocalPoint`.
    */
   photos: HoodiePhoto[]
   /** One line under the name on a card and at the top of its own page. */
@@ -320,7 +327,7 @@ export const HOODIES: Hoodie[] = [
       {
         src: "/img/hoodies/maroon-front-worn.jpg",
         alt: "A man wearing the maroon oversized hoodie in front of a carpet, the Zargé script embroidered on the chest in the same maroon thread",
-        showOnHomeRow: true,
+        showOnCards: true,
       },
       {
         src: "/img/hoodies/maroon-side.jpg",
@@ -382,9 +389,12 @@ export function findHoodieBySlug(slug: string): Hoodie | undefined {
   return HOODIES.find((hoodie) => hoodie.slug === slug)
 }
 
-/** The photograph of a hoodie the home row shows. */
-export function homeRowPhotoOf(hoodie: Hoodie): HoodiePhoto {
-  return hoodie.photos.find((photo) => photo.showOnHomeRow) ?? hoodie.photos[0]
+/**
+ * The photograph of a hoodie its card shows, in the home row and on the
+ * hoodies page alike.
+ */
+export function cardPhotoOf(hoodie: Hoodie): HoodiePhoto {
+  return hoodie.photos.find((photo) => photo.showOnCards) ?? hoodie.photos[0]
 }
 
 /** The photograph of a hoodie the band on the hoodies page shows. */
