@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, type DragEvent } from "react"
 import { useDropzone } from "react-dropzone"
-import { Upload, X, GripVertical } from "lucide-react"
+import { ChevronLeft, ChevronRight, Upload, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
 
@@ -25,6 +25,8 @@ interface ImageUploaderProps {
 
 export function ImageUploader({ images, onImagesChange, availableColors = [] }: ImageUploaderProps) {
   const [uploading, setUploading] = useState(false)
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null)
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null)
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
     setUploading(true)
@@ -80,6 +82,38 @@ export function ImageUploader({ images, onImagesChange, availableColors = [] }: 
       else img.isPrimary = false
     })
     onImagesChange(newImages)
+  }
+
+  /**
+   * Moves one image to another place in the list and shifts the rest along.
+   *
+   * The product is saved with its images in this sequence, and the product page
+   * shows them in it. Which image is primary does not change: that is a
+   * separate choice, made with "Set as Primary".
+   */
+  const moveImage = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex || toIndex < 0 || toIndex >= images.length) return
+
+    const reorderedImages = [...images]
+    const [movedImage] = reorderedImages.splice(fromIndex, 1)
+    reorderedImages.splice(toIndex, 0, movedImage)
+    onImagesChange(reorderedImages.map((image, order) => ({ ...image, order })))
+  }
+
+  /** Tells the browser that the card being dragged may be dropped on this one. */
+  const offerDropPlace = (event: DragEvent<HTMLDivElement>, index: number) => {
+    // Only for a card being moved: files dragged in from the computer belong to
+    // the upload box above.
+    if (draggedIndex === null) return
+    event.preventDefault()
+    // Has to match the effect the drag allows, or the drop is refused.
+    event.dataTransfer.dropEffect = "move"
+    setDropTargetIndex(index)
+  }
+
+  const finishDragging = () => {
+    setDraggedIndex(null)
+    setDropTargetIndex(null)
   }
 
   const setPrimary = (index: number) => {
@@ -151,19 +185,60 @@ export function ImageUploader({ images, onImagesChange, availableColors = [] }: 
         )}
       </div>
 
+      {images.length > 1 && (
+        <p className="text-sm text-[#BDBDBD]">
+          Drag an image to change the order, or use the arrows under it. Save the product to
+          keep the new order.
+        </p>
+      )}
+
       {images.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {images.map((image, index) => (
             <div
-              key={index}
-              className="relative group bg-[#1A1A1B] rounded-lg overflow-hidden"
+              // Every upload has its own address. Keyed by it, a card keeps the
+              // keyboard focus when its arrow button moves it.
+              key={image.url}
+              // Both are needed: on a quick drag the card can be let go before
+              // the browser has sent the first "over".
+              onDragEnter={(event) => offerDropPlace(event, index)}
+              onDragOver={(event) => offerDropPlace(event, index)}
+              onDrop={(event) => {
+                if (draggedIndex === null) return
+                event.preventDefault()
+                moveImage(draggedIndex, index)
+                finishDragging()
+              }}
+              className={`relative group bg-[#1A1A1B] rounded-lg overflow-hidden transition-opacity ${
+                draggedIndex === index ? "opacity-40" : ""
+              } ${
+                dropTargetIndex === index && draggedIndex !== index
+                  ? "outline outline-2 outline-offset-2 outline-[#BFA36A]"
+                  : ""
+              }`}
             >
-              <div className="aspect-square relative">
+              {/* Only the photograph starts a drag, so the text in the fields
+                  below it can still be selected with the mouse. */}
+              <div
+                draggable={images.length > 1}
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = "move"
+                  // Firefox does not start a drag that carries no data.
+                  event.dataTransfer.setData("text/plain", String(index))
+                  setDraggedIndex(index)
+                }}
+                onDragEnd={finishDragging}
+                className={`aspect-square relative ${
+                  images.length > 1 ? "cursor-grab active:cursor-grabbing" : ""
+                }`}
+              >
                 <Image
                   src={image.url}
                   alt={image.alt || `Product image ${index + 1}`}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
+                  // The browser would otherwise drag the picture file, not the card.
+                  draggable={false}
                   className="object-cover"
                 />
                 <div className="absolute top-2 left-2 flex flex-col gap-1 items-start">
@@ -184,6 +259,7 @@ export function ImageUploader({ images, onImagesChange, availableColors = [] }: 
                   )}
                 </div>
                 <button
+                  type="button"
                   onClick={() => removeImage(index)}
                   className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity"
                 >
@@ -191,6 +267,35 @@ export function ImageUploader({ images, onImagesChange, availableColors = [] }: 
                 </button>
               </div>
               <div className="p-3 space-y-2">
+                {images.length > 1 && (
+                  <div className="flex items-center justify-between gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="px-2"
+                      disabled={index === 0}
+                      aria-label={`Move image ${index + 1} earlier`}
+                      onClick={() => moveImage(index, index - 1)}
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <span className="text-xs text-[#BDBDBD]">
+                      {index + 1} of {images.length}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="px-2"
+                      disabled={index === images.length - 1}
+                      aria-label={`Move image ${index + 1} later`}
+                      onClick={() => moveImage(index, index + 1)}
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
                 <input
                   type="text"
                   placeholder="Alt text"
@@ -233,6 +338,7 @@ export function ImageUploader({ images, onImagesChange, availableColors = [] }: 
                 </div>
                 {!image.isPrimary && (
                   <Button
+                    type="button"
                     variant="outline"
                     size="sm"
                     className="w-full"
