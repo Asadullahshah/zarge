@@ -1,11 +1,8 @@
 /**
  * Zargé's own WhatsApp, in one place.
  *
- * The brand sells the hoodie drop by conversation rather than by checkout, so
- * this link is a real part of the shop and not just a support contact. It used
- * to be typed into the footer alone; now the footer and every pre-order button
- * read it from here, so changing the number is editing one line rather than
- * hunting for every copy of it.
+ * The footer, the contact page and the hoodies page read it from here, so changing the number is
+ * editing one line rather than hunting for every copy of it.
  *
  * Client-safe: strings, no database code.
  */

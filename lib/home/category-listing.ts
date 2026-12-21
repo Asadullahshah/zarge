@@ -90,9 +90,6 @@ export const CATEGORY_LISTING: CategoryListing = {
       nativeLabel: "ښایست",
       // Each hoodie tile leads to the hoodies page filtered to that
       // collection, where the collection's story is told above its pieces.
-      // They used to point at the `hoodies` category, which reads the
-      // catalogue — and the drop is sold on pre-order and is not in it, so the
-      // tile landed on an empty collection saying no products were found.
       href: hoodiesHref(HOODIE_FILTERS.PLAIN),
       photo: {
         // The plain hoodies, which carry no scene on the back — only the

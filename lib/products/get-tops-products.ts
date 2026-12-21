@@ -1,6 +1,10 @@
 import { sqlCacheable as sql } from "@/lib/db"
 import { isProductComingSoon } from "@/lib/products/product-tags"
-import { NAVIGATION_CATEGORY_SLUGS, SHIRT_COLLECTION_SLUGS } from "@/lib/navigation/navigation-types"
+import {
+  HOODIE_COLLECTION_SLUGS,
+  NAVIGATION_CATEGORY_SLUGS,
+  SHIRT_COLLECTION_SLUGS,
+} from "@/lib/navigation/navigation-types"
 import {
   TOPS_FILTERS,
   TOPS_SORTS,
@@ -30,7 +34,10 @@ const SHIRT_CATEGORY_SLUGS: string[] = [
   NAVIGATION_CATEGORY_SLUGS.SHIRTS,
 ]
 
-const HOODIE_CATEGORY_SLUGS: string[] = [NAVIGATION_CATEGORY_SLUGS.HOODIES]
+const HOODIE_CATEGORY_SLUGS: string[] = [
+  ...HOODIE_COLLECTION_SLUGS,
+  NAVIGATION_CATEGORY_SLUGS.HOODIES,
+]
 
 /** Size buttons always read S, M, L, XL in this order, whatever order the variants come back in. */
 const SIZE_ORDER: { fullLabel: string; shortLabel: string }[] = [

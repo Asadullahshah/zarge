@@ -25,7 +25,6 @@ interface CartItem {
   total: number
   images: CartItemImage[]
   size?: string
-  color?: string
 }
 
 interface CartResponse {
@@ -192,9 +191,9 @@ export function MiniCart() {
                       {item.productName}
                     </Link>
 
-                    {(item.size || item.color) && (
+                    {item.size && (
                       <p className="mt-0.5 text-xs text-gray-500">
-                        {[item.size, item.color].filter(Boolean).join(" · ")}
+                        {item.size}
                       </p>
                     )}
 

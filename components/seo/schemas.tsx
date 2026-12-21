@@ -2,9 +2,14 @@ import { Product, Category } from "@/lib/types"
 
 interface ProductSchemaProps {
   product: any
+  /** The product's own page, when that is not `/product/<slug>`. */
+  pagePath?: string
 }
 
-export function ProductSchema({ product }: ProductSchemaProps) {
+export function ProductSchema({
+  product,
+  pagePath = `/product/${product.slug}`,
+}: ProductSchemaProps) {
   const price = parseFloat(product.sale_price || product.price)
   const originalPrice = product.sale_price ? parseFloat(product.price) : null
   const primaryImage = product.images?.find((img: any) => img.is_primary) || product.images?.[0]
@@ -22,7 +27,7 @@ export function ProductSchema({ product }: ProductSchemaProps) {
     },
     offers: {
       "@type": "Offer",
-      url: `${process.env.NEXT_PUBLIC_APP_URL || "https://www.zargeofficial.com"}/product/${product.slug}`,
+      url: `${process.env.NEXT_PUBLIC_APP_URL || "https://www.zargeofficial.com"}${pagePath}`,
       priceCurrency: "PKR",
       price: price.toString(),
       availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",

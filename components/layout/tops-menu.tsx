@@ -9,8 +9,8 @@ import {
   type NavigationProduct,
   type NavigationTree,
 } from "@/lib/navigation/navigation-types"
-import { groupHoodiesByStyle } from "@/lib/hoodies/hoodie-drop"
-import { HOODIES_HREF, hoodieHref } from "@/lib/hoodies/hoodie-filters"
+import { findHoodieCollectionSettings } from "@/lib/hoodies/hoodie-drop"
+import { HOODIES_HREF, hoodieHref, hoodiesHref } from "@/lib/hoodies/hoodie-filters"
 
 /**
  * The Tops mega menu and the Bottoms "coming soon" entry (deck slide 7, and
@@ -36,9 +36,11 @@ const PANEL_CLOSE_DELAY_MS = 150
  */
 function MenuProductItem({
   product,
+  href,
   isNewest,
 }: {
   product: NavigationProduct
+  href: string
   isNewest?: boolean
 }) {
   if (product.isComingSoon) {
@@ -58,7 +60,7 @@ function MenuProductItem({
   return (
     <li>
       <Link
-        href={`/product/${product.slug}`}
+        href={href}
         className="flex items-center gap-2 py-1.5 text-sm text-black/70 transition-colors hover:text-black"
       >
         {product.name}
@@ -92,14 +94,7 @@ function MenuSectionHeading({ label, href }: { label: string; href?: string }) {
 
 /** The Shirts and Hoodies columns, shared by the desktop panel and the mobile accordion. */
 function TopsMenuSections({ navigationTree }: { navigationTree: NavigationTree }) {
-  // Only the shirts are read from the catalogue. The hoodies column is served
-  // from the drop file — see the comment over that column below.
-  const { shirtCollections, hasShirtsCategory } = navigationTree
-
-  // Split into Embroidered and Plain so the hoodies column reads the way the
-  // shirts column does — a heading per collection, its pieces beneath it —
-  // rather than as one flat run of four names.
-  const hoodieStyleGroups = groupHoodiesByStyle()
+  const { shirtCollections, hoodieCollections, hasShirtsCategory } = navigationTree
 
   return (
     <div className="flex flex-col gap-8 sm:flex-row sm:gap-12">
@@ -122,7 +117,11 @@ function TopsMenuSections({ navigationTree }: { navigationTree: NavigationTree }
                 {collection.products.length > 0 && (
                   <ul className="mt-1">
                     {collection.products.map((product) => (
-                      <MenuProductItem key={product.slug} product={product} />
+                      <MenuProductItem
+                        key={product.slug}
+                        product={product}
+                        href={`/product/${product.slug}`}
+                      />
                     ))}
                   </ul>
                 )}
@@ -132,49 +131,44 @@ function TopsMenuSections({ navigationTree }: { navigationTree: NavigationTree }
         </div>
       )}
 
-      {/* HOODIES
-          Listed from `lib/hoodies/hoodie-drop.ts` rather than from the
-          navigation tree, because that is where the hoodie pages themselves
-          read from: the drop is sold on pre-order and is not in the catalogue,
-          so a menu built from the catalogue would either be empty — which is
-          what it was, reading "the winter drop lands soon" — or link to
-          `/product/<slug>` pages that do not exist. When the drop is entered
-          in the admin panel, this column and those pages move back to the
-          catalogue together. */}
+      {/* HOODIES — set out like the shirts: a heading per collection, linking to
+          the hoodies page narrowed to it, with its pieces beneath. */}
       <div className="min-w-[200px]">
         <MenuSectionHeading label="Hoodies" href={HOODIES_HREF} />
         <div className="mt-4 flex flex-col gap-5">
-          {hoodieStyleGroups.map((group) => (
-            <div key={group.style}>
-              {/* The style's own heading, set and spaced exactly like a shirt
-                  collection's, and linking to the listing page already
-                  filtered to it. */}
-              <Link
-                href={group.href}
-                className="text-[11px] uppercase tracking-[0.2em] text-black/50 transition-colors hover:text-black"
-              >
-                {group.label}
-              </Link>
-              <ul className="mt-1">
-                {group.hoodies.map((hoodie) => (
-                  <li key={hoodie.slug}>
-                    <Link
-                      href={hoodieHref(hoodie.slug)}
-                      className="flex items-center gap-2 py-1.5 text-sm text-black/70 transition-colors hover:text-black"
-                    >
-                      {hoodie.name}
-                      <span
-                        className="text-[10px] uppercase tracking-[0.2em]"
-                        style={{ color: ZARGE_GOLD }}
-                      >
-                        Pre-order
+          {hoodieCollections.map((collection) => {
+            const settings = findHoodieCollectionSettings(collection.slug)
+
+            return (
+              <div key={collection.slug}>
+                <Link
+                  href={hoodiesHref(settings?.style)}
+                  className="text-[11px] uppercase tracking-[0.2em] text-black/50 transition-colors hover:text-black"
+                >
+                  {collection.name}
+                  {/* The name in its own script, at normal letterspacing. */}
+                  {settings && (
+                    <>
+                      {" ("}
+                      <span dir="rtl" className="tracking-normal">
+                        {settings.nativeName}
                       </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+                      {")"}
+                    </>
+                  )}
+                </Link>
+                <ul className="mt-1">
+                  {collection.products.map((product) => (
+                    <MenuProductItem
+                      key={product.slug}
+                      product={product}
+                      href={hoodieHref(product.slug)}
+                    />
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
         </div>
       </div>
     </div>

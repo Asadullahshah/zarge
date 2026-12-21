@@ -50,7 +50,6 @@ export function SiteHeader({
   // On those the header goes transparent and reads the section underneath it
   // to decide whether to wear light or dark text.
   const overHero = headerFloatsOverHero(pathname)
-  const isCheckoutPage = pathname.startsWith("/checkout")
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -224,11 +223,9 @@ export function SiteHeader({
 
               {/* Right: cart */}
               <div className="relative z-[61] flex items-center">
-                {!isCheckoutPage && (
-                  <div className={`transition-colors duration-300 ${cartClass}`}>
-                    <CartButton />
-                  </div>
-                )}
+                <div className={`transition-colors duration-300 ${cartClass}`}>
+                  <CartButton />
+                </div>
               </div>
             </div>
           </div>

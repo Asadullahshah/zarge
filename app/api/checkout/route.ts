@@ -7,6 +7,7 @@ import { sendOrderConfirmationWhatsApp } from "@/lib/services/whatsapp"
 import { formatDateTimeInKarachi } from "@/lib/date-utils"
 import { generateOrderNumber } from "@/lib/utils"
 import { getCheckoutRates } from "@/lib/store/store-settings"
+import { addressSchema, customerEmailSchema, customerPhoneSchema } from "@/lib/checkout/checkout-schema"
 import { findEnabledDiscountCode, computeDiscountAmount } from "@/lib/store/discount-codes"
 
 const stripeSecret = process.env.STRIPE_SECRET_KEY
@@ -24,14 +25,32 @@ function getSessionId() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { email, phone, paymentMethod = "STRIPE", shippingAddress, billingAddress, discountCode } = body
+    const { paymentMethod = "STRIPE", discountCode } = body
 
-    if ((!email && !phone) || !shippingAddress) {
+    // The same rules the form applies, checked again here because a request
+    // does not have to come from the form. The phone number is required: the
+    // shop calls every customer to confirm the order before sending it.
+    const checkedEmail = customerEmailSchema.safeParse(body.email)
+    const checkedPhone = customerPhoneSchema.safeParse(body.phone)
+    const checkedShippingAddress = addressSchema.safeParse(body.shippingAddress)
+    const checkedBillingAddress = addressSchema.safeParse(body.billingAddress ?? body.shippingAddress)
+
+    if (
+      !checkedEmail.success ||
+      !checkedPhone.success ||
+      !checkedShippingAddress.success ||
+      !checkedBillingAddress.success
+    ) {
       return NextResponse.json(
-        { error: "An email or phone number, and a shipping address, are required" },
+        { error: "Please check your email, phone number and address, and try again." },
         { status: 400 }
       )
     }
+
+    const email = checkedEmail.data
+    const phone = checkedPhone.data
+    const shippingAddress = checkedShippingAddress.data
+    const billingAddress = checkedBillingAddress.data
 
     if (!paymentMethod || !["STRIPE", "COD", "BANK"].includes(paymentMethod)) {
       return NextResponse.json(
@@ -71,11 +90,9 @@ export async function POST(request: NextRequest) {
         p.name as product_name,
         p.price as product_price,
         p.sale_price as product_sale_price,
-        v.price as variant_price,
         (SELECT url FROM product_images WHERE product_id = p.id AND is_primary = true ORDER BY "order" ASC LIMIT 1) as product_image_url
       FROM cart_items ci
       INNER JOIN products p ON ci.product_id = p.id
-      LEFT JOIN variants v ON ci.variant_id = v.id
       WHERE ci.cart_id = ${cartData.id}
     `
 
@@ -100,10 +117,10 @@ export async function POST(request: NextRequest) {
     }> = []
 
     for (const item of items) {
-      // Always use sale price if available, otherwise use variant price, then regular price
-      const price = parseFloat(
-        item.product_sale_price || item.variant_price || item.product_price
-      )
+      // The same price the product page and the cart show. Variants carry a
+      // price column of their own, but nothing on the site displays it, so
+      // charging it could bill a customer an amount they were never shown.
+      const price = parseFloat(item.product_sale_price || item.product_price)
       const itemTotal = price * item.quantity
       subtotal += itemTotal
 
@@ -186,9 +203,9 @@ export async function POST(request: NextRequest) {
           shipping_address, billing_address, payment_method,
           discount_code, discount_amount
         ) VALUES (
-          ${orderNumber}, ${email}, ${phone || null}, 'PENDING', 'PENDING',
+          ${orderNumber}, ${email}, ${phone}, 'PENDING', 'PENDING',
           ${subtotal}, ${tax}, ${shipping}, ${finalTotal}, 'PKR',
-          ${JSON.stringify(shippingAddress)}, ${billingAddress ? JSON.stringify(billingAddress) : null}, ${paymentMethod},
+          ${JSON.stringify(shippingAddress)}, ${JSON.stringify(billingAddress)}, ${paymentMethod},
           ${appliedDiscountCode}, ${discountAmount}
         ) RETURNING *
       `
@@ -207,23 +224,26 @@ export async function POST(request: NextRequest) {
       await sql`DELETE FROM cart_items WHERE cart_id = ${cartData.id}`
       await sql`DELETE FROM carts WHERE id = ${cartData.id}`
 
-      // Send order confirmation email (only when an email was provided)
-      if (email) {
-        await sendOrderConfirmationEmailSMTP({
+      const findCartItem = (productId: string) =>
+        items.find((cartItem: any) => cartItem.product_id === productId)
+
+      // The email and the WhatsApp message go out together. One after the
+      // other, a WhatsApp message that keeps failing and retrying held the
+      // customer on "Placing your order…" for several seconds more. Neither
+      // throws: the order is already placed whether or not they arrive.
+      await Promise.all([
+        sendOrderConfirmationEmailSMTP({
           orderNumber: orderNumber,
           email: email,
           customerName: `${shippingAddress.firstName} ${shippingAddress.lastName}`,
-          orderItems: orderItemsData.map((itemData) => {
-            const product = items.find((i: any) => i.product_id === itemData.product_id)
-            return {
-              name: product?.product_name || 'Product',
-              quantity: itemData.quantity,
-              price: itemData.price,
-              size: itemData.size || undefined,
-              color: itemData.color || undefined,
-              imageUrl: product?.product_image_url || undefined,
-            }
-          }),
+          orderItems: orderItemsData.map((itemData) => ({
+            name: itemData.product_name,
+            quantity: itemData.quantity,
+            price: itemData.price,
+            size: itemData.size || undefined,
+            color: itemData.color || undefined,
+            imageUrl: findCartItem(itemData.product_id)?.product_image_url || undefined,
+          })),
           subtotal: subtotal,
           tax: tax,
           shipping: shipping,
@@ -234,22 +254,15 @@ export async function POST(request: NextRequest) {
           shippingAddress: shippingAddress,
           paymentMethod: paymentMethod,
           orderDate: formatDateTimeInKarachi(new Date()),
-        })
-      }
-
-      // Send order confirmation WhatsApp message (only when a phone number was provided)
-      if (phone) {
-        await sendOrderConfirmationWhatsApp(
+        }),
+        sendOrderConfirmationWhatsApp(
           orderData,
-          orderItemsData.map((itemData) => {
-            const product = items.find((i: any) => i.product_id === itemData.product_id)
-            return {
-              name: product?.product_name || "Product",
-              quantity: itemData.quantity,
-            }
-          })
-        )
-      }
+          orderItemsData.map((itemData) => ({
+            name: itemData.product_name,
+            quantity: itemData.quantity,
+          }))
+        ),
+      ])
 
       return NextResponse.json({
         orderNumber,
@@ -296,9 +309,9 @@ export async function POST(request: NextRequest) {
       metadata: {
         orderNumber: orderNumber,
         email: email,
-        phone: phone || '',
+        phone: phone,
         shippingAddress: JSON.stringify(shippingAddress),
-        billingAddress: billingAddress ? JSON.stringify(billingAddress) : '',
+        billingAddress: JSON.stringify(billingAddress),
         subtotal: subtotal.toString(),
         tax: tax.toString(),
         shipping: shipping.toString(),

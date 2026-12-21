@@ -81,6 +81,30 @@ export async function findOrCreateVariant(
 }
 
 /**
+ * The variant a customer means when they pick a size and are never asked for a
+ * colour.
+ *
+ * Stock is still recorded per size and colour in the admin panel, so one size
+ * can have several variants: the colour on sale now and older ones that sold
+ * out. The one with the most stock is the one that can be sent. Null when the
+ * product has no variant in that size.
+ */
+export async function findVariantForSize(
+  productId: string,
+  size: string
+): Promise<string | null> {
+  const variants = await sql`
+    SELECT id FROM variants
+    WHERE product_id = ${productId}
+      AND options @> ${JSON.stringify({ size })}::jsonb
+    ORDER BY stock DESC, created_at DESC
+    LIMIT 1
+  `
+
+  return variants[0]?.id ?? null
+}
+
+/**
  * Get variant stock for a specific size/color combination
  */
 export async function getVariantStock(

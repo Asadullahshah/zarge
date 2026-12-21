@@ -1,12 +1,14 @@
 import { sqlCacheable as sql } from "@/lib/db"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Metadata } from "next"
 import { ProductSchema, BreadcrumbSchema } from "@/components/seo/schemas"
 import { AddToCartButton } from "./add-to-cart-button"
 import { formatPrice } from "@/lib/utils"
-import { ColorImageProvider } from "./color-image-provider"
+import { ProductOverview } from "./product-overview"
 import { ReviewsSection } from "./reviews-section"
 import dynamic from "next/dynamic"
+import { findHoodieCollectionSettings } from "@/lib/hoodies/hoodie-drop"
+import { hoodieHref } from "@/lib/hoodies/hoodie-filters"
 
 const RelatedProductsRow = dynamic(
   () => import("@/components/product/related-products-row").then((mod) => ({ default: mod.RelatedProductsRow })),
@@ -340,8 +342,17 @@ export default async function ProductPage({
 }: {
   params: { slug: string }
 }) {
+  const productToShow = await getProduct(params.slug)
+
+  // A hoodie has a page of its own. The cart, the search and the order emails
+  // link to every product by this address, so it sends them on.
+  const isHoodie = productToShow?.categories.some((category: any) =>
+    findHoodieCollectionSettings(category.slug)
+  )
+  if (isHoodie) redirect(hoodieHref(params.slug))
+
   try {
-    const product = await getProduct(params.slug)
+    const product = productToShow
     
     // Revalidate this page every 10 seconds to show updated stock
     // This ensures stock updates are reflected quickly
@@ -356,31 +367,12 @@ export default async function ProductPage({
     { name: product.name, url: `/product/${product.slug}` },
   ]
 
-  // Extract unique colors from images and combine with available_colors
-  const imageColors: string[] = product.images
-    ?.map((img: any) => img.color)
-    .filter((color: string | null | undefined) => color && color.trim() !== '') as string[] || []
-  
-  const uniqueImageColors: string[] = Array.from(new Set(imageColors.map((c: string) => c.trim().toLowerCase())))
-    .map((lowerColor: string) => {
-      // Find original case from images
-      const original = imageColors.find((c: string) => c.trim().toLowerCase() === lowerColor)
-      return original?.trim() || lowerColor
-    })
-
-  const productAvailableColors = product.available_colors || []
-  const allAvailableColors = Array.from(new Set([
-    ...productAvailableColors,
-    ...uniqueImageColors
-  ]))
-
   const productData = {
     ...product,
     slug: product.slug,
     price: parseFloat(product.price),
     sale_price: product.sale_price ? parseFloat(product.sale_price) : undefined,
     available_sizes: product.available_sizes || [],
-    available_colors: allAvailableColors,
     measurements: product.measurements || {},
     variants: product.variants || [], // Include variants for availability checking
   }
@@ -472,7 +464,7 @@ export default async function ProductPage({
           ))}
         </nav>
 
-        <ColorImageProvider
+        <ProductOverview
           images={product.images || []}
           productName={product.name}
           productData={productData}
@@ -567,7 +559,6 @@ export default async function ProductPage({
                     sale_price: similarProduct.sale_price ? parseFloat(similarProduct.sale_price) : undefined,
                     images: images || [],
                     shortDesc: similarProduct.short_desc,
-                    available_colors: similarProduct.available_colors || [],
                     available_sizes: similarProduct.available_sizes || [],
                     stock: similarProduct.stock ? parseInt(String(similarProduct.stock)) : 0,
                   }

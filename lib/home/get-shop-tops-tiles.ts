@@ -116,9 +116,8 @@ function buildTile({
     // Lower case on purpose: the design sets these as "Shop shirts", not
     // "Shop Shirts". The name is capitalised, so it is lowered here.
     actionLabel: `Shop ${name.toLowerCase()}`,
-    // The hoodies have a page of their own, because the drop is sold on
-    // pre-order and is not in the catalogue the all-tops grid reads. The
-    // shirts are in the catalogue, so their tile still filters that grid.
+    // The hoodies have a page of their own, which tells the collections'
+    // stories. The shirts do not, so their tile filters the all-tops grid.
     href: id === TOPS_FILTERS.HOODIES ? HOODIES_HREF : allTopsHref(id),
     photo: desktopSrc
       ? {

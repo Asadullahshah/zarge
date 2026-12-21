@@ -13,16 +13,18 @@ import {
  * brand's own hand — so it is shown as the artwork it is instead of being
  * redrawn in HTML, which would lose all of that.
  *
- * It is still readable to anyone who cannot see it: `alt` carries every
- * measurement in the picture, so a screen reader hears the three sizes and
- * their numbers rather than "size chart".
+ * It is still readable to anyone who cannot see it: the brand's own chart
+ * carries every measurement in its `alt`. A different chart uploaded in the
+ * admin panel comes with no such description, so it is only named.
  *
  * Square, and sized by the column it sits in. `sizes` tells Next how wide it
  * will actually be drawn — it never exceeds the 28rem of its own container,
  * and on a phone it is the full width of the column — so the browser fetches
  * a few hundred pixels of a 2000px picture rather than all of it.
  */
-export function HoodieSizeChart() {
+export function HoodieSizeChart({ imageUrl = HOODIE_SIZE_CHART_IMAGE }: { imageUrl?: string }) {
+  const isBrandChart = imageUrl === HOODIE_SIZE_CHART_IMAGE
+
   return (
     <section aria-labelledby="hoodie-size-chart-heading">
       <h2
@@ -34,8 +36,8 @@ export function HoodieSizeChart() {
 
       <div className="relative mt-4 aspect-square w-full max-w-md overflow-hidden border border-black/10">
         <Image
-          src={HOODIE_SIZE_CHART_IMAGE}
-          alt={HOODIE_SIZE_CHART_IMAGE_ALT}
+          src={imageUrl}
+          alt={isBrandChart ? HOODIE_SIZE_CHART_IMAGE_ALT : "Hoodie size chart"}
           fill
           sizes="(min-width: 1024px) 28rem, 100vw"
           className="object-contain"

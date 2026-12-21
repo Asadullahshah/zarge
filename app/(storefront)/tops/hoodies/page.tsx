@@ -2,22 +2,16 @@ import { Metadata } from "next"
 import { HoodieCard } from "@/components/hoodies/hoodie-card"
 import { HoodieDropBanner } from "@/components/hoodies/hoodie-drop-banner"
 import { HoodieStyleFilter } from "@/components/hoodies/hoodie-style-filter"
-import { PreorderOnWhatsappButton } from "@/components/hoodies/preorder-on-whatsapp-button"
-import {
-  HOODIE_COLLECTIONS,
-  HOODIE_PREORDER_NOTE,
-  PREORDER_MESSAGE_FOR_DROP,
-  countHoodiesByStyle,
-  hoodiesOfStyle,
-} from "@/lib/hoodies/hoodie-drop"
-import { HOODIE_FILTERS, parseHoodieFilter } from "@/lib/hoodies/hoodie-filters"
+import { OrderHoodieNowButton } from "@/components/hoodies/order-hoodie-now-button"
+import { HOODIE_ORDER_NOTE, ORDER_MESSAGE_FOR_DROP } from "@/lib/hoodies/hoodie-drop"
+import { getHoodieCollections, type HoodiePhoto } from "@/lib/hoodies/get-hoodies"
+import { HOODIE_FILTERS, HOODIE_STYLES, parseHoodieFilter } from "@/lib/hoodies/hoodie-filters"
 
 /**
- * The hoodie drop, all four pieces on one page, in their two collections.
+ * Every hoodie on one page, in their two collections.
  *
- * The drop is not in the catalogue — it is sold on pre-order, by conversation
- * — so this page asks the database for nothing and reads
- * `lib/hoodies/hoodie-drop.ts` instead. See that file for why.
+ * The collections and their pieces are the ones in the admin panel: publishing
+ * a product into Meena or Khayst there is what puts it on this page.
  *
  * The page is laid out as the two collections, each under its own name and
  * story: Meena, the embroidered pieces, and Khayst, the plain ones. The
@@ -34,20 +28,47 @@ export const metadata: Metadata = {
   // The root layout appends "| Zargé" through its title template.
   title: "Hoodies",
   description:
-    "The Zargé winter hoodie drop — four oversized pieces in 460 GSM fleece, two embroidered and two plain, made to order.",
+    "The Zargé winter hoodie drop — oversized pieces in 460 GSM fleece, embroidered and plain.",
 }
 
-export default function HoodiesPage({
+/**
+ * How long a stored copy of the catalogue reads on this page may be used. The
+ * admin panel throws it away as soon as a product changes.
+ */
+export const revalidate = 300
+
+export default async function HoodiesPage({
   searchParams,
 }: {
   searchParams: { style?: string }
 }) {
   const filter = parseHoodieFilter(searchParams.style)
-  const counts = countHoodiesByStyle()
+  const allCollections = await getHoodieCollections()
+
+  /** How many hoodies a filter button would show. */
+  const countOfStyle = (style: string) =>
+    allCollections
+      .filter((collection) => collection.style === style)
+      .reduce((total, collection) => total + collection.hoodies.length, 0)
+
+  const embroideredCount = countOfStyle(HOODIE_STYLES.EMBROIDERED)
+  const plainCount = countOfStyle(HOODIE_STYLES.PLAIN)
+  const counts = {
+    all: embroideredCount + plainCount,
+    embroidered: embroideredCount,
+    plain: plainCount,
+  }
+
+  // The first two photographs in reading order, which are the embroidered pair.
+  const bannerPhotos = allCollections
+    .flatMap((collection) => collection.hoodies)
+    .map((hoodie) => hoodie.cardPhoto)
+    .filter((photo): photo is HoodiePhoto => photo !== undefined)
+    .slice(0, 2)
 
   // All shows both collections; a style filter narrows the page to the one
   // collection whose pieces carry that style.
-  const collections = HOODIE_COLLECTIONS.filter(
+  const collections = allCollections.filter(
     (collection) => filter === HOODIE_FILTERS.ALL || collection.style === filter
   )
 
@@ -58,12 +79,24 @@ export default function HoodiesPage({
 
   return (
     <div className="bg-white">
-      <div data-theme="dark">
-        <HoodieDropBanner />
-      </div>
+      {bannerPhotos.length === 2 ? (
+        <div data-theme="dark">
+          <HoodieDropBanner photos={bannerPhotos} />
+        </div>
+      ) : (
+        <h1 className="pt-14 text-center font-sans text-3xl font-bold text-[#1a1a1a]">
+          Hoodies
+        </h1>
+      )}
 
       <div className="mx-auto w-full max-w-7xl px-4 py-14 md:px-8 md:py-20">
         <HoodieStyleFilter activeFilter={filter} counts={counts} />
+
+        {collections.length === 0 && (
+          <p className="py-16 text-center text-sm text-gray-500">
+            No hoodies to show right now. Please check back soon.
+          </p>
+        )}
 
         {/* One block per collection: its name and story, then its pieces.
             When both are shown they sit in two columns from the medium
@@ -80,7 +113,6 @@ export default function HoodiesPage({
           }
         >
           {collections.map((collection) => {
-            const hoodies = hoodiesOfStyle(collection.style)
             const storyParagraphs = collection.story
               .split(/\n\s*\n/)
               .map((paragraph) => paragraph.trim())
@@ -135,7 +167,7 @@ export default function HoodiesPage({
                       : "mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4"
                   }
                 >
-                  {hoodies.map((hoodie) => (
+                  {collection.hoodies.map((hoodie) => (
                     <HoodieCard key={hoodie.slug} hoodie={hoodie} />
                   ))}
                 </div>
@@ -144,20 +176,16 @@ export default function HoodiesPage({
           })}
         </div>
 
-        {/* How to actually buy one, said once at the foot of the page. A
-            customer who has scrolled past the pieces without a price on them
-            has earned an explanation. */}
+        {/* How to buy one, said once at the foot of the page. */}
         <section className="mx-auto mt-20 max-w-xl border-t border-black/10 pt-12 text-center md:mt-28">
           <h2 className="font-poppins text-xs uppercase tracking-[0.3em] text-[#1a1a1a]">
             How to order
           </h2>
           <p className="font-poppins mx-auto mt-4 max-w-md text-[13px] font-light leading-relaxed text-gray-600">
-            {HOODIE_PREORDER_NOTE}
+            {HOODIE_ORDER_NOTE}
           </p>
           <div className="mx-auto mt-8 max-w-xs">
-            {/* No one piece has been chosen on this page, so the message
-                speaks for the drop rather than naming a hoodie. */}
-            <PreorderOnWhatsappButton message={PREORDER_MESSAGE_FOR_DROP} />
+            <OrderHoodieNowButton message={ORDER_MESSAGE_FOR_DROP} />
           </div>
         </section>
       </div>

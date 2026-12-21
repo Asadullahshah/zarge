@@ -24,7 +24,7 @@ Full-featured e-commerce platform for fashion, formal/semi-formal apparel, and h
 - Product detail pages with image gallery, variants (size/color/material), size charts, and FAQ sections
 - Customer reviews with star ratings and review submission
 - Cart (persisted via context) and multi-step checkout
-- Stripe card checkout **and** manual bank transfer checkout (with payment screenshot upload for verification)
+- Stripe card checkout **and** manual bank transfer checkout (verified with the customer by phone)
 - Order confirmation, order lookup/tracking by order number
 - Static pages: About, Contact, Privacy Policy, Terms, Shipping Policy, Exchange Policy
 - Contact form wired to email/database
@@ -47,7 +47,7 @@ Full-featured e-commerce platform for fashion, formal/semi-formal apparel, and h
 - REST API routes under `app/api` for products, categories, cart, checkout, discount codes, sales, contact, settings (shipping/payment/checkout rates), uploads, and Stripe webhooks
 - Automatic stock decrement on order placement
 - Order notifications sent over email (Resend/SMTP) and WhatsApp (Meta Cloud API), with retry/backoff on WhatsApp sends
-- Order confirmation email requests a bank-transfer screenshot for manual payment verification
+- Order email tells the customer the shop will call to verify and confirm the order (and any bank transfer)
 - Image uploads via Vercel Blob with drag-and-drop (`react-dropzone`), including Next.js `Image`-optimized rendering
 - DB migration runner and seed/setup scripts (admin creation, reviews table, discount codes table, site settings table, test product data)
 

@@ -27,6 +27,14 @@ export const NAVIGATION_CATEGORY_SLUGS = {
 export const SHIRT_COLLECTION_SLUGS = ["still-becoming", "unspoken-resilience"] as const
 
 /**
+ * The two hoodie collections, embroidered then plain. Categories in the admin
+ * panel like the shirt collections above, and what makes a product a hoodie:
+ * the admin form keeps each product in one category, so there is no separate
+ * "hoodies" one to tick as well.
+ */
+export const HOODIE_COLLECTION_SLUGS = ["meena", "khayst"] as const
+
+/**
  * Where "see every top on one page" points — the all-tops page.
  */
 export const ALL_TOPS_HREF = "/tops"
@@ -39,7 +47,7 @@ export type NavigationProduct = {
   isComingSoon: boolean
 }
 
-/** A shirt collection and the shirts inside it (slide 7, markers 1–2). */
+/** A collection and the products inside it (slide 7, markers 1–2). */
 export type NavigationCollection = {
   name: string
   slug: string
@@ -50,18 +58,15 @@ export type NavigationCollection = {
 export type NavigationTree = {
   /** Shirt collections with their shirts underneath. */
   shirtCollections: NavigationCollection[]
-  /** All hoodies, newest first (slide 7, marker 3). Empty until hoodies exist. */
-  hoodies: NavigationProduct[]
+  /** Hoodie collections with their hoodies underneath (slide 7, marker 3). */
+  hoodieCollections: NavigationCollection[]
   /** True once a `shirts` category exists, so the menu only links to real pages. */
   hasShirtsCategory: boolean
-  /** True once a `hoodies` category exists. */
-  hasHoodiesCategory: boolean
 }
 
 /** Rendered when the tree could not be loaded — a menu with no product lists. */
 export const EMPTY_NAVIGATION_TREE: NavigationTree = {
   shirtCollections: [],
-  hoodies: [],
+  hoodieCollections: [],
   hasShirtsCategory: false,
-  hasHoodiesCategory: false,
 }
