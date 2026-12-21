@@ -314,13 +314,29 @@ export const HOODIES: Hoodie[] = [
     style: HOODIE_STYLES.PLAIN,
     photos: [
       {
+        src: "/img/hoodies/maroon-script-close-up.jpg",
+        alt: "Close-up of the chest of the maroon oversized hoodie, the Zargé script embroidered in cream thread below the hood",
+      },
+      {
+        src: "/img/hoodies/maroon-front-worn.jpg",
+        alt: "A man wearing the maroon oversized hoodie in front of a carpet, the Zargé script embroidered on the chest in the same maroon thread",
+        showOnHomeRow: true,
+      },
+      {
+        src: "/img/hoodies/maroon-side.jpg",
+        alt: "The maroon oversized hoodie from the side, showing the dropped shoulder and the hood",
+      },
+      {
+        src: "/img/hoodies/maroon-back.jpg",
+        alt: "The maroon oversized hoodie from behind, plain across the back",
+      },
+      {
         src: "/img/hoodies/maroon-tonal-worn.jpg",
         alt: "A man wearing the maroon oversized hoodie, the Zargé script embroidered in the same maroon thread",
       },
       {
         src: "/img/hoodies/maroon-tonal.jpg",
         alt: "The maroon hoodie laid flat, the Zargé script raised in the same maroon thread",
-        showOnHomeRow: true,
       },
     ],
     tagline: "The script in its own colour, read close up",
@@ -334,13 +350,24 @@ export const HOODIES: Hoodie[] = [
     style: HOODIE_STYLES.PLAIN,
     photos: [
       {
+        src: "/img/hoodies/black-front-worn.jpg",
+        alt: "A man wearing the black oversized hoodie in front of a carpet, the Zargé script embroidered on the chest in the same black thread",
+      },
+      {
+        src: "/img/hoodies/black-side.jpg",
+        alt: "The black oversized hoodie from the side, showing the dropped shoulder and the hood",
+      },
+      {
+        src: "/img/hoodies/black-back.jpg",
+        alt: "The black oversized hoodie from behind, plain across the back",
+      },
+      {
         src: "/img/hoodies/black-tonal-worn.jpg",
         alt: "A man wearing the black oversized hoodie, the Zargé script embroidered in the same black thread",
       },
       {
         src: "/img/hoodies/black-tonal.jpg",
         alt: "The black hoodie laid flat, the Zargé script raised in the same black thread",
-        showOnHomeRow: true,
       },
     ],
     tagline: "The script in its own colour, read close up",

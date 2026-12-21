@@ -98,7 +98,10 @@ export const CATEGORY_LISTING: CategoryListing = {
         // The plain hoodies, which carry no scene on the back — only the
         // Zargé name stitched small on the chest. Khayst is Pashto for
         // beauty, and this is beauty with nothing added: one word on cloth.
-        src: "/img/khayst-zarge-chest.webp",
+        // The same photograph the Burgundy hoodie's own page opens on, read
+        // from `public/img/hoodies/` rather than copied here, so the tile and
+        // the page cannot drift apart.
+        src: "/img/hoodies/maroon-script-close-up.jpg",
         alt: "The Zargé name embroidered in cream thread on the chest of a maroon hoodie",
         // No focal point: the file is already cut to the tile's own 3:4, so
         // the browser crops nothing and the stitching stays where it was put.
