@@ -41,6 +41,8 @@ const CATALOGUE_PAGES = [
   "/sale",
   "/category/[slug]",
   "/product/[slug]",
+  "/tops/hoodies",
+  "/tops/hoodies/[slug]",
 ] as const
 
 /** A product, price, sale, stock flag or review changed. */

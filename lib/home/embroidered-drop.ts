@@ -103,7 +103,7 @@ export const FEATURED_EMBROIDERED_DROP: EmbroideredDrop = {
   // opening film; the film is gone, so they live here, at the foot of the
   // first thing on the page.
   primaryAction: {
-    label: "Pre-order Hoodies",
+    label: "Order Now",
     href: HOODIES_HREF,
   },
   secondaryAction: {

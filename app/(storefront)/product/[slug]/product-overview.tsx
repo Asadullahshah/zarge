@@ -1,11 +1,8 @@
-"use client"
-
-import { useState } from "react"
 import { ImageGallery } from "@/components/product/image-gallery"
 import { ProductDetails } from "@/components/product/product-details"
 import { StarRatingDisplay } from "@/components/product/star-rating-display"
 
-interface ColorImageProviderProps {
+interface ProductOverviewProps {
   images: Array<{
     id: string
     url: string
@@ -29,7 +26,15 @@ interface ColorImageProviderProps {
   }>
 }
 
-export function ColorImageProvider({ 
+/**
+ * The top of a product page: the photographs on the left, the name, price,
+ * sizes and buttons on the right.
+ *
+ * It used to hold the colour a customer had picked, so the photographs could
+ * jump to match. Shirts are chosen by size alone now, so it only lays the two
+ * halves out.
+ */
+export function ProductOverview({ 
   images, 
   productName, 
   productData,
@@ -37,9 +42,7 @@ export function ColorImageProvider({
   totalReviews = 0,
   sizeChartImage = null,
   variants = []
-}: ColorImageProviderProps) {
-  const [selectedColor, setSelectedColor] = useState<string | null>(null)
-
+}: ProductOverviewProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
       {/* Product Images */}
@@ -47,7 +50,6 @@ export function ColorImageProvider({
         <ImageGallery
           images={images}
           productName={productName}
-          selectedColor={selectedColor}
         />
       </div>
 
@@ -68,8 +70,6 @@ export function ColorImageProvider({
         
         <ProductDetails 
           product={productData} 
-          selectedColor={selectedColor}
-          onColorChange={setSelectedColor}
           sizeChartImage={sizeChartImage}
           variants={variants}
         />

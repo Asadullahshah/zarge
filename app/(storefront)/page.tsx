@@ -6,8 +6,8 @@ import { FeaturedTopsSection } from "@/components/home/featured-tops-section"
 import { SeasonCollectionSection } from "@/components/home/season-collection-section"
 import { EmbroideryFilmSection } from "@/components/home/embroidery-film-section"
 import { CategoryListingSection } from "@/components/home/category-listing-section"
-import { daysUntilPreorderOpens } from "@/lib/home/preorder-window"
 import { getSeasonCollectionProducts } from "@/lib/home/season-collection"
+import { getHoodies } from "@/lib/hoodies/get-hoodies"
 import { getOurStory } from "@/lib/store/our-story"
 
 // Force dynamic rendering to show latest products
@@ -61,12 +61,13 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const ourStoryText = await getOurStory()
-
-  // One product row left on the page: the season collection under the campaign
-  // band. The row under the hero is the hoodie drop now, which is editorial
-  // rather than catalogue, so it asks the database for nothing.
-  const seasonCollection = await getSeasonCollectionProducts()
+  // Two product rows: the hoodies under the hero, and the shirts of the season
+  // collection under the campaign band.
+  const [ourStoryText, hoodies, seasonCollection] = await Promise.all([
+    getOurStory(),
+    getHoodies(),
+    getSeasonCollectionProducts(),
+  ])
 
   return (
     <div className="relative min-h-screen">
@@ -74,13 +75,12 @@ export default async function HomePage() {
       <div className="relative z-10">
 
       {/* The page opens on one full-screen photograph with the header floating
-          over it, and the pre-order countdown and two doors low on the frame —
-          nothing else. */}
-      <DiscoverHero daysUntilPreorder={daysUntilPreorderOpens()} />
+          over it, and two doors low on the frame — nothing else. */}
+      <DiscoverHero />
 
       {/* Straight out of the photograph: one line about where Zargé came from,
           then the hoodie drop, each one a clip. */}
-      <FeaturedTopsSection />
+      <FeaturedTopsSection hoodies={hoodies} />
 
       {/* Then the campaign band: one wide photograph with the season on it,
           and nothing else. */}

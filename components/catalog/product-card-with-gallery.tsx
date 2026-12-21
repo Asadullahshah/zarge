@@ -6,7 +6,6 @@ import Image from "next/image"
 import { formatPrice } from "@/lib/utils"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { getColorHex } from "@/lib/color-utils"
 
 interface ProductCardProps {
   product: {
@@ -17,9 +16,7 @@ interface ProductCardProps {
     salePrice?: number
     images?: Array<{ url: string; isPrimary?: boolean; color?: string; alt?: string }>
     shortDesc?: string
-    available_colors?: string[]
     available_sizes?: string[]
-    color_swatches?: Record<string, string>
     stock?: number
   }
 }
@@ -40,23 +37,6 @@ export function ProductCardWithGallery({ product }: ProductCardProps) {
   const hasMultipleImages = sortedImages.length > 1
   // Check if product is out of stock (stock field should already be calculated from variants if they exist)
   const isOutOfStock = (product.stock ?? 0) <= 0
-
-  // Extract colors from images and combine with available_colors
-  const imageColors = images
-    .map((img) => img.color)
-    .filter((color): color is string => !!color && color.trim() !== '')
-  
-  const uniqueImageColors = Array.from(new Set(imageColors.map((c) => c.trim().toLowerCase())))
-    .map((lowerColor) => {
-      const original = imageColors.find((c) => c.trim().toLowerCase() === lowerColor)
-      return original?.trim() || lowerColor
-    })
-
-  const productAvailableColors = product.available_colors || []
-  const allAvailableColors = Array.from(new Set([
-    ...productAvailableColors,
-    ...uniqueImageColors
-  ]))
 
   const nextImage = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -138,38 +118,6 @@ export function ProductCardWithGallery({ product }: ProductCardProps) {
             <p className="text-sm text-gray-500 mb-3 line-clamp-2 min-h-[2.5rem]">
               {product.shortDesc}
             </p>
-          )}
-          
-          {/* Available Colors */}
-          {allAvailableColors.length > 0 && (
-            <div className="mb-3">
-              <div className="flex flex-wrap gap-1.5 items-center">
-                {allAvailableColors.slice(0, 5).map((color) => {
-                  const colorHex = getColorHex(color, product.color_swatches)
-                  return (
-                    <div
-                      key={color}
-                      className="flex items-center gap-1"
-                      title={color}
-                    >
-                      <span
-                        className="w-5 h-5 rounded-full border-2 border-gray-300 flex-shrink-0"
-                        style={{ backgroundColor: colorHex }}
-                        aria-label={`${color} color`}
-                      />
-                      <span className="text-sm text-gray-500 capitalize hidden sm:inline">
-                        {color}
-                      </span>
-                    </div>
-                  )
-                })}
-                {allAvailableColors.length > 5 && (
-                  <span className="text-sm text-gray-500 ml-1">
-                    +{allAvailableColors.length - 5}
-                  </span>
-                )}
-              </div>
-            </div>
           )}
           
           {/* Available Sizes - Only show if product has stock */}

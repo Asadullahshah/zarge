@@ -1,10 +1,12 @@
 import { sqlCacheable as sql } from "@/lib/db"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Metadata } from "next"
 import Link from "next/link"
 import { CategoryFAQSchema } from "@/components/seo/category-faq-schema"
 import { ProductListing } from "@/components/catalog/product-listing"
 import { getCategoryListingProducts } from "@/lib/products/get-category-listing-products"
+import { findHoodieCollectionSettings } from "@/lib/hoodies/hoodie-drop"
+import { hoodiesHref } from "@/lib/hoodies/hoodie-filters"
 
 /**
  * The product listing page: one collection, its filter rail and its grid.
@@ -76,6 +78,10 @@ export default async function CategoryPage({
   params: { slug: string }
   searchParams: { subcategory?: string }
 }) {
+  // The hoodie collections are shown on the hoodies page, story and all.
+  const hoodieCollection = findHoodieCollectionSettings(params.slug)
+  if (hoodieCollection) redirect(hoodiesHref(hoodieCollection.style))
+
   const category = await getCategory(params.slug)
   if (!category) notFound()
 

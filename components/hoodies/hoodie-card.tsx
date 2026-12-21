@@ -1,17 +1,18 @@
 import Image from "next/image"
 import Link from "next/link"
 import { hoodieHref } from "@/lib/hoodies/hoodie-filters"
-import { cardPhotoOf, type Hoodie } from "@/lib/hoodies/hoodie-drop"
+import type { Hoodie } from "@/lib/hoodies/get-hoodies"
+import { formatPrice } from "@/lib/utils"
 
 /**
- * One hoodie in a grid: the photograph, the name, and what it is.
+ * One hoodie in a grid: the photograph, the name, the price, and the way to
+ * order it. The home page row and the hoodies page both use it, so a piece
+ * looks the same in either.
  *
- * Deliberately not the site's `ProductCard`. That card carries a price and a
- * row of size buttons that add straight to the cart, and this drop has neither
- * — it is sold on pre-order, by conversation. A product card with its price
- * and sizes greyed out would promise a purchase the site cannot complete, so
- * this card carries only what it can honour: a photograph, a name and the word
- * pre-order.
+ * Deliberately not the site's `ProductCard`, which is square: these were shot
+ * portrait, and the collection pages set the name in its own script too.
+ * "Order now" leads to the hoodie's own page, where the sizes and the Add to
+ * Cart button are.
  *
  * A server component. No state, no client JavaScript.
  */
@@ -22,20 +23,21 @@ export function HoodieCard({ hoodie }: { hoodie: Hoodie }) {
           The tee cards elsewhere on the site are square because catalogue
           photography is. */}
       <div className="aspect-[3/4] w-full overflow-hidden bg-[#f0f0ed]">
-        <Image
-          // Usually the first photograph, unless one is marked `showOnCards`
-          // in lib/hoodies/hoodie-drop.ts. The home row reads the same one,
-          // so a piece looks the same in both lists.
-          src={cardPhotoOf(hoodie).src}
-          alt={cardPhotoOf(hoodie).alt}
-          width={1086}
-          height={1448}
-          // Two columns on a phone, four from `md` up. Telling Next this is
-          // what stops it serving a desktop-width file to a phone that only
-          // has room for half a screen.
-          sizes="(max-width: 768px) 50vw, 25vw"
-          className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
-        />
+        {hoodie.cardPhoto && (
+          <Image
+            // The photograph marked Primary in the admin panel. It should be
+            // one that shows the whole hoodie, hem included.
+            src={hoodie.cardPhoto.src}
+            alt={hoodie.cardPhoto.alt}
+            width={1086}
+            height={1448}
+            // Two columns on a phone, four from `md` up. Telling Next this is
+            // what stops it serving a desktop-width file to a phone that only
+            // has room for half a screen.
+            sizes="(max-width: 768px) 50vw, 25vw"
+            className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+          />
+        )}
       </div>
 
       <div className="mt-3 text-center">
@@ -56,11 +58,28 @@ export function HoodieCard({ hoodie }: { hoodie: Hoodie }) {
           ) : null}
         </p>
 
-        {/* The price's place in the layout, holding the only thing this drop
-            can honestly say instead. */}
-        <p className="font-poppins mt-1 text-[10px] uppercase tracking-[0.2em] text-[#B8960C]">
-          Pre-order
+        <p className="font-poppins mt-1.5 text-[13px] font-medium text-[#1a1a1a]">
+          {hoodie.salePrice ? (
+            <>
+              <span className="mr-2 font-normal text-gray-400 line-through">
+                {formatPrice(hoodie.price)}
+              </span>
+              {formatPrice(hoodie.salePrice)}
+            </>
+          ) : (
+            formatPrice(hoodie.price)
+          )}
         </p>
+
+        {hoodie.stock > 0 ? (
+          <p className="font-poppins mt-1.5 text-[10px] uppercase tracking-[0.2em] text-[#B8960C]">
+            Order now
+          </p>
+        ) : (
+          <p className="font-poppins mt-1.5 text-[10px] uppercase tracking-[0.2em] text-gray-400">
+            Sold out
+          </p>
+        )}
       </div>
     </Link>
   )

@@ -12,9 +12,11 @@ interface ProductGridProps {
     salePrice?: number
     images?: Array<{ url: string; isPrimary?: boolean; color?: string }>
     shortDesc?: string
-    available_colors?: string[]
-    color_swatches?: Record<string, string>
     stock?: number
+    /** How it is cut, e.g. "Oversized Fit". */
+    fit_label?: string
+    /** See `ProductCard`: set for the hoodies. */
+    showWholePhoto?: boolean
   }>
   columns?: number
 }
@@ -27,13 +29,12 @@ export function ProductGrid({ products, columns = 4 }: ProductGridProps) {
           key={product.id}
           image={product.images?.find(img => img.isPrimary)?.url ?? product.images?.[0]?.url ?? ""}
           name={product.name}
-          fit="Relaxed Fit"
+          fit={product.fit_label || "Relaxed Fit"}
           category="Zargé"
           price={product.price}
           salePrice={product.salePrice}
-          colors={product.available_colors ?? []}
-          colorSwatches={product.color_swatches}
           slug={product.slug}
+          showWholePhoto={product.showWholePhoto}
         />
       ))}
     </div>

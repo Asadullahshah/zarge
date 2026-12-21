@@ -1,16 +1,14 @@
 import Image from "next/image"
 import Link from "next/link"
 import { DISCOVER_HERO, type DiscoverHero } from "@/lib/home/discover-hero"
-import { preorderCountdownLabel } from "@/lib/home/preorder-window"
 
 /**
  * The first screen of the home page: one photograph, and two ways in.
  *
  * The whole frame is the picture. The header floats over it rather than above
  * it, so the logo and the icons sit on the photograph the way they do on the
- * reference site. The only thing laid over the image is the pre-order
- * countdown with the two doors beneath it, centred and low, so the top two
- * thirds of the photograph stay uninterrupted.
+ * reference site. The only thing laid over the image is the two doors,
+ * centred and low, so the garment stays uninterrupted.
  *
  * There is no state and no interactivity beyond the two links, so this is a
  * server component — the photograph can be streamed with the rest of the page
@@ -18,11 +16,8 @@ import { preorderCountdownLabel } from "@/lib/home/preorder-window"
  */
 export function DiscoverHero({
   hero = DISCOVER_HERO,
-  daysUntilPreorder,
 }: {
   hero?: DiscoverHero
-  /** Worked out on the server, so this section never reads the clock itself. */
-  daysUntilPreorder: number
 }) {
   return (
     <section
@@ -37,17 +32,19 @@ export function DiscoverHero({
       //
       // 100svh rather than 100vh so a phone's collapsing address bar cannot
       // push the buttons off the bottom of the screen.
-      className="relative flex min-h-[100svh] items-end overflow-hidden mt-[calc(var(--site-header-height)*-1)] bg-[#0C0B0A]"
+      className="relative flex min-h-[100svh] items-end overflow-hidden mt-[calc(var(--site-header-height)*-1)] bg-[#FCFCFC]"
     >
       <Image
         src={hero.photo.src}
         alt={hero.photo.alt}
         fill
         sizes="100vw"
-        className="object-cover"
-        // Which part of the photograph survives the crop — see `focalPoint`
-        // in lib/home/discover-hero.ts. Falls back to the middle.
-        style={{ objectPosition: hero.photo.focalPoint ?? "center" }}
+        // A portrait photograph. On a screen that is taller than it is wide it
+        // fills the frame and only the sides are trimmed. On a wide one,
+        // filling the frame would cut the hoodie off above its hem, so the
+        // photograph is shown whole instead and the section's own colour,
+        // matched to the studio backdrop, carries on either side of it.
+        className="object-cover landscape:object-contain"
         // The largest thing above the fold, so it is fetched first rather
         // than lazily.
         priority
@@ -55,7 +52,7 @@ export function DiscoverHero({
 
       {/* Two scrims. The top one keeps the header's white logo and links
           readable whatever the photograph does up there; the bottom one does
-          the same for the label and the buttons. The middle of the frame is
+          the same for the buttons. The middle of the frame is
           left alone.
 
           The top scrim is the stronger of the two, and has to be: the
@@ -73,12 +70,8 @@ export function DiscoverHero({
         className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/55 to-transparent"
       />
 
-      {/* ── The countdown and the two doors ── */}
+      {/* ── The two doors ── */}
       <div className="relative mx-auto w-full max-w-6xl px-6 pb-16 text-center md:pb-24">
-        <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-white/90 sm:tracking-[0.35em] md:text-xs">
-          {preorderCountdownLabel(daysUntilPreorder)}
-        </p>
-
         {/* Square corners and a hairline border, as on the reference. They sit
             side by side even on the narrowest phone — stacking them would lose
             the paired look the design depends on.
@@ -88,7 +81,7 @@ export function DiscoverHero({
             to a second line. Stretching makes the shorter button grow to match
             it, which reads as a deliberate pair rather than two boxes of
             different heights. */}
-        <div className="mt-5 flex items-stretch justify-center gap-3 sm:gap-4">
+        <div className="flex items-stretch justify-center gap-3 sm:gap-4">
           {hero.doors.map((door) => (
             <Link
               key={door.href}

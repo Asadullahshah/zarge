@@ -7,7 +7,6 @@ import {
   FEATURED_EMBROIDERED_DROP,
   type EmbroideredDrop,
 } from "@/lib/home/embroidered-drop"
-import { preorderCountdownLabel } from "@/lib/home/preorder-window"
 
 /**
  * The second thing on the home page: one embroidery, read motif by motif.
@@ -17,17 +16,13 @@ import { preorderCountdownLabel } from "@/lib/home/preorder-window"
  * — lights up both, so the shopper can go at it from whichever side they
  * prefer. On a phone there is no hover, so a tap selects.
  *
- * It sits directly under the hero photograph. The pre-order countdown and the
- * two doors sit at the foot of the text column, where they used to sit at the
- * foot of the opening film.
+ * It sits directly under the hero photograph. The two doors sit at the foot
+ * of the text column.
  */
 export function EmbroideredDropSection({
   drop = FEATURED_EMBROIDERED_DROP,
-  daysUntilPreorder,
 }: {
   drop?: EmbroideredDrop
-  /** Worked out on the server, so this section never reads the clock itself. */
-  daysUntilPreorder: number
 }) {
   // The first motif is lit on arrival, so the idea of the section is obvious
   // before anyone touches anything.
@@ -147,19 +142,8 @@ export function EmbroideredDropSection({
             })}
           </ul>
 
-          {/* ── The countdown, then the two doors ── */}
-
-          {/* The countdown is framed by a hairline on each side, so it reads as
-              a caption on the buttons underneath rather than another heading. */}
-          <div className="mt-9 flex items-center gap-4">
-            <span className="hidden h-px w-10 bg-white/25 sm:block" />
-            <span className="font-sans text-[11px] uppercase tracking-[0.35em] text-white/85 md:text-xs">
-              {preorderCountdownLabel(daysUntilPreorder)}
-            </span>
-            <span className="h-px flex-1 bg-white/25" />
-          </div>
-
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+          {/* ── The two doors ── */}
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
             <Link
               href={drop.primaryAction.href}
               className="font-sans inline-flex items-center justify-center rounded-full bg-[#D9A94A] px-8 py-3.5 text-xs uppercase tracking-[0.15em] text-[#1a1a1a] transition-colors duration-300 hover:bg-[#B8960C] hover:text-white"

@@ -1,15 +1,14 @@
 "use client"
 
-import { useState, useEffect, useCallback, useMemo } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { formatPrice } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Package, Ruler, Palette, Info, MapPin, Scissors, Plus, Minus, Heart, X } from "lucide-react"
+import { Package, Ruler, Info, MapPin, Scissors, Plus, Minus, Heart, X } from "lucide-react"
 import { safeFetch, formatErrorMessage } from "@/lib/error-handler"
 import { useCart, notifyCartUpdated } from "@/context/cart-context"
 import { createPortal } from "react-dom"
 import Image from "next/image";
-import { getColorHex } from "@/lib/color-utils"
 
 interface ProductDetailsProps {
   product: {
@@ -27,15 +26,11 @@ interface ProductDetailsProps {
     fabric_material?: string
     care_instructions?: string
     available_sizes?: string[]
-    available_colors?: string[]
-    color_swatches?: Record<string, string>
     measurements?: Record<string, string>
     country_of_origin?: string
     weight?: number
     tags?: string[]
   }
-  selectedColor?: string | null
-  onColorChange?: (color: string | null) => void
   sizeChartImage?: string | null
   variants?: Array<{
     id: string
@@ -59,39 +54,20 @@ interface ProductDetailsProps {
  */
 const LOW_STOCK_THRESHOLD = 5
 
-/**
- * The stock line that sits under the price.
- *
- * `qualifier` names the half of the choice that has been made when only one of
- * size and colour is picked. The stock being counted is then every colour of
- * that size, or every size of that colour, so the line has to say which.
- */
-function describeStock(stock: number, qualifier?: string | null): string {
+/** The stock line that sits under the price. */
+function describeStock(stock: number): string {
   if (stock <= 0) return "Out of Stock"
 
   // Plenty left, so the number would be noise — see LOW_STOCK_THRESHOLD.
   if (stock > LOW_STOCK_THRESHOLD) return "In Stock"
 
-  return qualifier
-    ? `${stock} available for ${qualifier}`
-    : `In Stock (${stock} available)`
+  return `In Stock (${stock} available)`
 }
 
-export function ProductDetails({ product, selectedColor: externalSelectedColor, onColorChange, sizeChartImage, variants = [] }: ProductDetailsProps) {
+export function ProductDetails({ product, sizeChartImage, variants = [] }: ProductDetailsProps) {
   const router = useRouter()
   const { openCart } = useCart()
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
-  const [internalSelectedColor, setInternalSelectedColor] = useState<string | null>(null)
-  
-  // Use external color if provided, otherwise use internal state
-  const selectedColor = externalSelectedColor !== undefined ? externalSelectedColor : internalSelectedColor
-  const setSelectedColor = (color: string | null) => {
-    if (onColorChange) {
-      onColorChange(color)
-    } else {
-      setInternalSelectedColor(color)
-    }
-  }
   const [quantity, setQuantity] = useState(1)
   const [loading, setLoading] = useState(false)
   const [added, setAdded] = useState(false)
@@ -102,219 +78,106 @@ export function ProductDetails({ product, selectedColor: externalSelectedColor, 
   useEffect(() => setMounted(true), [])
 
 
-  // Helper function to normalize color names for comparison (memoized)
-  const normalizeColor = useCallback((color: string) => color.trim().toLowerCase(), [])
+  const needsSize = Boolean(product.available_sizes?.length) && !selectedSize
 
-  // Helper function to check if a size-color combination is available (has stock > 0)
-  const isVariantAvailable = useCallback((size?: string, color?: string): boolean => {
-    if (variants.length === 0) {
-      // If no variants, fall back to product stock
-      return product.stock > 0
-    }
-
-    // Find variant matching size and color
-    const matchingVariant = variants.find((variant) => {
-      // Parse options if it's a string
-      let options = variant.options
-      if (typeof options === 'string') {
-        try {
-          options = JSON.parse(options)
-        } catch {
-          options = {}
-        }
-      }
-      
-      const variantSize = options?.size
-      const variantColor = options?.color
-      
-      const sizeMatch = !size || !variantSize || normalizeColor(String(variantSize)) === normalizeColor(String(size))
-      const colorMatch = !color || !variantColor || normalizeColor(String(variantColor)) === normalizeColor(String(color))
-      
-      return sizeMatch && colorMatch
-    })
-
-    return matchingVariant ? (matchingVariant.stock > 0) : false
-  }, [variants, product.stock, normalizeColor])
-
-  // Check if a size is available for the selected color
+  /** Whether any of this size is left, whatever variants the stock is split across. */
   const isSizeAvailable = (size: string): boolean => {
-    if (!selectedColor) {
-      // If no color selected, check if size is available in any variant
-      if (variants.length === 0) {
-        return product.stock > 0
-      }
-      return variants.some((v) => {
-        // Parse options if it's a string
-        let options = v.options
-        if (typeof options === 'string') {
-          try {
-            options = JSON.parse(options)
-          } catch {
-            options = {}
-          }
-        }
-        const variantSize = options?.size
-        return variantSize && normalizeColor(String(variantSize)) === normalizeColor(size) && v.stock > 0
-      })
-    }
-    return isVariantAvailable(size, selectedColor)
+    if (variants.length === 0) return product.stock > 0
+
+    return variants.some((variant) => {
+      const variantSize = variant.options?.size
+      return (
+        Boolean(variantSize) &&
+        String(variantSize).trim().toLowerCase() === size.trim().toLowerCase() &&
+        variant.stock > 0
+      )
+    })
   }
 
-  // Check if a color is available for the selected size
-  const isColorAvailable = (color: string): boolean => {
-    if (!selectedSize) {
-      // If no size selected, check if color is available in any variant
-      if (variants.length === 0) {
-        return product.stock > 0
-      }
-      return variants.some((v) => {
-        // Parse options if it's a string
-        let options = v.options
-        if (typeof options === 'string') {
-          try {
-            options = JSON.parse(options)
-          } catch {
-            options = {}
-          }
-        }
-        const variantColor = options?.color
-        return variantColor && normalizeColor(String(variantColor)) === normalizeColor(color) && v.stock > 0
-      })
-    }
-    return isVariantAvailable(selectedSize, color)
-  }
-
-  // Clear selected size if it's not available for the selected color
+  // The page is served from a stored copy, so the count for a size is asked for
+  // fresh when that size is picked.
   useEffect(() => {
-    if (selectedSize && selectedColor) {
-      const available = isVariantAvailable(selectedSize, selectedColor)
-      if (!available) {
-        setSelectedSize(null)
-      }
-    }
-  }, [selectedColor, selectedSize, isVariantAvailable])
-
-  // Clear selected color if it's not available for the selected size
-  useEffect(() => {
-    if (selectedColor && selectedSize) {
-      const available = isVariantAvailable(selectedSize, selectedColor)
-      if (!available) {
-        setSelectedColor(null)
-      }
-    }
-  }, [selectedSize, selectedColor, isVariantAvailable])
-
-  // Fetch variant stock when size or color changes
-  useEffect(() => {
-    const fetchVariantStock = async () => {
-      // Only fetch if we have size or color selected
-      if (!selectedSize && !selectedColor) {
+    const fetchSizeStock = async () => {
+      if (!selectedSize) {
         setCurrentStock(product.stock)
         return
       }
 
       try {
-        const params = new URLSearchParams()
-        if (selectedSize) params.append("size", selectedSize)
-        if (selectedColor) params.append("color", selectedColor)
-
-        const response = await fetch(`/api/products/${product.slug}/variant-stock?${params.toString()}`)
+        const params = new URLSearchParams({ size: selectedSize })
+        const response = await fetch(`/api/products/${product.slug}/variant-stock?${params}`)
         if (response.ok) {
           const data = await response.json()
           setCurrentStock(data.stock || 0)
         }
       } catch (err) {
-        console.error("Error fetching variant stock:", err)
+        console.error("Error fetching size stock:", err)
         // Fallback to product stock on error
         setCurrentStock(product.stock)
       }
     }
 
-    fetchVariantStock()
-  }, [selectedSize, selectedColor, product.slug, product.stock])
+    fetchSizeStock()
+  }, [selectedSize, product.slug, product.stock])
+
+  const showErrorBriefly = (message: string) => {
+    setError(message)
+    setTimeout(() => setError(null), 5000)
+  }
+
+  /** Puts the chosen size and quantity in the cart. Throws if the shop refuses. */
+  const addSelectionToCart = async () => {
+    const response = await safeFetch("/api/cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include", // Important for cookies
+      body: JSON.stringify({ productId: product.id, quantity, size: selectedSize }),
+    })
+
+    const data = await response.json()
+    if (!data.success) throw new Error(data.error || "Failed to add to cart")
+  }
 
   const handleAddToCart = async () => {
-    if (currentStock === 0 || loading || added) {
-      return
-    }
-
-    // Check if both size and color options are available
-    const hasSizes = product.available_sizes && product.available_sizes.length > 0
-    const hasColors = product.available_colors && product.available_colors.length > 0
-
-    // If color is selected but size is not, show message to select size
-    if (selectedColor && hasSizes && !selectedSize) {
-      setError("Please select a size as well")
-      setTimeout(() => setError(null), 5000)
-      return
-    }
-
-    // If size is selected but color is not, show message to select color
-    if (selectedSize && hasColors && !selectedColor) {
-      setError("Please select a color as well")
-      setTimeout(() => setError(null), 5000)
-      return
-    }
-
-    // Require size selection if sizes are available
-    if (hasSizes && !selectedSize) {
-      setError("Please select a size before adding to cart")
-      setTimeout(() => setError(null), 5000)
-      return
-    }
-
-    // Require color selection if multiple colors are available
-    if (hasColors && !selectedColor) {
-      setError("Please select a color before adding to cart")
-      setTimeout(() => setError(null), 5000)
-      return
-    }
+    if (currentStock === 0 || loading || added || needsSize) return
 
     setLoading(true)
     setError(null)
     try {
-      const response = await safeFetch("/api/cart", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include", // Important for cookies
-                body: JSON.stringify({
-                  productId: product.id,
-                  quantity: quantity,
-                  variantId: null, // TODO: Handle variant selection based on size/color
-                  size: selectedSize || null,
-                  color: selectedColor || null,
-                }),
-      })
+      await addSelectionToCart()
+      setCurrentStock((stock) => Math.max(0, stock - quantity))
+      setAdded(true)
+      notifyCartUpdated()
+      openCart()
 
-      const data = await response.json()
-      
-      if (data.success) {
-        // Update stock in state
-        setCurrentStock(prev => Math.max(0, prev - 1))
-
-        // Show success feedback
-        setAdded(true)
-        notifyCartUpdated()
-        openCart()
-        setLoading(false)
-        
-        // Reset after 2 seconds
-        setTimeout(() => {
-          setAdded(false)
-          // Refresh to get updated stock from server
-          router.refresh()
-        }, 2000)
-      } else {
-        throw new Error(data.error || "Failed to add to cart")
-      }
-    } catch (error: unknown) {
-      console.error("Error adding to cart:", error)
-      const errorMessage = formatErrorMessage(error)
-      setError(errorMessage)
+      // Reset after 2 seconds
+      setTimeout(() => {
+        setAdded(false)
+        // Refresh to get updated stock from server
+        router.refresh()
+      }, 2000)
+    } catch (err) {
+      console.error("Error adding to cart:", err)
+      showErrorBriefly(formatErrorMessage(err))
+    } finally {
       setLoading(false)
-      setAdded(false)
-      // Clear error after 5 seconds
-      setTimeout(() => setError(null), 5000)
+    }
+  }
+
+  /** Adds to the cart and goes straight to the checkout. */
+  const handleBuyNow = async () => {
+    if (currentStock === 0 || loading || needsSize) return
+
+    setLoading(true)
+    setError(null)
+    try {
+      await addSelectionToCart()
+      notifyCartUpdated()
+      router.push("/checkout")
+    } catch (err) {
+      console.error("Error buying now:", err)
+      showErrorBriefly(formatErrorMessage(err))
+      setLoading(false)
     }
   }
 
@@ -349,31 +212,12 @@ export function ProductDetails({ product, selectedColor: externalSelectedColor, 
       </div>
 
       {/* Stock Status */}
-      {(() => {
-        const hasSizes = product.available_sizes && product.available_sizes.length > 0
-        const hasColors = product.available_colors && product.available_colors.length > 0
-        const needsSize = hasSizes && !selectedSize
-        const needsColor = hasColors && !selectedColor
-        const isExactCombo = !needsSize && !needsColor
-
-        // A partial selection — one of size and colour picked, not both — is the
-        // only case where the count covers more than a single variant, so it is
-        // the only case that has to name what it is counting.
-        const isPartialSelection = !isExactCombo && Boolean(selectedSize || selectedColor)
-        const label = describeStock(
-          currentStock,
-          isPartialSelection ? selectedSize || selectedColor : null
-        )
-
-        return (
-          <div className="flex items-center gap-2">
-            <div className={`w-3 h-3 rounded-full ${currentStock > 0 ? "bg-green-500" : "bg-red-500"}`}></div>
-            <span className={`font-semibold ${currentStock > 0 ? "text-green-600" : "text-red-600"}`}>
-              {label}
-            </span>
-          </div>
-        )
-      })()}
+      <div className="flex items-center gap-2">
+        <div className={`w-3 h-3 rounded-full ${currentStock > 0 ? "bg-green-500" : "bg-red-500"}`}></div>
+        <span className={`font-semibold ${currentStock > 0 ? "text-green-600" : "text-red-600"}`}>
+          {describeStock(currentStock)}
+        </span>
+      </div>
 
       {/* Size Chart Model */}
 
@@ -480,68 +324,6 @@ export function ProductDetails({ product, selectedColor: externalSelectedColor, 
               Selected: <span className="text-primary font-semibold">{selectedSize}</span>
             </p>
           )}
-          {selectedSize && product.available_colors && product.available_colors.length > 0 && !selectedColor && (
-            <p className="text-sm text-amber-600 mt-2">
-              Please select a color as well
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Available Colors Display */}
-      {product.available_colors && product.available_colors.length > 0 && (
-        <div>
-          <label className="text-sm font-semibold mb-3 flex items-center gap-2">
-            <Palette className="w-4 h-4" />
-            Select Color {product.available_colors.length > 0 && <span className="text-red-500">*</span>}
-          </label>
-          <div className="flex flex-wrap gap-2">
-            {product.available_colors.map((color) => {
-              const colorHex = getColorHex(color, product.color_swatches)
-              const isAvailable = isColorAvailable(color)
-              const isSelected = selectedColor === color
-              
-              return (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => {
-                    if (isAvailable) {
-                      setSelectedColor(color)
-                    }
-                  }}
-                  disabled={!isAvailable}
-                  className={`px-4 py-2 rounded border-2 transition-all capitalize flex items-center gap-2 relative ${
-                    isSelected
-                      ? "border-primary bg-primary/10 text-primary font-semibold"
-                      : !isAvailable
-                      ? "border-gray-200 text-gray-400 opacity-60 cursor-not-allowed"
-                      : "border-gray-200 hover:border-primary hover:bg-primary/5 text-gray-700"
-                  }`}
-                >
-                  <span
-                    className={`w-5 h-5 rounded-full border-2 border-gray-300 flex-shrink-0 ${!isAvailable ? 'opacity-60' : ''}`}
-                    style={{ backgroundColor: colorHex }}
-                    aria-label={`${color} color swatch`}
-                  />
-                  {!isAvailable && (
-                    <span className="absolute left-9 top-1/2 -translate-y-1/2 border-t-2 border-red-500 w-[calc(100%-2.5rem)] pointer-events-none"></span>
-                  )}
-                  {color}
-                </button>
-              )
-            })}
-          </div>
-          {selectedColor && (
-            <p className="text-sm text-gray-500 mt-2">
-              Selected: <span className="text-primary font-semibold capitalize">{selectedColor}</span>
-            </p>
-          )}
-          {selectedColor && product.available_sizes && product.available_sizes.length > 0 && !selectedSize && (
-            <p className="text-sm text-amber-600 mt-2">
-              Please select a size as well
-            </p>
-          )}
         </div>
       )}
 
@@ -587,12 +369,7 @@ export function ProductDetails({ product, selectedColor: externalSelectedColor, 
       <div className="flex gap-4 pt-4">
         <Button
           onClick={handleAddToCart}
-          disabled={
-            loading || 
-            added || 
-            (product.available_sizes && product.available_sizes.length > 0 && !selectedSize) ||
-            (product.available_colors && product.available_colors.length > 0 && !selectedColor)
-          }
+          disabled={loading || added || needsSize || currentStock === 0}
           size="lg"
           variant="outline"
           className={`flex-1 border-gray-300 hover:border-primary hover:bg-primary/5 transition-colors ${added ? "bg-green-500 hover:bg-green-600 border-green-500 text-white" : ""}`}
@@ -605,81 +382,8 @@ export function ProductDetails({ product, selectedColor: externalSelectedColor, 
             : "Add to Cart"}
         </Button>
         <Button
-          onClick={async () => {
-            // First add to cart, then redirect to checkout
-            if (loading) {
-              return
-            }
-
-            // Check if both size and color options are available
-            const hasSizes = product.available_sizes && product.available_sizes.length > 0
-            const hasColors = product.available_colors && product.available_colors.length > 0
-
-            // If color is selected but size is not, show message to select size
-            if (selectedColor && hasSizes && !selectedSize) {
-              setError("Please select a size as well")
-              setTimeout(() => setError(null), 5000)
-              return
-            }
-
-            // If size is selected but color is not, show message to select color
-            if (selectedSize && hasColors && !selectedColor) {
-              setError("Please select a color as well")
-              setTimeout(() => setError(null), 5000)
-              return
-            }
-
-            // Require size selection if sizes are available
-            if (hasSizes && !selectedSize) {
-              setError("Please select a size before buying")
-              setTimeout(() => setError(null), 5000)
-              return
-            }
-
-            // Require color selection if multiple colors are available
-            if (hasColors && !selectedColor) {
-              setError("Please select a color before buying")
-              setTimeout(() => setError(null), 5000)
-              return
-            }
-
-            setLoading(true)
-            setError(null)
-            try {
-              const response = await safeFetch("/api/cart", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                  productId: product.id,
-                  quantity: quantity,
-                  variantId: null,
-                  size: selectedSize || null,
-                  color: selectedColor || null,
-                }),
-              })
-
-              const data = await response.json()
-              
-              if (data.success) {
-                // Redirect to checkout
-                router.push("/checkout")
-              } else {
-                setError(data.error || "Failed to add to cart")
-                setTimeout(() => setError(null), 5000)
-                setLoading(false)
-              }
-            } catch (err) {
-              setError(formatErrorMessage(err))
-              setTimeout(() => setError(null), 5000)
-              setLoading(false)
-            }
-          }}
-          disabled={
-            loading || 
-            (product.available_sizes && product.available_sizes.length > 0 && !selectedSize) ||
-            (product.available_colors && product.available_colors.length > 0 && !selectedColor)
-          }
+          onClick={handleBuyNow}
+          disabled={loading || needsSize || currentStock === 0}
           size="lg"
           className="flex-1 bg-primary hover:bg-primary/85 text-primary-foreground transition-colors"
         >

@@ -3,7 +3,6 @@
 import React from 'react'
 import Image from "next/image"
 import Link from "next/link"
-import { getColorHex } from "@/lib/color-utils"
 import { SizeQuickAdd } from "./size-quick-add"
 import type { TopsProductSize } from "@/lib/products/tops-filters"
 
@@ -30,8 +29,6 @@ type ProductCardV2Props = {
   category: string
   price: number
   salePrice?: number
-  colors?: string[]
-  colorSwatches?: Record<string, string>
   slug: string
   /** Required for the size buttons to know what to add. */
   productId?: string
@@ -39,6 +36,11 @@ type ProductCardV2Props = {
   sizes?: TopsProductSize[]
   /** Renders the locked, unbuyable version of the card. */
   isComingSoon?: boolean
+  /**
+   * Fit the whole photograph inside the square instead of filling it. For the
+   * hoodies, whose portrait photographs would otherwise lose their hems.
+   */
+  showWholePhoto?: boolean
 }
 
 export default function ProductCard({
@@ -48,12 +50,11 @@ export default function ProductCard({
   category,
   price,
   salePrice,
-  colors = [],
-  colorSwatches,
   slug,
   productId,
   sizes = [],
   isComingSoon = false,
+  showWholePhoto = false,
 }: ProductCardV2Props) {
   const hasSale = salePrice != null && salePrice > 0 && salePrice < price
   const showSizes = !isComingSoon && sizes.length > 0 && Boolean(productId)
@@ -65,7 +66,9 @@ export default function ProductCard({
         width={500}
         height={500}
         alt={name}
-        className={`w-full h-full object-cover object-center transition-transform duration-500 ${
+        className={`w-full h-full ${
+          showWholePhoto ? "object-contain" : "object-cover"
+        } object-center transition-transform duration-500 ${
           isComingSoon ? "opacity-40 grayscale" : "group-hover:scale-105"
         }`}
       />
@@ -101,19 +104,6 @@ export default function ProductCard({
         <p className="text-[12px] font-bold text-gray-900 pt-0.5">
           PKR {price.toLocaleString()}
         </p>
-      )}
-
-      {!isComingSoon && colors.length > 0 && (
-        <div className="flex gap-1 pt-1">
-          {colors.map((color, index) => (
-            <span
-              key={index}
-              style={{ backgroundColor: getColorHex(color, colorSwatches) }}
-              title={color}
-              className="w-3 h-3 inline-block border border-gray-300"
-            />
-          ))}
-        </div>
       )}
     </div>
   )

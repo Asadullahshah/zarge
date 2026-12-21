@@ -1,5 +1,6 @@
 import { sqlCacheable as sql } from "@/lib/db"
 import { ProductGrid } from "@/components/catalog/product-grid"
+import { getHoodies } from "@/lib/hoodies/get-hoodies"
 import { Metadata } from "next"
 import Link from "next/link"
 // Force dynamic rendering to show latest products
@@ -44,6 +45,8 @@ export default async function SalePage({
   searchParams: { page?: string; category?: string; sort?: string }
 }) {
   const page = parseInt(searchParams.page || "1")
+  // The hoodies are the only products here photographed portrait.
+  const hoodieSlugs = new Set((await getHoodies()).map((hoodie) => hoodie.slug))
   const limit = 20
   const offset = (page - 1) * limit
   const categoryFilter = searchParams.category || "all"
@@ -545,10 +548,10 @@ export default async function SalePage({
           <ProductGrid
             products={products.map((product: any) => ({
               ...product,
+              showWholePhoto: hoodieSlugs.has(product.slug),
               images: product.images || [],
               price: parseFloat(product.price),
               salePrice: product.sale_price ? parseFloat(product.sale_price) : undefined,
-              available_colors: product.available_colors || [],
               stock: product.stock ? parseInt(product.stock) : 0,
             }))}
           />

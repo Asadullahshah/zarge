@@ -7,9 +7,9 @@
  * the contact page, the footer and the search-engine schema all read them.
  *
  * WhatsApp is deliberately not here. It is more than a contact detail for this
- * shop — the hoodie drop is actually sold over it — so it keeps its own module
- * at lib/store/whatsapp.ts, with the message-prefilling the pre-order buttons
- * need.
+ * shop, where customers ask about sizes and orders, so it keeps its own module
+ * at lib/store/whatsapp.ts, which can open a chat with a message already
+ * typed.
  *
  * Client-safe: strings, no database code.
  */

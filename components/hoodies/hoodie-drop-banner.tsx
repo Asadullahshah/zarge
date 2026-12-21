@@ -1,60 +1,42 @@
 import Image from "next/image"
-import {
-  HOODIE_DROP_HEADING,
-  HOODIE_DROP_INTRO,
-  HOODIES,
-  bannerPhotoOf,
-} from "@/lib/hoodies/hoodie-drop"
+import { HOODIE_DROP_HEADING, HOODIE_DROP_INTRO } from "@/lib/hoodies/hoodie-drop"
+import type { HoodiePhoto } from "@/lib/hoodies/get-hoodies"
 
 /**
- * The band across the top of the hoodies page: the two embroidered shots side
- * by side, with the drop named over them.
+ * The band across the top of the hoodies page: the drop named in the middle,
+ * with a photograph either side of it.
  *
- * The photographs are the two embroidered pieces rather than a separate
- * campaign shot, because those are the two the drop is really about and there
- * is no sense commissioning a banner image for four products. On a phone only
- * the first is shown — two half-width portraits side by side on a 375px screen
- * are too small to read as anything.
+ * Each photograph is shown whole, in the 3:4 shape it was shot in. The band
+ * used to stretch the pair across the full width instead, which on a wide
+ * screen left only a strip of each and cut every hoodie off above its hem.
  *
- * A server component, and entirely static.
+ * A phone has no room for three columns, so it shows the first photograph
+ * alone — still whole — with the words over it.
+ *
+ * Draws nothing unless it is given two photographs, since half a band would
+ * look broken. The page still has a heading of its own in that case.
  */
-export function HoodieDropBanner() {
-  const embroideredHoodies = HOODIES.filter((hoodie) => hoodie.motifs.length > 0).map(
-    (hoodie) => ({ slug: hoodie.slug, photo: bannerPhotoOf(hoodie) })
-  )
+export function HoodieDropBanner({ photos }: { photos: HoodiePhoto[] }) {
+  const [leftPhoto, rightPhoto] = photos
+  if (!leftPhoto || !rightPhoto) return null
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#1a1a1a]">
-      <div className="absolute inset-0 grid grid-cols-1 md:grid-cols-2">
-        {embroideredHoodies.map(({ slug, photo }, index) => (
-          <div
-            key={slug}
-            // Only the first photograph is shown on a phone; the second joins
-            // it once there is room for both.
-            className={index === 0 ? "relative" : "relative hidden md:block"}
-          >
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-              // These are portraits of a person, so a wide band cut from the
-              // middle can take the head off. Each photograph names the part
-              // to keep — see `bannerFocalPoint` in
-              // lib/hoodies/hoodie-drop.ts. Falls back to the top.
-              style={{ objectPosition: photo.bannerFocalPoint ?? "top" }}
-              priority={index === 0}
-            />
-          </div>
-        ))}
+    <section className="relative grid bg-[#1a1a1a] md:grid-cols-[1fr_1.3fr_1fr] md:items-center">
+      <div className="relative aspect-[3/4] w-full">
+        <Image
+          src={leftPhoto.src}
+          alt={leftPhoto.alt}
+          fill
+          sizes="(max-width: 768px) 100vw, 30vw"
+          className="object-cover"
+          priority
+        />
+        {/* On a phone the words sit on the photograph, so it is darkened for
+            them. Beside it, on a wider screen, they need no help. */}
+        <div className="absolute inset-0 bg-black/55 md:hidden" aria-hidden="true" />
       </div>
 
-      {/* The photographs are dark already, but not evenly, so the words get a
-          wash of their own rather than relying on the shot underneath. */}
-      <div className="absolute inset-0 bg-black/55" aria-hidden="true" />
-
-      <div className="relative mx-auto flex min-h-[380px] w-full max-w-3xl flex-col items-center justify-center px-4 py-20 text-center md:min-h-[460px]">
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center md:static md:px-10">
         <h1 className="font-poppins text-sm font-normal uppercase tracking-[0.3em] text-white md:text-base">
           {HOODIE_DROP_HEADING}
         </h1>
@@ -62,6 +44,16 @@ export function HoodieDropBanner() {
         <p className="font-poppins mt-6 max-w-xl text-[13px] font-light leading-relaxed text-white/80 md:text-sm">
           {HOODIE_DROP_INTRO}
         </p>
+      </div>
+
+      <div className="relative hidden aspect-[3/4] w-full md:block">
+        <Image
+          src={rightPhoto.src}
+          alt={rightPhoto.alt}
+          fill
+          sizes="30vw"
+          className="object-cover"
+        />
       </div>
     </section>
   )

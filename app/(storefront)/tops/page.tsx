@@ -45,13 +45,14 @@ function ProductCards({ products }: { products: TopsProduct[] }) {
           productId={product.id}
           image={product.imageUrl}
           name={product.name}
-          fit="Relaxed Fit"
+          fit={product.group === TOPS_FILTERS.HOODIES ? "Oversized Fit" : "Relaxed Fit"}
           category="Zargé"
           price={product.price}
           salePrice={product.salePrice}
           slug={product.slug}
           sizes={product.sizes}
           isComingSoon={product.isComingSoon}
+          showWholePhoto={product.group === TOPS_FILTERS.HOODIES}
         />
       ))}
     </div>

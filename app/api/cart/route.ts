@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { sql } from "@/lib/db"
 import { cookies } from "next/headers"
-import { findOrCreateVariant, getVariantStock } from "@/lib/products/variant-helpers"
+import { findOrCreateVariant, findVariantForSize } from "@/lib/products/variant-helpers"
 
 function getSessionId() {
   const cookieStore = cookies()
@@ -69,6 +69,7 @@ export async function GET() {
         variantId: item.variant_id,
         productName: item.product_name,
         productSlug: item.product_slug,
+        size: item.size,
         quantity: item.quantity,
         price,
         total: itemTotal,
@@ -94,8 +95,6 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { productId, variantId, quantity = 1, size, color } = body
 
-    console.log("Add to cart request:", { productId, variantId, quantity, size, color })
-
     if (!productId) {
       return NextResponse.json(
         { error: "Product ID is required" },
@@ -104,7 +103,6 @@ export async function POST(request: NextRequest) {
     }
 
     const sessionId = getSessionId()
-    console.log("Session ID:", sessionId)
 
     // Get or create cart
     let cart = await sql`
@@ -142,6 +140,14 @@ export async function POST(request: NextRequest) {
 
     // Find or create variant for this size/color combination
     let finalVariantId = variantId
+
+    // The product page asks for a size and nothing else, while stock is still
+    // kept per size and colour. So a size on its own means whichever variant of
+    // that size is in stock, not a new, empty variant with no colour.
+    if (!finalVariantId && sizeValue && !colorValue) {
+      finalVariantId = await findVariantForSize(productId, sizeValue)
+    }
+
     if (!finalVariantId && (sizeValue || colorValue)) {
       finalVariantId = await findOrCreateVariant(
         productId,
@@ -189,7 +195,11 @@ export async function POST(request: NextRequest) {
     // Check if we have enough stock for the NEW quantity
     if (newQuantity > availableStock) {
       return NextResponse.json(
-        { error: `Only ${availableStock} items available in stock for this ${sizeValue || ''} ${colorValue || ''} combination. You already have ${existingQty} in your cart.` },
+        {
+          error: `Only ${currentStock} left${sizeValue ? ` in ${sizeValue}` : ""}.${
+            existingQty > 0 ? ` You already have ${existingQty} in your cart.` : ""
+          }`,
+        },
         { status: 400 }
       )
     }

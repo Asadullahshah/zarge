@@ -14,10 +14,8 @@ import { PRODUCT_TAGS } from "@/lib/products/product-tags"
 /**
  * Embroidered or plain: the real choice between these four pieces.
  *
- * Borrowed from the product tag vocabulary rather than spelled out again. Two
- * of these hoodies will one day be rows in the catalogue carrying the
- * `embroidered` and `plain` tags, and when that day comes the filter should
- * already be speaking the same words the database does.
+ * A hoodie's style comes from the collection it is in, not from a tag: Meena is
+ * embroidered and Khayst is plain. See `HOODIE_COLLECTION_SETTINGS`.
  */
 export const HOODIE_STYLES = {
   EMBROIDERED: PRODUCT_TAGS.EMBROIDERED,
@@ -27,26 +25,11 @@ export const HOODIE_STYLES = {
 export type HoodieStyle = (typeof HOODIE_STYLES)[keyof typeof HOODIE_STYLES]
 
 /**
- * The styles in the order a customer meets them, wherever both are shown.
+ * How each style is written on the filter buttons.
  *
- * Embroidered first: those are the two pieces the drop is really about, and
- * the plain ones read as its quieter half. One list rather than an order
- * written out in the filter bar and again in the header menu, so the two can
- * never drift apart.
- */
-export const HOODIE_STYLES_IN_ORDER: HoodieStyle[] = [
-  HOODIE_STYLES.EMBROIDERED,
-  HOODIE_STYLES.PLAIN,
-]
-
-/**
- * How each style is written where a customer reads it.
- *
- * The values in `HOODIE_STYLES` are database tags — lowercase, and chosen to
- * match what the catalogue will one day store. These are the words shown on
- * screen. Keeping the two apart means renaming a tag cannot silently rewrite
- * the header menu, and capitalising a label cannot break a `?style=` address
- * someone has bookmarked.
+ * The values in `HOODIE_STYLES` are part of an address, so these are kept
+ * apart from them: changing a label cannot break a `?style=` link someone has
+ * bookmarked.
  */
 export const HOODIE_STYLE_LABELS: Record<HoodieStyle, string> = {
   [HOODIE_STYLES.EMBROIDERED]: "Meena (مینه)",

@@ -18,7 +18,7 @@ import { WHATSAPP_LINK_PROPS } from "@/lib/store/whatsapp"
  * channel that does get answered was not even named here.
  *
  * So the three real channels are the page now: WhatsApp for anything about an
- * order or a pre-order, email for anything that needs a paper trail, and
+ * order, email for anything that needs a paper trail, and
  * Instagram for everything else.
  */
 
@@ -104,8 +104,8 @@ export default function ContactPage() {
       <div className="mx-auto max-w-2xl">
         <h1 className="mb-4 text-4xl font-sans font-bold">Contact Us</h1>
         <p className="mb-10 text-[15px] font-light leading-relaxed text-gray-600">
-          Have a question about a piece, an order or a pre-order? WhatsApp
-          reaches us fastest.
+          Have a question about a piece or an order? WhatsApp reaches us
+          fastest.
         </p>
 
         <div className="space-y-4">
@@ -114,7 +114,7 @@ export default function ContactPage() {
             icon={<WhatsappGlyph className="h-6 w-6" />}
             name="WhatsApp"
             detail="Message us on WhatsApp"
-            description="Orders, pre-orders, sizing — this is where the drop is actually sold, so it is the quickest way to an answer."
+            description="Orders, hoodies, sizing — this is where the drop is actually sold, so it is the quickest way to an answer."
           />
 
           <ContactChannel

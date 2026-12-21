@@ -53,10 +53,8 @@ interface ImageGalleryProps {
     url: string
     alt?: string
     isPrimary?: boolean
-    color?: string
   }>
   productName: string
-  selectedColor?: string | null
   /**
    * The shape every photograph is shown in, as a Tailwind aspect class.
    *
@@ -86,7 +84,6 @@ const TRACK_SETTLE_MS = 120
 export function ImageGallery({
   images,
   productName,
-  selectedColor,
   aspectClassName = "aspect-square",
 }: ImageGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -121,19 +118,6 @@ export function ImageGallery({
     }
   }, [])
 
-  // Find the index of the first image matching the selected color
-  const findColorImageIndex = useCallback((color: string | null) => {
-    if (!color || !images || images.length === 0) return null
-    
-    const colorLower = color.trim().toLowerCase()
-    const index = images.findIndex(img => {
-      const imgColor = img.color?.trim().toLowerCase() || ''
-      return imgColor === colorLower
-    })
-    
-    return index >= 0 ? index : null
-  }, [images])
-
   const nextImage = useCallback(() => {
     setSelectedIndex((prev) => (prev + 1) % images.length)
   }, [images.length])
@@ -142,19 +126,11 @@ export function ImageGallery({
     setSelectedIndex((prev) => (prev - 1 + images.length) % images.length)
   }, [images.length])
 
-  // When color changes, find and select the matching image
+  // Open on the primary photograph, or the first when none is marked.
   useEffect(() => {
-    if (selectedColor) {
-      const colorImageIndex = findColorImageIndex(selectedColor)
-      if (colorImageIndex !== null) {
-        setSelectedIndex(colorImageIndex)
-      }
-    } else {
-      // If no color selected, show primary image or first image
-      const primaryIndex = images.findIndex(img => img.isPrimary)
-      setSelectedIndex(primaryIndex >= 0 ? primaryIndex : 0)
-    }
-  }, [selectedColor, images, findColorImageIndex])
+    const primaryIndex = images.findIndex(img => img.isPrimary)
+    setSelectedIndex(primaryIndex >= 0 ? primaryIndex : 0)
+  }, [images])
 
   // Keyboard navigation
   useEffect(() => {
@@ -327,7 +303,9 @@ export function ImageGallery({
             <button
               key={image.id}
               onClick={() => setSelectedIndex(index)}
-              className={`relative w-20 h-20 rounded overflow-hidden border-2 transition-all flex-shrink-0 ${
+              // The same shape as the photograph it stands for, so a portrait
+              // of a hoodie is not squared off above its hem.
+              className={`relative w-20 ${aspectClassName} rounded overflow-hidden border-2 transition-all flex-shrink-0 ${
                 selectedIndex === index
                   ? "border-primary ring-2 ring-primary/20"
                   : "border-gray-200 hover:border-primary/60"
