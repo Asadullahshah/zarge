@@ -3,24 +3,24 @@
  * eyeball the design in a browser without sending a real email.
  *
  * Run: npx tsx scripts/preview-order-email.ts
- * Then open the two files it writes under scripts/output/ in your browser.
+ * Then open the three files it writes under scripts/output/ in your browser.
  */
 import fs from "fs"
 import path from "path"
-import { buildOrderConfirmationHTML, type OrderConfirmationEmailData } from "../lib/email"
+import { buildOrderConfirmationHTML, type OrderConfirmationEmailData } from "../lib/services/email"
 
 const baseData: Omit<OrderConfirmationEmailData, "paymentMethod"> = {
   orderNumber: "ZRG-10293",
   email: "customer@example.com",
   customerName: "Ayesha Khan",
   orderItems: [
-    { name: "Classic Fit Shirt - White", quantity: 2, price: 3500, size: "M", color: "White" },
-    { name: "Classic Fit Shirt - Black", quantity: 1, price: 3500, size: "L", color: "Black" },
+    { name: "Blooming Tee", quantity: 2, price: 3600, size: "Medium" },
+    { name: "Silent Bloom Tee", quantity: 1, price: 3600, size: "Large" },
   ],
-  subtotal: 10500,
+  subtotal: 10800,
   tax: 0,
-  shipping: 250,
-  total: 10750,
+  shipping: 200,
+  total: 11000,
   currency: "PKR",
   shippingAddress: {
     firstName: "Ayesha",
@@ -47,6 +47,6 @@ const stripeHtml = buildOrderConfirmationHTML({ ...baseData, paymentMethod: "STR
 fs.writeFileSync(path.join(outDir, "order-confirmation-stripe.html"), stripeHtml)
 
 console.log("Wrote preview files to scripts/output/:")
-console.log("  - order-confirmation-bank.html   (2 quick steps)")
-console.log("  - order-confirmation-cod.html    (1 quick step)")
-console.log("  - order-confirmation-stripe.html (1 quick step)")
+console.log("  - order-confirmation-bank.html")
+console.log("  - order-confirmation-cod.html")
+console.log("  - order-confirmation-stripe.html")

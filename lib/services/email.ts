@@ -5,6 +5,7 @@
 
 import nodemailer from "nodemailer"
 import { formatDateTimeInKarachi } from "@/lib/date-utils"
+import { ZARGE_CUSTOMER_SERVICE_EMAIL } from "@/lib/store/contact-details"
 
 export interface OrderConfirmationEmailData {
   orderNumber: string
@@ -38,13 +39,23 @@ export interface OrderConfirmationEmailData {
   orderDate: string
 }
 
+/** The subject line of the email a customer gets the moment they order. */
+function orderReceivedSubject(orderNumber: string): string {
+  return `We've received your order ${orderNumber}`
+}
+
+/** The subject line of the shop's copy, so new orders stand out in its inbox. */
+function newOrderForShopSubject(data: OrderConfirmationEmailData): string {
+  return `New order ${data.orderNumber} from ${data.customerName}`
+}
+
 export async function sendOrderConfirmationEmail(data: OrderConfirmationEmailData): Promise<boolean> {
   try {
     if (!process.env.RESEND_API_KEY) {
       console.warn("⚠️ RESEND_API_KEY is not configured. Email will not be sent.")
       console.log("📧 Order Confirmation Email (not sent - configure RESEND_API_KEY):", {
         to: data.email,
-        subject: `Order Confirmation - Please Reply to Confirm Your Order`,
+        subject: orderReceivedSubject(data.orderNumber),
         orderNumber: data.orderNumber,
       })
       return false
@@ -108,54 +119,17 @@ export function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): st
 
     const isBankTransfer = data.paymentMethod === 'BANK'
 
-    const preheaderText = isBankTransfer
-      ? "Action required: reply to confirm your order and send your bank transfer screenshot."
-      : "Action required: reply to this email to confirm your order."
+    // The line an inbox shows beside the subject.
+    const preheaderText = "Thank you for your order. We will call you to verify and confirm it."
 
-    const actionCardHtml = `
-      <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f9f3e6; border: 1px solid #d9c38a; border-radius: 6px; overflow: hidden; margin: 26px 0;">
+    // Customers used to be told to reply to this email to confirm. The shop
+    // calls each of them instead, so the email asks nothing of them.
+    const phoneCallNoticeHtml = `
+      <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f9f3e6; border: 1px solid #d9c38a; border-radius: 6px; margin: 26px 0;">
         <tr>
-          <td style="background-color: #3d3014; padding: 9px 22px;">
-            <span style="font-size: 11px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #f3e6bf;">ACTION REQUIRED &middot; ${isBankTransfer ? '2 QUICK STEPS' : '1 QUICK STEP'}</span>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 18px 22px;">
-            <table role="presentation" style="width: 100%; border-collapse: collapse;">
-              <tr>
-                <td style="width: 34px; vertical-align: top; padding-right: 14px;">
-                  <table role="presentation" style="width: 34px; border-collapse: collapse;">
-                    <tr>
-                      <td style="width: 34px; height: 34px; border-radius: 17px; background-color: #ffffff; border: 1px solid #d9c38a; text-align: center; vertical-align: middle; font-size: 14px; font-weight: bold; color: #8a6d14;">1</td>
-                    </tr>
-                  </table>
-                </td>
-                <td style="vertical-align: top;">
-                  <div style="font-weight: bold; color: #3d3014; font-size: 14px; margin-bottom: 4px;">Please confirm your order</div>
-                  <div style="color: #5a4a22; font-size: 13px; line-height: 1.6;">Reply to this email to confirm your order.</div>
-                </td>
-              </tr>
-              ${isBankTransfer ? `
-              <tr>
-                <td colspan="2" style="padding: 14px 0;">
-                  <div style="border-top: 1px dashed #d9c38a; line-height: 0; font-size: 0;">&nbsp;</div>
-                </td>
-              </tr>
-              <tr>
-                <td style="width: 34px; vertical-align: top; padding-right: 14px;">
-                  <table role="presentation" style="width: 34px; border-collapse: collapse;">
-                    <tr>
-                      <td style="width: 34px; height: 34px; border-radius: 17px; background-color: #ffffff; border: 1px solid #d9c38a; text-align: center; vertical-align: middle; font-size: 14px; font-weight: bold; color: #8a6d14;">2</td>
-                    </tr>
-                  </table>
-                </td>
-                <td style="vertical-align: top;">
-                  <div style="font-weight: bold; color: #3d3014; font-size: 14px; margin-bottom: 4px;">Bank transfer</div>
-                  <div style="color: #5a4a22; font-size: 13px; line-height: 1.6;">Please reply to this email with the name on your bank account and a screenshot of the bank transfer so we can verify your payment. We'll confirm receipt and then proceed with your order.</div>
-                </td>
-              </tr>
-              ` : ''}
-            </table>
+          <td style="padding: 20px 22px;">
+            <div style="font-weight: bold; color: #3d3014; font-size: 16px; margin-bottom: 6px;">We will call you to confirm your order</div>
+            <div style="color: #5a4a22; font-size: 14px; line-height: 1.6;">Someone from Zargé will contact you to verify the details before we send it. You do not need to reply to this email.${isBankTransfer ? " We will check your bank transfer with you on the same call." : ""}</div>
           </td>
         </tr>
       </table>
@@ -207,18 +181,18 @@ export function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): st
                       <div style="margin-bottom: 12px;">
                         <span style="font-family: 'Montserrat', sans-serif; font-size: 32px; font-weight: 800; letter-spacing: 0.06em; color: #CEAD5A; -webkit-font-smoothing: antialiased;">ZARGÉ</span>
                       </div>
-                      <p style="margin: 0; font-size: 16px; color: #575757; font-weight: 400; letter-spacing: 0.5px;">ORDER CONFIRMATION</p>
+                      <p style="margin: 0; font-size: 16px; color: #575757; font-weight: 400; letter-spacing: 0.5px;">ORDER RECEIVED</p>
                     </td>
                   </tr>
 
                   <!-- Main Content -->
                   <tr>
                     <td style="padding: 40px 30px; background-color: #FFFFFF;">
-                      ${actionCardHtml}
+                      ${phoneCallNoticeHtml}
 
                       <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.6; color: #1D1D20;">Dear ${data.customerName},</p>
 
-                      <p style="margin: 0 0 30px 0; font-size: 16px; line-height: 1.6; color: #575757;">${data.paymentMethod === 'COD' || data.paymentMethod === 'BANK' ? "Thank you for your order! We&apos;re excited to confirm that we&apos;ve received your order." : "Thank you for your order! We&apos;re excited to confirm that we&apos;ve received your order and payment."}</p>
+                      <p style="margin: 0 0 30px 0; font-size: 16px; line-height: 1.6; color: #575757;">${data.paymentMethod === 'COD' || data.paymentMethod === 'BANK' ? "Thank you for your order. We&apos;ve received it, and the details are below." : "Thank you for your order. We&apos;ve received it along with your payment, and the details are below."}</p>
 
                       <!-- Order Details Card -->
                       <div style="background-color: #F5F5F5; border: 1px solid #D9D9D9; border-radius: 8px; padding: 24px; margin: 30px 0;">
@@ -335,13 +309,13 @@ async function sendWithResend(data: OrderConfirmationEmailData): Promise<boolean
     console.log("📧 Attempting to send email via Resend:", {
       from: fromEmail,
       to: data.email,
-      subject: `Order Confirmation - Please Reply to Confirm Your Order`,
+      subject: orderReceivedSubject(data.orderNumber),
     })
 
     const result = await resendClient.emails.send({
       from: fromEmail,
       to: data.email,
-      subject: `Order Confirmation - Please Reply to Confirm Your Order`,
+      subject: orderReceivedSubject(data.orderNumber),
       html: emailHtml,
     })
 
@@ -373,31 +347,59 @@ const hostingerTransporter = process.env.HOSTINGER_SMTP_HOST
     })
   : null
 
+/**
+ * Emails a new order to the customer, and a copy of it to the shop's inbox.
+ *
+ * Two separate emails rather than one with the shop in Bcc: a mistyped customer
+ * address can make the mail server refuse the whole message, and the shop would
+ * then not hear about that order at all.
+ *
+ * Returns whether the customer's email was sent. Never throws, because the order
+ * is already placed whether or not either email goes out.
+ */
 export async function sendOrderConfirmationEmailSMTP(data: OrderConfirmationEmailData): Promise<boolean> {
   if (!hostingerTransporter) {
     console.warn("⚠️ Hostinger SMTP env vars are not configured. Email will not be sent.")
     return false
   }
 
-  try {
-    const emailHtml = buildOrderConfirmationHTML(data)
+  const from = `"Zargé" <${process.env.HOSTINGER_SMTP_USER}>`
+  const emailHtml = buildOrderConfirmationHTML(data)
 
-    console.log("📧 Sending order confirmation email via SMTP to:", data.email)
-
-    await hostingerTransporter.sendMail({
-      from: `"Zargé" <${process.env.HOSTINGER_SMTP_USER}>`,
+  const [customerEmail, shopCopy] = await Promise.allSettled([
+    hostingerTransporter.sendMail({
+      from,
       to: data.email,
-      subject: `Order Confirmation - Please Reply to Confirm Your Order`,
+      subject: orderReceivedSubject(data.orderNumber),
       html: emailHtml,
-    })
+    }),
+    hostingerTransporter.sendMail({
+      from,
+      to: ZARGE_CUSTOMER_SERVICE_EMAIL,
+      // Replying to the copy writes to the customer, not back to the shop.
+      replyTo: data.email,
+      subject: newOrderForShopSubject(data),
+      html: emailHtml,
+    }),
+  ])
 
-    console.log("✅ Order confirmation email sent successfully via SMTP to:", data.email)
-    return true
-  } catch (error: any) {
-    console.error("❌ Error sending order confirmation email via SMTP:", error?.message || error)
-    console.error("Error stack:", error?.stack)
+  if (shopCopy.status === "rejected") {
+    console.error(
+      `❌ Error sending the shop its copy of order ${data.orderNumber}:`,
+      shopCopy.reason?.message || shopCopy.reason
+    )
+  }
+
+  if (customerEmail.status === "rejected") {
+    console.error(
+      "❌ Error sending order confirmation email via SMTP:",
+      customerEmail.reason?.message || customerEmail.reason
+    )
     return false
   }
+
+  console.log("✅ Order confirmation email sent successfully via SMTP to:", data.email)
+  return true
 }
 
 interface ShippingConfirmationEmailData {

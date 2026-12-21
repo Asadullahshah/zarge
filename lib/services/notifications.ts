@@ -45,9 +45,9 @@ export const NOTIFICATION_DEFAULTS: NotificationConfig = {
   events: {
     order_placed: D(
       "Order placed",
-      "Order Confirmed — {{orderNumber}}",
-      "Hi {{customerName}},\n\nThank you for your order {{orderNumber}}! We've received it and will begin processing shortly.\n\nItems: {{items}}\nTotal: {{total}}\n\nTrack your order anytime: {{trackingUrl}}\n\n— {{senderName}}",
-      "Hi {{customerName}}! 🎉 Your order {{orderNumber}} is confirmed. Total: {{total}}. Track it here: {{trackingUrl}}"
+      "We've received your order {{orderNumber}}",
+      "Hi {{customerName}},\n\nThank you for your order {{orderNumber}}! We've received it, and we will call you to verify and confirm it before we send it.\n\nItems: {{items}}\nTotal: {{total}}\n\nTrack your order anytime: {{trackingUrl}}\n\n— {{senderName}}",
+      "Hi {{customerName}}! 🎉 We've received your order {{orderNumber}}. Total: {{total}}. We will call you to verify and confirm it. Track it here: {{trackingUrl}}"
     ),
     status_PROCESSING: D(
       "Status: Processing",
