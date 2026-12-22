@@ -72,7 +72,7 @@ export type TopsPageData = {
 }
 
 /** Turn a product's variants into one button per size, with stock summed across colours. */
-function toSizeButtons(variants: VariantRow[]): TopsProductSize[] {
+export function toSizeButtons(variants: VariantRow[]): TopsProductSize[] {
   const variantsBySize = new Map<string, VariantRow[]>()
 
   for (const variant of variants) {

@@ -8,6 +8,8 @@ import {
 } from "@/lib/hoodies/hoodie-drop"
 import type { HoodieStyle } from "@/lib/hoodies/hoodie-filters"
 import { HOODIE_COLLECTION_SLUGS } from "@/lib/navigation/navigation-types"
+import { toSizeButtons } from "@/lib/products/get-tops-products"
+import type { TopsProductSize } from "@/lib/products/tops-filters"
 
 /**
  * Loads the hoodies out of the catalogue, for every page that shows them.
@@ -52,6 +54,8 @@ export type Hoodie = {
   stock: number
   sizes: string[]
   variants: HoodieVariant[]
+  /** The quick-add buttons on its card, the same ones the shirt cards have. */
+  sizeButtons: TopsProductSize[]
   /** In the order the gallery shows them. */
   photos: HoodiePhoto[]
   /**
@@ -147,6 +151,13 @@ function toHoodie(row: HoodieRow): Hoodie | null {
       ...variant,
       stock: Number(variant.stock ?? 0),
     })),
+    sizeButtons: toSizeButtons(
+      (row.variants ?? []).map(({ id, options, stock }) => ({
+        id,
+        size: options.size ?? null,
+        stock,
+      }))
+    ),
     photos: photoRows.map(toPhoto),
     cardPhoto: primaryPhoto ? toPhoto(primaryPhoto) : undefined,
     tagline: row.short_desc ?? "",

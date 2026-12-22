@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ShoppingBag } from "lucide-react"
+import { ShoppingCart } from "lucide-react"
 
 /**
  * The strip across the top of the checkout: the logo, and the way back to the
@@ -33,7 +33,8 @@ export function CheckoutHeader() {
             aria-label="Back to cart"
             className="-mr-2 p-2 transition-opacity hover:opacity-60"
           >
-            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+            {/* The same icon as `CartButton` in the main header. */}
+            <ShoppingCart className="h-5 w-5" aria-hidden="true" />
           </Link>
         </div>
       </div>
