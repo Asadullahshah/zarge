@@ -24,11 +24,14 @@ export function SizeQuickAdd({
   productName,
   sizes,
   appearance = "boxed",
+  isCentred = appearance === "inline",
 }: {
   productId: string
   productName: string
   sizes: TopsProductSize[]
   appearance?: SizeRowAppearance
+  /** Set for a card whose text is centred, so the row lines up under it. */
+  isCentred?: boolean
 }) {
   const { openCart } = useCart()
   const [sizeBeingAdded, setSizeBeingAdded] = useState<string | null>(null)
@@ -70,7 +73,11 @@ export function SizeQuickAdd({
   const isInline = appearance === "inline"
 
   return (
-    <div className={`flex flex-wrap pt-2 ${isInline ? "justify-center gap-3" : "gap-1.5"}`}>
+    <div
+      className={`flex flex-wrap pt-2 ${isCentred ? "justify-center" : ""} ${
+        isInline ? "gap-3" : "gap-1.5"
+      }`}
+    >
       {sizes.map((size) => {
         const isSoldOut = size.stock <= 0
         const isAdding = sizeBeingAdded === size.fullLabel
