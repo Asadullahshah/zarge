@@ -127,7 +127,12 @@ export default function ProductCard({
       </Link>
 
       {showSizes && (
-        <SizeQuickAdd productId={productId!} productName={name} sizes={sizes} />
+        <SizeQuickAdd
+          productId={productId!}
+          productName={name}
+          price={hasSale ? salePrice : price}
+          sizes={sizes}
+        />
       )}
     </div>
   )

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { notifyCartUpdated, useCart } from "@/context/cart-context"
+import { trackAddToCart } from "@/lib/analytics/meta-pixel"
 import type { HoodieVariant } from "@/lib/hoodies/get-hoodies"
 
 /** The letters shown on the page, for the sizes as the admin panel spells them. */
@@ -16,10 +17,15 @@ const SIZE_LETTERS: Record<string, string> = { Small: "S", Medium: "M", Large: "
  */
 export function HoodieSizeAndCart({
   productId,
+  productName,
+  price,
   sizes,
   variants,
 }: {
   productId: string
+  productName: string
+  /** What it sells for now, sale price included. */
+  price: number
   sizes: string[]
   variants: HoodieVariant[]
 }) {
@@ -50,6 +56,7 @@ export function HoodieSizeAndCart({
       const result = await response.json()
       if (!result.success) throw new Error(result.error)
 
+      trackAddToCart({ id: productId, name: productName, value: price })
       notifyCartUpdated()
       openCart()
     } catch (error) {

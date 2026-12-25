@@ -92,6 +92,7 @@ export function ListingProductCard({ product }: { product: ListingProduct }) {
         <SizeQuickAdd
           productId={product.id}
           productName={product.name}
+          price={onSale ? product.salePrice! : product.price}
           sizes={product.sizes}
           appearance="inline"
         />

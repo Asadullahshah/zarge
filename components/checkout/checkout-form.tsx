@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useForm } from "react-hook-form"
@@ -13,6 +13,7 @@ import type { AppliedDiscount } from "@/components/checkout/discount-code-form"
 import { RadioOptionList, type RadioOption } from "@/components/checkout/radio-option-list"
 import { useCheckoutData, type CheckoutPaymentSettings } from "@/components/checkout/use-checkout-data"
 import { notifyCartUpdated } from "@/context/cart-context"
+import { trackInitiateCheckout } from "@/lib/analytics/meta-pixel"
 import { checkoutSchemaFor, type CheckoutFormValues } from "@/lib/checkout/checkout-schema"
 import { formatPrice } from "@/lib/utils"
 
@@ -120,6 +121,18 @@ export function CheckoutForm() {
       setValue("paymentMethod", firstPaymentMethod as CheckoutFormValues["paymentMethod"])
     }
   }, [firstPaymentMethod, setValue])
+
+  // Once per visit with something to buy, whichever button led here. Coming back
+  // from a cancelled card payment is the same checkout, not a new one.
+  const hasTrackedCheckout = useRef(wasCardPaymentCancelled)
+  useEffect(() => {
+    if (hasTrackedCheckout.current || isLoading || lines.length === 0) return
+    hasTrackedCheckout.current = true
+    trackInitiateCheckout({
+      value: subtotal,
+      numItems: lines.reduce((count, line) => count + line.quantity, 0),
+    })
+  }, [isLoading, lines, subtotal])
 
   const tax = (subtotal * rates.taxRate) / 100
   const totalBeforeDiscount = subtotal + tax + rates.shippingCost

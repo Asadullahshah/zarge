@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { notifyCartUpdated, useCart } from "@/context/cart-context"
+import { trackAddToCart } from "@/lib/analytics/meta-pixel"
 import type { TopsProductSize } from "@/lib/products/tops-filters"
 
 /**
@@ -22,12 +23,15 @@ export type SizeRowAppearance = "boxed" | "inline"
 export function SizeQuickAdd({
   productId,
   productName,
+  price,
   sizes,
   appearance = "boxed",
   isCentred = appearance === "inline",
 }: {
   productId: string
   productName: string
+  /** What it sells for now, sale price included. */
+  price: number
   sizes: TopsProductSize[]
   appearance?: SizeRowAppearance
   /** Set for a card whose text is centred, so the row lines up under it. */
@@ -61,6 +65,7 @@ export function SizeQuickAdd({
         throw new Error(result.error || "The server rejected the request")
       }
 
+      trackAddToCart({ id: productId, name: productName, value: price })
       notifyCartUpdated()
       openCart()
     } catch (error) {

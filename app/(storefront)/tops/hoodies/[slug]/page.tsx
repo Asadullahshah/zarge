@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { TrackProductView } from "@/components/analytics/track-product-view"
 import { ImageGallery } from "@/components/product/image-gallery"
 import { HoodieCard } from "@/components/hoodies/hoodie-card"
 import { HoodieSizeAndCart } from "@/components/hoodies/hoodie-size-and-cart"
@@ -94,8 +95,11 @@ export default async function HoodiePage({ params }: { params: { slug: string } 
     .filter(Boolean)
     .join(" ")
 
+  const currentPrice = hoodie.salePrice ?? hoodie.price
+
   return (
     <div className="bg-white">
+      <TrackProductView id={hoodie.id} name={hoodie.name} price={currentPrice} />
       <ProductSchema
         product={{
           name: hoodie.name,
@@ -179,12 +183,14 @@ export default async function HoodiePage({ params }: { params: { slug: string } 
                     {formatPrice(hoodie.price)}
                   </span>
                 )}
-                {formatPrice(hoodie.salePrice ?? hoodie.price)}
+                {formatPrice(currentPrice)}
               </p>
             </div>
 
             <HoodieSizeAndCart
               productId={hoodie.id}
+              productName={hoodie.name}
+              price={currentPrice}
               sizes={hoodie.sizes}
               variants={hoodie.variants}
             />
