@@ -5,6 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { formatPrice } from "@/lib/utils"
+import { trackAddToCart } from "@/lib/analytics/meta-pixel"
 import { Trash2, Plus, Minus, ShoppingBag } from "lucide-react"
 import { safeFetch, formatErrorMessage } from "@/lib/error-handler"
 
@@ -46,15 +47,24 @@ export default function CartPage() {
     fetchCart()
   }, [fetchCart])
 
-  const updateQuantity = async (itemId: string, newQuantity: number) => {
+  const updateQuantity = async (item: CartItem, newQuantity: number) => {
     try {
       const response = await fetch("/api/cart", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ itemId, quantity: newQuantity }),
+        body: JSON.stringify({ itemId: item.id, quantity: newQuantity }),
       })
 
       if (response.ok) {
+        // Raising the quantity is adding to the cart. Meta has no event for lowering it.
+        if (newQuantity > item.quantity) {
+          trackAddToCart({
+            id: item.productId,
+            name: item.productName,
+            value: item.price,
+            quantity: newQuantity - item.quantity,
+          })
+        }
         fetchCart()
       }
     } catch (error) {
@@ -143,7 +153,7 @@ export default function CartPage() {
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-2 border border-gray-200 rounded">
                     <button
-                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      onClick={() => updateQuantity(item, item.quantity - 1)}
                       className="p-2 text-black hover:bg-gray-100 transition-colors"
                     >
                       <Minus className="w-4 h-4" />
@@ -152,7 +162,7 @@ export default function CartPage() {
                       {item.quantity}
                     </span>
                     <button
-                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      onClick={() => updateQuantity(item, item.quantity + 1)}
                       className="p-2 text-black hover:bg-gray-100 transition-colors"
                     >
                       <Plus className="w-4 h-4" />
