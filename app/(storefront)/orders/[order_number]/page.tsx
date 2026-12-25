@@ -1,4 +1,6 @@
+import type { Metadata } from "next"
 import { sql } from "@/lib/db"
+import { canBrowserOpenOrder } from "@/lib/orders/order-access"
 import { notFound } from "next/navigation"
 import { formatPrice } from "@/lib/utils"
 import { format } from "date-fns"
@@ -6,6 +8,11 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Package, MapPin, CreditCard } from "lucide-react"
 import Image from "next/image"
+
+export const metadata: Metadata = {
+  title: "Your order",
+  robots: { index: false },
+}
 
 async function getOrder(orderNumber: string) {
   const orders = await sql`
@@ -28,6 +35,10 @@ export default async function OrderDetailPage({
 
   if (!order) {
     notFound()
+  }
+
+  if (!canBrowserOpenOrder(order.order_number)) {
+    return <OrderStatusOnly orderNumber={order.order_number} status={order.status} />
   }
 
   const orderItems = await sql`
@@ -297,3 +308,28 @@ export default async function OrderDetailPage({
   )
 }
 
+/**
+ * What anyone with just the order number sees: how far along it is, and nothing
+ * about who ordered, what, or where it is going. Links sent before order links
+ * carried a key end up here too.
+ */
+function OrderStatusOnly({ orderNumber, status }: { orderNumber: string; status: string }) {
+  return (
+    <div className="container mx-auto px-4 py-24 text-center">
+      <p className="text-sm text-gray-500">Order {orderNumber}</p>
+      <h1 className="mt-2 text-2xl font-semibold capitalize">{status.toLowerCase()}</h1>
+      <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-600">
+        To protect our customers, the full details open only from the link we sent you or in the
+        browser you ordered with. For anything else about this order, please contact us.
+      </p>
+      <div className="mt-6 flex justify-center gap-3">
+        <Link href="/contact">
+          <Button>Contact us</Button>
+        </Link>
+        <Link href="/">
+          <Button variant="outline">Continue Shopping</Button>
+        </Link>
+      </div>
+    </div>
+  )
+}

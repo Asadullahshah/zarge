@@ -8,6 +8,7 @@ import { formatDateTimeInKarachi } from "@/lib/date-utils"
 import { generateOrderNumber } from "@/lib/utils"
 import { getCheckoutRates } from "@/lib/store/store-settings"
 import { addressSchema, customerEmailSchema, customerPhoneSchema } from "@/lib/checkout/checkout-schema"
+import { rememberOrderInBrowser } from "@/lib/orders/order-access"
 import { findEnabledDiscountCode, computeDiscountAmount } from "@/lib/store/discount-codes"
 
 const stripeSecret = process.env.STRIPE_SECRET_KEY
@@ -263,6 +264,9 @@ export async function POST(request: NextRequest) {
           }))
         ),
       ])
+
+      // The thank-you page shows the order only to the browser that placed it.
+      rememberOrderInBrowser(orderNumber)
 
       return NextResponse.json({
         orderNumber,

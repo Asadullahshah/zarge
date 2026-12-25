@@ -1,12 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { cookies } from "next/headers"
 import { CheckCircle, Phone } from "lucide-react"
 import Stripe from "stripe"
 import { CheckoutColumns } from "@/components/checkout/checkout-columns"
 import { OrderLines, type OrderLine } from "@/components/checkout/order-lines"
 import { OrderTotals } from "@/components/checkout/order-totals"
 import { sql } from "@/lib/db"
+import { canBrowserOpenOrder } from "@/lib/orders/order-access"
+import { CARD_CHECKOUT_COOKIE } from "@/lib/orders/order-access-cookies"
 
 export const metadata: Metadata = {
   title: "Thank you for your order",
@@ -59,8 +61,24 @@ async function getOrderFromStripeSession(sessionId: string) {
   }
 }
 
-async function getOrder(sessionId?: string, orderNumber?: string) {
-  // If session_id is provided, fetch from Stripe first
+/**
+ * The order this browser has just placed.
+ *
+ * An order number in the address is only honoured with that order's key, which
+ * the checkout gave this browser. A card order is found through the Stripe
+ * checkout the customer came back from, which the middleware moved from the
+ * address into a cookie.
+ */
+async function getOrder(orderNumber?: string) {
+  if (orderNumber) {
+    if (!canBrowserOpenOrder(orderNumber)) return null
+    const order = await sql`
+      SELECT * FROM orders WHERE order_number = ${orderNumber}
+    `
+    return order[0] ?? null
+  }
+
+  const sessionId = cookies().get(CARD_CHECKOUT_COOKIE)?.value
   if (sessionId) {
     const order = await getOrderFromStripeSession(sessionId)
     if (order) {
@@ -73,15 +91,6 @@ async function getOrder(sessionId?: string, orderNumber?: string) {
     `
     if (orderByPaymentIntent.length > 0) {
       return orderByPaymentIntent[0]
-    }
-  }
-  
-  if (orderNumber) {
-    const order = await sql`
-      SELECT * FROM orders WHERE order_number = ${orderNumber}
-    `
-    if (order.length > 0) {
-      return order[0]
     }
   }
 
@@ -128,13 +137,9 @@ async function getBankDetails(): Promise<string> {
 export default async function CheckoutSuccessPage({
   searchParams,
 }: {
-  searchParams: { session_id?: string; order_number?: string }
+  searchParams: { order_number?: string }
 }) {
-  if (!searchParams.session_id && !searchParams.order_number) {
-    notFound()
-  }
-
-  const order = await getOrder(searchParams.session_id, searchParams.order_number)
+  const order = await getOrder(searchParams.order_number)
 
   // A card order is written down a moment after Stripe sends the customer back,
   // so it may not be there yet.
