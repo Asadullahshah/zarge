@@ -88,6 +88,7 @@ export function HoodieCard({ hoodie }: { hoodie: Hoodie }) {
       <SizeQuickAdd
         productId={hoodie.id}
         productName={hoodie.name}
+        price={hoodie.salePrice ?? hoodie.price}
         sizes={hoodie.sizeButtons}
         isCentred
       />

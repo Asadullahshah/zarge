@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Package, Ruler, Info, MapPin, Scissors, Plus, Minus, Heart, X } from "lucide-react"
 import { safeFetch, formatErrorMessage } from "@/lib/error-handler"
 import { useCart, notifyCartUpdated } from "@/context/cart-context"
+import { trackAddToCart } from "@/lib/analytics/meta-pixel"
 import { createPortal } from "react-dom"
 import Image from "next/image";
 
@@ -136,6 +137,13 @@ export function ProductDetails({ product, sizeChartImage, variants = [] }: Produ
 
     const data = await response.json()
     if (!data.success) throw new Error(data.error || "Failed to add to cart")
+
+    trackAddToCart({
+      id: product.id,
+      name: product.name,
+      value: product.sale_price || product.price,
+      quantity,
+    })
   }
 
   const handleAddToCart = async () => {

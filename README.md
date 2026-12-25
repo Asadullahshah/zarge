@@ -67,6 +67,7 @@ Full-featured e-commerce platform for fashion, formal/semi-formal apparel, and h
    - `HOSTINGER_SMTP_HOST`, `HOSTINGER_SMTP_PORT`, `HOSTINGER_SMTP_USER`, `HOSTINGER_SMTP_PASS` — fallback/alternate SMTP
    - `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` — WhatsApp order notifications
    - `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL` — public site URLs
+   - `NEXT_PUBLIC_META_PIXEL_ID` — Meta pixel (optional; production falls back to `2420657445362074`, and `npm run dev` sends nothing unless this is set)
 
 3. **Run database migrations:**
    ```bash

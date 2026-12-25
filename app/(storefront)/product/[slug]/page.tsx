@@ -2,6 +2,7 @@ import { sqlCacheable as sql } from "@/lib/db"
 import { notFound, redirect } from "next/navigation"
 import { Metadata } from "next"
 import { ProductSchema, BreadcrumbSchema } from "@/components/seo/schemas"
+import { TrackProductView } from "@/components/analytics/track-product-view"
 import { AddToCartButton } from "./add-to-cart-button"
 import { formatPrice } from "@/lib/utils"
 import { ProductOverview } from "./product-overview"
@@ -445,6 +446,11 @@ export default async function ProductPage({
 
   return (
     <>
+      <TrackProductView
+        id={product.id}
+        name={product.name}
+        price={productData.sale_price || productData.price}
+      />
       <ProductSchema product={product} />
       <BreadcrumbSchema items={breadcrumbs} />
 

@@ -7,6 +7,8 @@ import { AuthProvider } from "@/components/providers/session-provider"
 import { CartProvider } from "@/context/cart-context"
 import { ErrorBoundaryWrapper } from "@/components/system/error-boundary-wrapper"
 import { NetworkStatus } from "@/components/system/network-status"
+import { PixelTracker } from "@/components/analytics/pixel-tracker"
+import { IS_META_PIXEL_ENABLED, META_PIXEL_NOSCRIPT_HTML } from "@/lib/analytics/meta-pixel"
 import { OrganizationSchema } from "@/components/seo/organization-schema"
 import NextTopLoader from "nextjs-toploader"
 
@@ -143,6 +145,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${montserrat.variable} ${poppins.variable}`}>
       <body className={`${poppins.className} bg-white`}>
+        {/* Before the page itself, so PageView is sent ahead of its events. */}
+        <PixelTracker />
+        {IS_META_PIXEL_ENABLED && (
+          <noscript dangerouslySetInnerHTML={{ __html: META_PIXEL_NOSCRIPT_HTML }} />
+        )}
 
         <NextTopLoader
           color="#B8960C"

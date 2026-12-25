@@ -176,6 +176,8 @@ export function HomeProductCarousel({ slides: slidesProp }: { slides?: HeroSlide
         }),
       })
       if (res.ok) {
+        // TODO: report AddToCart to Meta if this carousel is put back on a page.
+        // No page shows it today, and its slides do not carry a price.
         notifyCartUpdated()
         openCart()
       } else {

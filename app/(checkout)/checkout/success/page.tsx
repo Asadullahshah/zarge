@@ -3,6 +3,7 @@ import Link from "next/link"
 import { cookies } from "next/headers"
 import { CheckCircle, Phone } from "lucide-react"
 import Stripe from "stripe"
+import { TrackPurchase } from "@/components/analytics/track-purchase"
 import { CheckoutColumns } from "@/components/checkout/checkout-columns"
 import { OrderLines, type OrderLine } from "@/components/checkout/order-lines"
 import { OrderTotals } from "@/components/checkout/order-totals"
@@ -98,10 +99,11 @@ async function getOrder(orderNumber?: string) {
 }
 
 /** The pieces in the order, in the shape the summary column shows them. */
-async function getOrderLines(orderId: string): Promise<OrderLine[]> {
+async function getOrderLines(orderId: string): Promise<(OrderLine & { productId: string })[]> {
   const items = await sql`
     SELECT
       order_items.id,
+      order_items.product_id,
       order_items.quantity,
       order_items.price,
       order_items.size,
@@ -120,6 +122,7 @@ async function getOrderLines(orderId: string): Promise<OrderLine[]> {
 
   return items.map((item: any) => ({
     id: item.id,
+    productId: item.product_id,
     productName: item.product_name,
     size: item.size,
     quantity: item.quantity,
@@ -143,6 +146,9 @@ export default async function CheckoutSuccessPage({
 
   // A card order is written down a moment after Stripe sends the customer back,
   // so it may not be there yet.
+  // TODO: a sale shown this page is not reported to Meta unless the customer
+  // reloads. Reporting it from app/api/webhooks/stripe (Conversions API, with
+  // the order number as event_id) would close that gap.
   if (!order) return <OrderStillProcessing />
 
   const isBankTransfer = order.payment_method === "BANK"
@@ -160,6 +166,14 @@ export default async function CheckoutSuccessPage({
     <CheckoutColumns
       main={
         <div className="space-y-6">
+          {order.status !== "CANCELLED" && (
+            <TrackPurchase
+              orderNumber={order.order_number}
+              total={Number(order.total)}
+              currency={order.currency || "PKR"}
+              productIds={Array.from(new Set(orderLines.map((line) => line.productId)))}
+            />
+          )}
           <div className="flex items-center gap-4">
             <CheckCircle className="h-12 w-12 flex-shrink-0" strokeWidth={1.25} aria-hidden="true" />
             <div>
