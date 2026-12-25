@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db"
+import { orderLinkForCustomer } from "@/lib/orders/order-access"
 
 // ── Types ────────────────────────────────────────────────────────────────
 export type NotifyEvent =
@@ -142,7 +143,7 @@ export function buildOrderVars(
     total,
     items: items.map((i) => `${i.quantity}× ${i.name}`).join(", "),
     trackingId: order.tracking_id || "",
-    trackingUrl: `${baseUrl()}/orders/${order.order_number}`,
+    trackingUrl: orderLinkForCustomer(baseUrl(), order.order_number),
     senderName,
   }
 }
