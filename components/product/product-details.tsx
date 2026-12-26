@@ -374,13 +374,21 @@ export function ProductDetails({ product, sizeChartImage, variants = [] }: Produ
       )}
 
       {/* Action Buttons */}
-      <div className="flex gap-4 pt-4">
+      <div className="flex flex-col gap-3 pt-4">
+        <Button
+          onClick={handleBuyNow}
+          disabled={loading || needsSize || currentStock === 0}
+          size="lg"
+          className="w-full bg-primary hover:bg-primary/85 text-primary-foreground transition-colors"
+        >
+          Buy Now
+        </Button>
         <Button
           onClick={handleAddToCart}
           disabled={loading || added || needsSize || currentStock === 0}
           size="lg"
           variant="outline"
-          className={`flex-1 border-gray-300 hover:border-primary hover:bg-primary/5 transition-colors ${added ? "bg-green-500 hover:bg-green-600 border-green-500 text-white" : ""}`}
+          className={`w-full border-gray-300 hover:border-primary hover:bg-primary/5 transition-colors ${added ? "bg-green-500 hover:bg-green-600 border-green-500 text-white" : ""}`}
         >
           <Package className="w-5 h-5 mr-2" />
           {added 
@@ -388,14 +396,6 @@ export function ProductDetails({ product, sizeChartImage, variants = [] }: Produ
             : loading 
             ? "Adding..." 
             : "Add to Cart"}
-        </Button>
-        <Button
-          onClick={handleBuyNow}
-          disabled={loading || needsSize || currentStock === 0}
-          size="lg"
-          className="flex-1 bg-primary hover:bg-primary/85 text-primary-foreground transition-colors"
-        >
-          Buy Now
         </Button>
         <Button
           variant="outline"
