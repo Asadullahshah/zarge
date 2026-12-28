@@ -93,6 +93,7 @@ npm run db:migrate                    # apply schema.sql
 npm run create-admin                  # create an admin user
 npm run create-reviews-table          # add reviews table (if migrating an older DB)
 npm run create-discount-codes-table   # add discount codes table (if migrating an older DB)
+npm run add-bank-transfer-discount-column   # add the bank transfer discount to orders (if migrating an older DB)
 ```
 
 ## Project Structure

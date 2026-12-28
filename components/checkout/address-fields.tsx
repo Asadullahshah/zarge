@@ -71,7 +71,7 @@ export function AddressFields({
           {...register(`${addressName}.state`)}
         />
         <CheckoutTextField
-          label="Postal code (optional)"
+          label="Postal code"
           inputMode="numeric"
           autoComplete={`${autofillGroup} postal-code`}
           error={addressErrors?.zipCode?.message}

@@ -15,6 +15,7 @@ export interface CheckoutPaymentSettings {
 interface CheckoutRates {
   shippingCost: number
   taxRate: number
+  bankTransferDiscountPercent: number
 }
 
 interface CartResponse {
@@ -49,7 +50,7 @@ async function fetchCart(): Promise<{ lines: OrderLine[]; subtotal: number }> {
 
 /**
  * Everything the checkout has to ask the server for before it can be filled
- * in: the cart, the delivery and tax rates, and which ways to pay the admin
+ * in: the cart, the delivery, tax and bank transfer rates, and which ways to pay the admin
  * panel has switched on.
  *
  * `isLoading` stays true until all three are back, so the page never shows
@@ -58,7 +59,11 @@ async function fetchCart(): Promise<{ lines: OrderLine[]; subtotal: number }> {
 export function useCheckoutData() {
   const [lines, setLines] = useState<OrderLine[]>([])
   const [subtotal, setSubtotal] = useState(0)
-  const [rates, setRates] = useState<CheckoutRates>({ shippingCost: 0, taxRate: 0 })
+  const [rates, setRates] = useState<CheckoutRates>({
+    shippingCost: 0,
+    taxRate: 0,
+    bankTransferDiscountPercent: 0,
+  })
   const [paymentSettings, setPaymentSettings] = useState<CheckoutPaymentSettings | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [hasFailed, setHasFailed] = useState(false)

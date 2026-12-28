@@ -30,8 +30,7 @@ export const addressSchema = z.object({
   address: requiredText("Enter an address"),
   city: requiredText("Enter a city"),
   state: requiredText("Select a province"),
-  // Many people in Pakistan do not know theirs, and couriers do not need it.
-  zipCode: z.string().trim().default(""),
+  zipCode: requiredText("Enter a postal code"),
   country: requiredText("Enter a country"),
 })
 

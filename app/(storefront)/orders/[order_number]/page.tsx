@@ -187,6 +187,20 @@ export default async function OrderDetailPage({
               <span className="text-gray-500">Shipping</span>
               <span>{parseFloat(order.shipping) > 0 ? formatPrice(parseFloat(order.shipping)) : "Free"}</span>
             </div>
+            {parseFloat(order.discount_amount) > 0 && (
+              <div className="flex justify-between">
+                <span className="text-gray-500">
+                  Discount{order.discount_code ? ` (${order.discount_code})` : ""}
+                </span>
+                <span>-{formatPrice(parseFloat(order.discount_amount))}</span>
+              </div>
+            )}
+            {parseFloat(order.bank_transfer_discount) > 0 && (
+              <div className="flex justify-between">
+                <span className="text-gray-500">Bank transfer discount</span>
+                <span>-{formatPrice(parseFloat(order.bank_transfer_discount))}</span>
+              </div>
+            )}
             <div className="flex justify-between pt-2 border-t border-gray-200 font-semibold">
               <span>Total</span>
               <span>{formatPrice(parseFloat(order.total))}</span>

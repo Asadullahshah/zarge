@@ -20,6 +20,8 @@ export function CheckoutOrderSummary({
   tax,
   total,
   discountAmount,
+  bankTransferDiscount,
+  bankTransferDiscountPercent,
   appliedDiscount,
   onDiscountChange,
   onRemoveLine,
@@ -30,6 +32,8 @@ export function CheckoutOrderSummary({
   tax: number
   total: number
   discountAmount: number
+  bankTransferDiscount: number
+  bankTransferDiscountPercent: number
   appliedDiscount: AppliedDiscount | null
   onDiscountChange: (discount: AppliedDiscount | null) => void
   onRemoveLine: (lineId: string) => void
@@ -63,6 +67,8 @@ export function CheckoutOrderSummary({
           tax={tax}
           discountCode={appliedDiscount?.code}
           discountAmount={discountAmount}
+          bankTransferDiscount={bankTransferDiscount}
+          bankTransferDiscountPercent={bankTransferDiscountPercent}
           total={total}
         />
       </div>

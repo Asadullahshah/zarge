@@ -26,6 +26,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       socialTwitter: initialSettings.socialTwitter || "",
       shippingRate: initialSettings.shippingRate || "10",
       taxRate: initialSettings.taxRate || "10",
+      bankTransferDiscountPercent: initialSettings.bankTransferDiscountPercent || "0",
     },
   })
 
@@ -124,13 +125,29 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="shippingRate">Shipping Rate ($)</Label>
+            <Label htmlFor="shippingRate">Shipping Rate (Rs)</Label>
             <Input id="shippingRate" type="number" step="0.01" {...register("shippingRate")} />
           </div>
 
           <div>
             <Label htmlFor="taxRate">Tax Rate (%)</Label>
             <Input id="taxRate" type="number" step="0.01" {...register("taxRate")} />
+          </div>
+
+          <div>
+            <Label htmlFor="bankTransferDiscountPercent">Bank Transfer Discount (%)</Label>
+            <Input
+              id="bankTransferDiscountPercent"
+              type="number"
+              step="0.01"
+              min="0"
+              max="100"
+              aria-describedby="bankTransferDiscountPercent-help"
+              {...register("bankTransferDiscountPercent")}
+            />
+            <p id="bankTransferDiscountPercent-help" className="mt-1.5 text-sm text-[#BDBDBD]">
+              Taken off the product price, not delivery. Set to 0 to turn it off.
+            </p>
           </div>
         </div>
       </section>
