@@ -14,6 +14,7 @@ import { RadioOptionList, type RadioOption } from "@/components/checkout/radio-o
 import { useCheckoutData, type CheckoutPaymentSettings } from "@/components/checkout/use-checkout-data"
 import { notifyCartUpdated } from "@/context/cart-context"
 import { trackInitiateCheckout } from "@/lib/analytics/meta-pixel"
+import { getBankTransferDiscount } from "@/lib/checkout/bank-transfer-discount"
 import { checkoutSchemaFor, type CheckoutFormValues } from "@/lib/checkout/checkout-schema"
 import { formatPrice } from "@/lib/utils"
 
@@ -28,7 +29,10 @@ const EMPTY_ADDRESS = {
 }
 
 /** The ways to pay that the admin panel has switched on, most used first. */
-function getPaymentOptions(settings: CheckoutPaymentSettings | null): RadioOption[] {
+function getPaymentOptions(
+  settings: CheckoutPaymentSettings | null,
+  bankTransferDiscountPercent: number
+): RadioOption[] {
   if (!settings) return []
 
   const options: RadioOption[] = []
@@ -42,7 +46,10 @@ function getPaymentOptions(settings: CheckoutPaymentSettings | null): RadioOptio
   if (settings.bank) {
     options.push({
       value: "BANK",
-      label: "Bank transfer",
+      label:
+        bankTransferDiscountPercent > 0
+          ? `Bank transfer, save ${bankTransferDiscountPercent}%`
+          : "Bank transfer",
       details: (
         <>
           <p>Transfer the total to our account. We will check it with you when we call.</p>
@@ -65,11 +72,16 @@ function getPaymentOptions(settings: CheckoutPaymentSettings | null): RadioOptio
   return options
 }
 
+/** /api/checkout rounds the same way, so the two totals agree to the paisa. */
+function roundToPaisa(amount: number): number {
+  return Math.round(amount * 100) / 100
+}
+
 function getDiscountAmount(totalBeforeDiscount: number, discount: AppliedDiscount | null): number {
   if (!discount) return 0
   const amount =
     discount.type === "PERCENTAGE" ? (totalBeforeDiscount * discount.value) / 100 : discount.value
-  return Math.min(amount, totalBeforeDiscount)
+  return roundToPaisa(Math.min(amount, totalBeforeDiscount))
 }
 
 /**
@@ -112,7 +124,7 @@ export function CheckoutForm() {
 
   const paymentMethod = watch("paymentMethod")
   const billingAddressChoice = watch("billingAddressChoice")
-  const paymentOptions = getPaymentOptions(paymentSettings)
+  const paymentOptions = getPaymentOptions(paymentSettings, rates.bankTransferDiscountPercent)
   const firstPaymentMethod = paymentOptions[0]?.value
 
   // Start on a method that is actually switched on.
@@ -134,10 +146,16 @@ export function CheckoutForm() {
     })
   }, [isLoading, lines, subtotal])
 
-  const tax = (subtotal * rates.taxRate) / 100
+  const tax = roundToPaisa((subtotal * rates.taxRate) / 100)
   const totalBeforeDiscount = subtotal + tax + rates.shippingCost
   const discountAmount = getDiscountAmount(totalBeforeDiscount, appliedDiscount)
-  const total = totalBeforeDiscount - discountAmount
+  const bankTransferDiscount = getBankTransferDiscount({
+    paymentMethod,
+    subtotal,
+    discountCodeAmount: discountAmount,
+    discountPercent: rates.bankTransferDiscountPercent,
+  })
+  const total = totalBeforeDiscount - discountAmount - bankTransferDiscount
 
   const placeOrder = async (values: CheckoutFormValues) => {
     setIsPlacingOrder(true)
@@ -211,6 +229,8 @@ export function CheckoutForm() {
           tax={tax}
           total={total}
           discountAmount={discountAmount}
+          bankTransferDiscount={bankTransferDiscount}
+          bankTransferDiscountPercent={rates.bankTransferDiscountPercent}
           appliedDiscount={appliedDiscount}
           onDiscountChange={setAppliedDiscount}
           onRemoveLine={removeLine}

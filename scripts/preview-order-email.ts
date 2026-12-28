@@ -37,7 +37,12 @@ const baseData: Omit<OrderConfirmationEmailData, "paymentMethod"> = {
 const outDir = path.join(__dirname, "output")
 fs.mkdirSync(outDir, { recursive: true })
 
-const bankHtml = buildOrderConfirmationHTML({ ...baseData, paymentMethod: "BANK" })
+const bankHtml = buildOrderConfirmationHTML({
+  ...baseData,
+  paymentMethod: "BANK",
+  bankTransferDiscount: 432,
+  total: 10568,
+})
 fs.writeFileSync(path.join(outDir, "order-confirmation-bank.html"), bankHtml)
 
 const codHtml = buildOrderConfirmationHTML({ ...baseData, paymentMethod: "COD" })

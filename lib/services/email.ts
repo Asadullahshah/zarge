@@ -25,6 +25,7 @@ export interface OrderConfirmationEmailData {
   total: number
   discountCode?: string
   discountAmount?: number
+  bankTransferDiscount?: number
   currency: string
   shippingAddress: {
     firstName: string
@@ -249,6 +250,12 @@ export function buildOrderConfirmationHTML(data: OrderConfirmationEmailData): st
                           <tr>
                             <td style="padding: 8px 0; color: #16a34a; font-size: 14px;">Discount${data.discountCode ? ` (${data.discountCode})` : ''}:</td>
                             <td style="text-align: right; padding: 8px 0; color: #16a34a; font-size: 14px;">-PKR ${data.discountAmount.toLocaleString()}</td>
+                          </tr>
+                          ` : ''}
+                          ${data.bankTransferDiscount && data.bankTransferDiscount > 0 ? `
+                          <tr>
+                            <td style="padding: 8px 0; color: #16a34a; font-size: 14px;">Bank transfer discount:</td>
+                            <td style="text-align: right; padding: 8px 0; color: #16a34a; font-size: 14px;">-PKR ${data.bankTransferDiscount.toLocaleString()}</td>
                           </tr>
                           ` : ''}
                           <tr style="font-size: 18px; font-weight: bold;">

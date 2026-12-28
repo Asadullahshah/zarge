@@ -7,6 +7,7 @@ import { sendOrderConfirmationWhatsApp } from "@/lib/services/whatsapp"
 import { formatDateTimeInKarachi } from "@/lib/date-utils"
 import { generateOrderNumber } from "@/lib/utils"
 import { getCheckoutRates } from "@/lib/store/store-settings"
+import { getBankTransferDiscount } from "@/lib/checkout/bank-transfer-discount"
 import { addressSchema, customerEmailSchema, customerPhoneSchema } from "@/lib/checkout/checkout-schema"
 import { rememberOrderInBrowser } from "@/lib/orders/order-access"
 import { findEnabledDiscountCode, computeDiscountAmount } from "@/lib/store/discount-codes"
@@ -149,7 +150,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Calculate tax and shipping from admin-configured settings (locked in at order time)
-    const { shippingCost, taxRate } = await getCheckoutRates()
+    const { shippingCost, taxRate, bankTransferDiscountPercent } = await getCheckoutRates()
     const shipping = shippingCost
     const tax = Math.round(subtotal * (taxRate / 100) * 100) / 100
     const total = subtotal + tax + shipping
@@ -166,7 +167,14 @@ export async function POST(request: NextRequest) {
         appliedDiscountCode = discount.code
       }
     }
-    const finalTotal = Math.round((total - discountAmount) * 100) / 100
+
+    const bankTransferDiscount = getBankTransferDiscount({
+      paymentMethod,
+      subtotal,
+      discountCodeAmount: discountAmount,
+      discountPercent: bankTransferDiscountPercent,
+    })
+    const finalTotal = Math.round((total - discountAmount - bankTransferDiscount) * 100) / 100
 
     // Add shipping/tax as their own Stripe line items so the actual charge matches the order total
     if (shipping > 0) {
@@ -202,12 +210,12 @@ export async function POST(request: NextRequest) {
           order_number, email, phone, status, payment_status,
           subtotal, tax, shipping, total, currency,
           shipping_address, billing_address, payment_method,
-          discount_code, discount_amount
+          discount_code, discount_amount, bank_transfer_discount
         ) VALUES (
           ${orderNumber}, ${email}, ${phone}, 'PENDING', 'PENDING',
           ${subtotal}, ${tax}, ${shipping}, ${finalTotal}, 'PKR',
           ${JSON.stringify(shippingAddress)}, ${JSON.stringify(billingAddress)}, ${paymentMethod},
-          ${appliedDiscountCode}, ${discountAmount}
+          ${appliedDiscountCode}, ${discountAmount}, ${bankTransferDiscount}
         ) RETURNING *
       `
 
@@ -251,6 +259,7 @@ export async function POST(request: NextRequest) {
           total: finalTotal,
           discountCode: appliedDiscountCode || undefined,
           discountAmount: discountAmount,
+          bankTransferDiscount: bankTransferDiscount,
           currency: 'PKR',
           shippingAddress: shippingAddress,
           paymentMethod: paymentMethod,

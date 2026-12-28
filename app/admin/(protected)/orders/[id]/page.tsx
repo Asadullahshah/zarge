@@ -225,6 +225,12 @@ export default async function OrderDetailPage({
                 </span>
               </div>
             )}
+            {parseFloat(order.bank_transfer_discount) > 0 && (
+              <div className="flex justify-between">
+                <span className="text-[#BDBDBD]">Bank transfer discount</span>
+                <span className="text-green-400">-{formatPrice(parseFloat(order.bank_transfer_discount))}</span>
+              </div>
+            )}
             <div className="flex justify-between pt-2 border-t border-[#1A1A1B] font-semibold">
               <span>Total</span>
               <span>{formatPrice(parseFloat(order.total))}</span>

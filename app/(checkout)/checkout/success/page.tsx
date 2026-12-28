@@ -264,6 +264,7 @@ export default async function CheckoutSuccessPage({
             tax={Number(order.tax)}
             discountCode={order.discount_code}
             discountAmount={Number(order.discount_amount ?? 0)}
+            bankTransferDiscount={Number(order.bank_transfer_discount ?? 0)}
             total={Number(order.total)}
           />
         </section>
